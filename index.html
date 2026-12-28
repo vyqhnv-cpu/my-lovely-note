@@ -738,6 +738,28 @@
 
     <!-- ==================== TAB 5: VISION BOARD (MỤC TIÊU & THÀNH TỰU) ==================== -->
     <section id="tab-vision" class="space-y-5 animate-fade-up">
+      <!-- 0. Thanh tóm tắt Nhịp Hôm Nay (4 chỉ số cốt lõi, bấm nhảy thẳng) -->
+      <div id="todayRhythmStrip" class="surface-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2 text-xs font-semibold text-muted">
+          <span>🌤️</span>
+          <span id="todayStripDateLabel">Nhịp hôm nay</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <button type="button" id="todayStripGoalsBtn" class="btn-soft rounded-xl px-2.5 py-1 text-[11px] font-medium transition hover:opacity-90">
+            🎯 Mục tiêu ngày: 0/0
+          </button>
+          <button type="button" id="todayStripPrideBtn" class="btn-soft rounded-xl px-2.5 py-1 text-[11px] font-medium transition hover:opacity-90">
+            🪙 Pride Bank: 0 🪙
+          </button>
+          <button type="button" id="todayStripBibleBtn" class="btn-soft rounded-xl px-2.5 py-1 text-[11px] font-medium transition hover:opacity-90">
+            📖 Kinh Thánh: ○
+          </button>
+          <button type="button" id="todayStripJournalBtn" class="btn-soft rounded-xl px-2.5 py-1 text-[11px] font-medium transition hover:opacity-90">
+            ✍️ Nhật ký: ○
+          </button>
+        </div>
+      </div>
+
       <!-- 1. Hero: Chọn năm + Từ khóa của năm + Tầm nhìn dịu dàng -->
       <div class="vision-hero rounded-3xl p-5 sm:p-7 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -1698,6 +1720,7 @@
       let saveDebounceTimer = null;
       let cloudSyncTimeout = null;
       let isSyncingNow = false;
+      let hasUnsyncedChanges = false;
 
       let pinEntered = '';
       let pinUnlockedThisSession = false;
@@ -3180,7 +3203,84 @@
         }).join('');
       }
 
+      function renderTodayRhythmStrip() {
+        const now = new Date();
+        const curYear = now.getFullYear();
+        const curMonth = now.getMonth() + 1;
+        const curDay = now.getDate();
+        const todayIso = getTodayStr();
+
+        const dateLabel = document.getElementById('todayStripDateLabel');
+        if (dateLabel) dateLabel.textContent = `Nhịp hôm nay (${String(curDay).padStart(2, '0')}/${String(curMonth).padStart(2, '0')})`;
+
+        // 1. Mục tiêu ngày hôm nay
+        const dailyGoals = (state.visionGoals || []).filter(g =>
+          !g.isSample && g.scope === 'month' && Number(g.year) === curYear && Number(g.month) === curMonth && (Number(g.dailyTarget) || 0) > 0
+        );
+        const dailyChecked = dailyGoals.filter(g => parseDaysList(g.completedDays).includes(curDay)).length;
+        const goalsBtn = document.getElementById('todayStripGoalsBtn');
+        if (goalsBtn) {
+          if (dailyGoals.length) {
+            const allDone = dailyChecked === dailyGoals.length;
+            goalsBtn.textContent = `${allDone ? '✅' : '🎯'} Mục tiêu ngày: ${dailyChecked}/${dailyGoals.length}`;
+            goalsBtn.className = `${allDone ? 'badge-accent font-semibold' : 'btn-soft font-medium'} rounded-xl px-2.5 py-1 text-[11px] transition hover:opacity-90`;
+          } else {
+            goalsBtn.textContent = '🎯 Mục tiêu ngày: Chưa đặt';
+            goalsBtn.className = 'btn-soft rounded-xl px-2.5 py-1 text-[11px] font-medium text-muted transition hover:opacity-90';
+          }
+        }
+
+        // 2. Pride Bank hôm nay
+        const todayDateStr = now.toDateString();
+        const todayPrideNet = (state.prideTransactions || [])
+          .filter(tx => new Date(tx.timestamp).toDateString() === todayDateStr)
+          .reduce((s, tx) => s + (Number(tx.amount) || 0), 0);
+        const prideBtn = document.getElementById('todayStripPrideBtn');
+        if (prideBtn) {
+          prideBtn.textContent = `🪙 Pride Bank: ${todayPrideNet > 0 ? '+' : ''}${todayPrideNet} 🪙`;
+          prideBtn.className = `${todayPrideNet > 0 ? 'badge-gold font-semibold' : (todayPrideNet < 0 ? 'btn-danger-soft font-semibold' : 'btn-soft font-medium')} rounded-xl px-2.5 py-1 text-[11px] transition hover:opacity-90`;
+        }
+
+        // 3. Đọc Kinh Thánh hôm nay (kiểm tra cả localStorage chung domain lẫn Pride Bank)
+        let bibleCountToday = 0;
+        try {
+          const rawBible = safeStorageGet('daily_bible_vi1925_en_v3');
+          if (rawBible) {
+            const bParsed = JSON.parse(rawBible);
+            if (Array.isArray(bParsed.readLogs)) {
+              bibleCountToday = bParsed.readLogs.filter(l => l && l.date === todayIso).length;
+            }
+          }
+        } catch (ignore) {}
+        if (!bibleCountToday) {
+          bibleCountToday = (state.prideTransactions || []).filter(tx =>
+            String(tx.sourceKey || '').startsWith('bible_read:') && String(tx.sourceKey || '').endsWith(':' + todayIso)
+          ).length;
+        }
+        const bibleBtn = document.getElementById('todayStripBibleBtn');
+        if (bibleBtn) {
+          bibleBtn.textContent = bibleCountToday > 0 ? `📖 Kinh Thánh: ✓ ${bibleCountToday} chương` : '📖 Kinh Thánh: ○ Chưa đọc';
+          bibleBtn.className = `${bibleCountToday > 0 ? 'badge-accent font-semibold' : 'btn-soft font-medium'} rounded-xl px-2.5 py-1 text-[11px] transition hover:opacity-90`;
+        }
+
+        // 4. Nhật ký hôm nay
+        const hasJournalToday = (state.entries || []).some(e =>
+          !e.isSample && e.date === todayIso && (
+            (e.reflection && e.reflection.trim()) ||
+            (e.prayer && e.prayer.trim()) ||
+            (e.title && e.title.trim()) ||
+            (e.gratitudes || []).some(g => g && g.trim())
+          )
+        );
+        const journalBtn = document.getElementById('todayStripJournalBtn');
+        if (journalBtn) {
+          journalBtn.textContent = hasJournalToday ? '✍️ Nhật ký: ✓ Đã viết' : '✍️ Nhật ký: ○ Chưa viết';
+          journalBtn.className = `${hasJournalToday ? 'badge-accent font-semibold' : 'btn-soft font-medium'} rounded-xl px-2.5 py-1 text-[11px] transition hover:opacity-90`;
+        }
+      }
+
       function renderVisionTab() {
+        renderTodayRhythmStrip();
         renderVisionMetaHeader();
         renderVisionPillarFilters();
 
@@ -4456,7 +4556,14 @@
         return data;
       }
 
-      function applyRemoteDataToLocal(data) {
+      function isUserActivelyTyping() {
+        const el = document.activeElement;
+        if (!el) return false;
+        const tag = (el.tagName || '').toUpperCase();
+        return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || Boolean(el.isContentEditable);
+      }
+
+      function applyRemoteDataToLocal(data, opts) {
         const remoteEntries = Array.isArray(data.entries) ? data.entries.map(normalizeEntry) : [];
         const remoteSessions = Array.isArray(data.quietSessions) ? data.quietSessions : [];
         const hasRemoteQuotes = Array.isArray(data.quotes);
@@ -4577,15 +4684,82 @@
         saveState();
         applySettingsUI();
         if (state.settings.pinHash && !pinUnlockedThisSession) showPinLock();
-        renderEntryList();
-        if (!voiceActive) renderEditor();
-        renderQuietSessionsList();
-        if (activeMainTab === 'ebenezer') renderEbenezerTab();
-        if (activeMainTab === 'quotes') renderQuotesTab();
-        if (activeMainTab === 'vision') renderVisionTab();
-        if (activeMainTab === 'pride') renderPrideTab();
-        if (activeMainTab === 'rhythm') renderRhythmTab();
+        const typingNow = isUserActivelyTyping();
+        const isSilentSync = Boolean(opts && opts.silent);
+        if (!typingNow || !isSilentSync) {
+          renderEntryList();
+          if (!voiceActive && !typingNow) renderEditor();
+          renderQuietSessionsList();
+          if (activeMainTab === 'ebenezer') renderEbenezerTab();
+          if (activeMainTab === 'quotes') renderQuotesTab();
+          if (activeMainTab === 'vision' && !typingNow) renderVisionTab();
+          if (activeMainTab === 'pride' && !typingNow) renderPrideTab();
+          if (activeMainTab === 'rhythm') renderRhythmTab();
+        }
         evaluateMissedDailyGoals();
+      }
+
+      function buildCloudSyncPayload() {
+        const realVisionMeta = {};
+        Object.keys(state.visionMeta || {}).forEach(k => {
+          const m = state.visionMeta[k];
+          if (m && !m.isSample && (m.word || m.statement)) realVisionMeta[k] = m;
+        });
+        return {
+          action: 'sync',
+          entries: state.entries.filter(e => !e.isSample),
+          quotes: state.quotes.filter(q => !q.isSample),
+          visionMeta: realVisionMeta,
+          visionGoals: state.visionGoals.filter(g => !g.isSample),
+          achievements: state.achievements.filter(a => !a.isSample),
+          quietSessions: state.quietSessions,
+          prideTransactions: state.prideTransactions || [],
+          deletedEntryIds: state.deletedEntryIds,
+          deletedQuoteIds: state.deletedQuoteIds,
+          deletedVisionGoalIds: state.deletedVisionGoalIds,
+          deletedAchievementIds: state.deletedAchievementIds,
+          deletedSessionIds: state.deletedSessionIds,
+          deletedPrideTxIds: state.deletedPrideTxIds || [],
+          settings: {
+            theme: state.settings.theme,
+            fontSize: state.settings.fontSize,
+            fontFamily: state.settings.fontFamily || 'handwriting',
+            autoLockPast: state.settings.autoLockPast !== false,
+            prideCardHolderName: state.settings.prideCardHolderName || 'NGƯỜI DŨNG CẢM',
+            prideAutoPoints: state.settings.prideAutoPoints !== false,
+            prideMissPenalty: Number(state.settings.prideMissPenalty) === -3 ? -3 : -1,
+            pinHash: state.settings.pinHash || '',
+            pinRecoveryHash: state.settings.pinRecoveryHash || '',
+            pinUpdatedAt: Number(state.settings.pinUpdatedAt) || 0
+          }
+        };
+      }
+
+      function flushCloudSyncKeepalive() {
+        if (!hasUnsyncedChanges || !isGsheetConnected() || IS_GAS_WEBAPP) return;
+        clearTimeout(cloudSyncTimeout);
+        const payload = buildCloudSyncPayload();
+        const url = (state.settings.gsheetUrl || '').trim();
+        try {
+          if (VERCEL_API_CONFIGURED) {
+            fetch(VERCEL_API_ENDPOINT, {
+              method: 'POST',
+              keepalive: true,
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            }).catch(() => {});
+            hasUnsyncedChanges = false;
+          } else if (url) {
+            fetch(url, {
+              method: 'POST',
+              keepalive: true,
+              redirect: 'follow',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(payload)
+            }).catch(() => {});
+            hasUnsyncedChanges = false;
+          }
+        } catch (ignore) {}
       }
 
       async function syncWithGoogleSheet(mode, options) {
@@ -4596,48 +4770,18 @@
           return;
         }
         if (isSyncingNow) return;
+        clearTimeout(cloudSyncTimeout);
         isSyncingNow = true;
         setCloudSyncStatus('syncing');
         try {
           if (mode === 'pull') {
             const data = await callGsheetPull(url);
-            applyRemoteDataToLocal(data);
+            applyRemoteDataToLocal(data, opts);
+            hasUnsyncedChanges = false;
             setCloudSyncStatus('idle');
             if (!opts.silent) showToast(`☁️ Đã tải dữ liệu từ file ${data.sheetName || 'Log'}`);
           } else {
-            const realVisionMeta = {};
-            Object.keys(state.visionMeta || {}).forEach(k => {
-              const m = state.visionMeta[k];
-              if (m && !m.isSample && (m.word || m.statement)) realVisionMeta[k] = m;
-            });
-            const payload = {
-              action: 'sync',
-              entries: state.entries.filter(e => !e.isSample),
-              quotes: state.quotes.filter(q => !q.isSample),
-              visionMeta: realVisionMeta,
-              visionGoals: state.visionGoals.filter(g => !g.isSample),
-              achievements: state.achievements.filter(a => !a.isSample),
-              quietSessions: state.quietSessions,
-              prideTransactions: state.prideTransactions || [],
-              deletedEntryIds: state.deletedEntryIds,
-              deletedQuoteIds: state.deletedQuoteIds,
-              deletedVisionGoalIds: state.deletedVisionGoalIds,
-              deletedAchievementIds: state.deletedAchievementIds,
-              deletedSessionIds: state.deletedSessionIds,
-              deletedPrideTxIds: state.deletedPrideTxIds || [],
-              settings: {
-                theme: state.settings.theme,
-                fontSize: state.settings.fontSize,
-                fontFamily: state.settings.fontFamily || 'handwriting',
-                autoLockPast: state.settings.autoLockPast !== false,
-                prideCardHolderName: state.settings.prideCardHolderName || 'NGƯỜI DŨNG CẢM',
-                prideAutoPoints: state.settings.prideAutoPoints !== false,
-                prideMissPenalty: Number(state.settings.prideMissPenalty) === -3 ? -3 : -1,
-                pinHash: state.settings.pinHash || '',
-                pinRecoveryHash: state.settings.pinRecoveryHash || '',
-                pinUpdatedAt: Number(state.settings.pinUpdatedAt) || 0
-              }
-            };
+            const payload = buildCloudSyncPayload();
             let data;
             if (IS_GAS_WEBAPP) {
               data = await runGasServer('apiSync', payload);
@@ -4659,7 +4803,8 @@
               data = await res.json();
             }
             if (!data || !data.ok) throw new Error((data && data.error) || 'Không thể đồng bộ dữ liệu.');
-            applyRemoteDataToLocal(data);
+            applyRemoteDataToLocal(data, opts);
+            hasUnsyncedChanges = false;
             setCloudSyncStatus('idle');
             if (!opts.silent) showToast(`☁️ Đã đồng bộ an toàn với file ${data.sheetName || 'Log'}`);
           }
@@ -4673,8 +4818,11 @@
 
       function scheduleCloudSync() {
         if (!isGsheetConnected() || state.settings.gsheetAutoSync === false || voiceActive) return;
+        hasUnsyncedChanges = true;
+        const dot = document.getElementById('cloudSyncDot');
+        if (dot && !isSyncingNow) dot.className = 'h-2 w-2 rounded-full bg-amber-400';
         clearTimeout(cloudSyncTimeout);
-        cloudSyncTimeout = setTimeout(() => syncWithGoogleSheet('sync', { silent: true }), 2800);
+        cloudSyncTimeout = setTimeout(() => syncWithGoogleSheet('sync', { silent: true }), 5000);
       }
 
       /* ---------------------------------------------------------------------
@@ -5926,6 +6074,35 @@
           pridePeriodOffset = 0; renderPrideTab();
         });
         document.getElementById('prideSearchInput').addEventListener('input', function () { renderPrideTab(); });
+
+        // Sự kiện thanh tóm tắt Nhịp Hôm Nay
+        document.getElementById('todayStripGoalsBtn').addEventListener('click', function () {
+          visionSectionFilter = 'all';
+          visionYear = new Date().getFullYear();
+          visionSelectedMonth = new Date().getMonth() + 1;
+          renderVisionTab();
+          var block = document.getElementById('visionMonthlyBlock');
+          if (block) block.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        document.getElementById('todayStripPrideBtn').addEventListener('click', function () { switchMainTab('pride'); });
+        document.getElementById('todayStripBibleBtn').addEventListener('click', function () { switchMainTab('bible'); });
+        document.getElementById('todayStripJournalBtn').addEventListener('click', function () { switchMainTab('journal'); });
+
+        // Bảo vệ dữ liệu chưa kịp đồng bộ khi chuyển app (mobile) hoặc đóng tab
+        document.addEventListener('visibilitychange', function () {
+          if (document.visibilityState === 'hidden' && hasUnsyncedChanges && isGsheetConnected()) {
+            flushCloudSyncKeepalive();
+          }
+        });
+        window.addEventListener('beforeunload', function (e) {
+          if (hasUnsyncedChanges && isGsheetConnected()) {
+            flushCloudSyncKeepalive();
+          }
+          if (isSyncingNow) {
+            e.preventDefault();
+            e.returnValue = '';
+          }
+        });
 
         // Cầu nối nhận sự kiện từ tab Đọc Kinh Thánh (bible.html)
         window.addEventListener('message', function (ev) {

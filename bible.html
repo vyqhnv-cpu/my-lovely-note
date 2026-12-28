@@ -2567,19 +2567,31 @@
       clearTimeout(cloudSyncTimer);
       cloudSyncTimer = setTimeout(() => {
         syncWithCloud(false, false);
-      }, 2200);
+      }, 5000);
     }
 
-    function applyMergedStateToUI(prevPinEnabled) {
+    function isBibleUserActivelyTyping() {
+      const el = document.activeElement;
+      if (!el) return false;
+      const tag = (el.tagName || "").toUpperCase();
+      return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || Boolean(el.isContentEditable);
+    }
+
+    function applyMergedStateToUI(prevPinEnabled, isSilentBackground) {
       applyAppearanceSettings();
       renderPinSettingsUI();
       updateMarkReadUI();
-      loadJournalForCurrentChapter();
       updateTimerDisplayUI();
-      if (activeMainTab === "summary") renderSummaryDashboard();
-      if (activeMainTab === "mana") renderManaWorkspace();
-      if (activeMainTab === "review") renderReviewWorkspace();
-      renderVerses();
+
+      // Không bao giờ vẽ lại ô nhập liệu khi người dùng đang gõ (tránh mất con trỏ, nhảy focus, xóa chữ vừa gõ)
+      const typingNow = isBibleUserActivelyTyping();
+      if (!typingNow || !isSilentBackground) {
+        loadJournalForCurrentChapter();
+        if (activeMainTab === "summary") renderSummaryDashboard();
+        if (activeMainTab === "mana") renderManaWorkspace();
+        if (activeMainTab === "review") renderReviewWorkspace();
+        if (!typingNow) renderVerses();
+      }
 
       if (!prevPinEnabled && state.pinLock?.enabled && state.pinLock?.hash && !hasUnlockedThisSession) {
         showPinLockScreen();
@@ -2659,7 +2671,7 @@
         if (resObj.data && typeof resObj.data === "object") {
           state = mergeStatesClient(state, resObj.data);
           saveState(false);
-          applyMergedStateToUI(prevPinEnabled);
+          applyMergedStateToUI(prevPinEnabled, !showFeedback);
         }
 
         if (resObj.sheetUrl) lastSheetUrl = resObj.sheetUrl;
@@ -4269,39 +4281,59 @@
       });
     }
 
+    async function callVercelAiProxy(payload) {
+      if (isNativeAppsScriptEnv() || !/^https?:$/.test(window.location.protocol)) return "";
+      try {
+        const res = await fetch("/api/ai", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ payload })
+        });
+        if (!res.ok) return "";
+        const json = await res.json();
+        return (json && json.ok && json.text) ? String(json.text).trim() : "";
+      } catch (e) {
+        return "";
+      }
+    }
+
     async function extractTextFromImageDataUrl(dataUrl, onProgress) {
       const base64 = dataUrl.split(",")[1];
       const mimeType = (dataUrl.match(/^data:(.*?);base64,/) || [])[1] || "image/jpeg";
       const userKey = (state.geminiApiKey || "").trim();
-      const isLocalFile = window.location.protocol === "file:";
 
-      if (userKey || (!isLocalFile && !isNativeAppsScriptEnv())) {
-        const modelsToTry = userKey
-          ? ["gemini-2.5-flash", "gemini-3-flash-preview"]
-          : ["gemini-3-flash-preview"];
-        const payload = {
-          contents: [{
-            role: "user",
-            parts: [
-              {
-                text: "Hãy đọc và chép lại chính xác 100% toàn bộ nội dung chữ tiếng Việt trong hình ảnh Mana này (đầy đủ dấu thanh, đúng chính tả). Bỏ qua khung viền trang trí và hình chìm ở nền. Giữ dòng tiêu đề ở trên cùng, còn phần nội dung phía dưới giữ nguyên ngắt đoạn tự nhiên (có thể chuyển từ chữ IN HOA sang chữ thường viết hoa đầu câu cho dễ đọc). Chỉ trả về văn bản thuần, không thêm giải thích hay ký hiệu markdown."
-              },
-              {
-                inlineData: {
-                  mimeType: mimeType,
-                  data: base64
-                }
+      const payload = {
+        contents: [{
+          role: "user",
+          parts: [
+            {
+              text: "Hãy đọc và chép lại chính xác 100% toàn bộ nội dung chữ tiếng Việt trong hình ảnh Mana này (đầy đủ dấu thanh, đúng chính tả). Bỏ qua khung viền trang trí và hình chìm ở nền. Giữ dòng tiêu đề ở trên cùng, còn phần nội dung phía dưới giữ nguyên ngắt đoạn tự nhiên (chuyển từ chữ IN HOA sang chữ thường viết hoa đầu câu cho dễ đọc). Chỉ trả về văn bản thuần, không thêm giải thích hay ký hiệu markdown."
+            },
+            {
+              inlineData: {
+                mimeType: mimeType,
+                data: base64
               }
-            ]
-          }]
-        };
+            }
+          ]
+        }]
+      };
 
+      // 1. Ưu tiên gọi qua Vercel /api/ai (nếu đã cấu hình GEMINI_API_KEY trên Vercel)
+      if (onProgress) onProgress("Đang dùng Gemini AI đọc chữ tiếng Việt chuẩn 100%...");
+      const viaVercel = await callVercelAiProxy(payload);
+      if (viaVercel) return { text: viaVercel, usedAi: true };
+
+      // 2. Nếu không dùng Vercel key -> dùng Key AI cá nhân người dùng dán trong máy
+      let lastAiErr = "";
+      if (userKey) {
+        const modelsToTry = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.5-flash-lite"];
         for (const modelName of modelsToTry) {
           const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(userKey)}`;
           const retryDelays = [1000, 2000];
           for (let attempt = 0; attempt <= retryDelays.length; attempt++) {
             try {
-              if (onProgress) onProgress("Đang dùng AI đọc chữ tiếng Việt từ ảnh Mana...");
+              if (onProgress) onProgress(`Đang dùng Gemini AI (${modelName}) đọc chữ...`);
               const res = await fetch(apiUrl, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -4310,15 +4342,22 @@
               if (res.ok) {
                 const json = await res.json();
                 const extracted = json?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-                if (extracted) return extracted;
+                if (extracted) return { text: extracted, usedAi: true };
                 break;
               }
+              let errDetail = `HTTP ${res.status}`;
+              try {
+                const errJson = await res.json();
+                if (errJson?.error?.message) errDetail = `${res.status}: ${errJson.error.message.slice(0, 90)}`;
+              } catch (ignore) {}
+              lastAiErr = errDetail;
               if ((res.status === 429 || res.status >= 500) && attempt < retryDelays.length) {
                 await new Promise(r => setTimeout(r, retryDelays[attempt]));
                 continue;
               }
               break;
             } catch (e) {
+              lastAiErr = e?.message || "Lỗi mạng";
               if (attempt < retryDelays.length) {
                 await new Promise(r => setTimeout(r, retryDelays[attempt]));
                 continue;
@@ -4329,7 +4368,9 @@
         }
       }
 
-      if (!userKey) {
+      if (userKey && lastAiErr) {
+        showToast(`⚠️ Gemini AI chưa đọc được (${lastAiErr}) — đang tạm quét ngoại tuyến!`);
+      } else if (!userKey) {
         showToast("Đang dùng bộ đọc ngoại tuyến — bấm '🔑 Key AI (chạy máy)' để đọc chuẩn 100%!");
       }
       if (onProgress) onProgress("Đang xử lý ảnh & quét chữ Tiếng Việt ngoại tuyến...");
@@ -4343,7 +4384,7 @@
           }
         }
       });
-      return (result?.data?.text || "").trim();
+      return { text: (result?.data?.text || "").trim(), usedAi: false };
     }
 
     async function handleManaImageFiles(fileList) {
@@ -4365,9 +4406,11 @@
             if (statusBox) statusBox.classList.remove("hidden");
             if (statusTxt) statusTxt.textContent = "Đang chuyển ảnh Mana thành văn bản...";
 
-            const text = await extractTextFromImageDataUrl(dataUrl, msg => {
+            const ocrRes = await extractTextFromImageDataUrl(dataUrl, msg => {
               if (statusTxt) statusTxt.textContent = msg;
             });
+            const text = ocrRes && typeof ocrRes === "object" ? ocrRes.text : String(ocrRes || "");
+            const usedAi = Boolean(ocrRes && ocrRes.usedAi);
 
             if (text) {
               const contentEl = document.getElementById("manaContentText");
@@ -4378,11 +4421,11 @@
               if (contentEl) contentEl.value = merged;
 
               const firstLine = text.split("\n").map(l => l.trim()).find(Boolean) || "";
-              if (titleEl && firstLine.toLowerCase().includes("mana") && (!titleEl.value.trim() || titleEl.value.startsWith("Mana Mỗi Ngày ("))) {
+              if (usedAi && titleEl && firstLine.toLowerCase().includes("mana") && (!titleEl.value.trim() || titleEl.value.startsWith("Mana Mỗi Ngày ("))) {
                 titleEl.value = firstLine;
               }
               saveCurrentManaEntry();
-              showToast("Đã chuyển ảnh Mana thành chữ (không tốn dung lượng ảnh) ✨");
+              showToast(usedAi ? "Đã dùng Gemini AI chuyển ảnh Mana thành chữ chuẩn 100% ✨" : "Đã quét chữ ngoại tuyến (hãy kiểm tra lại Key AI để đọc chuẩn hơn)");
             } else {
               showToast("Không nhận diện được chữ — ảnh tạm vẫn đang hiển thị để bạn xem.");
             }
@@ -4439,9 +4482,10 @@
         const extractedParts = [];
         for (let i = 0; i < imgs.length; i++) {
           if (statusTxt) statusTxt.textContent = `Đang quét ảnh ${i + 1}/${imgs.length}...`;
-          const t = await extractTextFromImageDataUrl(imgs[i], msg => {
+          const tRes = await extractTextFromImageDataUrl(imgs[i], msg => {
             if (statusTxt) statusTxt.textContent = msg;
           });
+          const t = tRes && typeof tRes === "object" ? tRes.text : String(tRes || "");
           if (t) extractedParts.push(t);
         }
         if (extractedParts.length > 0) {
@@ -5571,41 +5615,40 @@
       if (btn) btn.disabled = true;
 
       const userKey = (state.geminiApiKey || "").trim();
-      const isLocalFile = window.location.protocol === "file:";
       let aiText = "";
 
       try {
-        if (userKey || (!isLocalFile && !isNativeAppsScriptEnv())) {
-          const isMana = target.type === "mana";
-          const frameworkName = isMana
-            ? "C-A-A (Context - Argument - Action)"
-            : "O-I-A (Observation - Interpretation - Application) với nguyên tắc Tìm Chúa trước, tìm mình sau";
+        const isMana = target.type === "mana";
+        const frameworkName = isMana
+          ? "C-A-A (Context - Argument - Action)"
+          : "O-I-A (Observation - Interpretation - Application) với nguyên tắc Tìm Chúa trước, tìm mình sau";
 
-          const systemPrompt = `Bạn là một chuyên viên ngôn ngữ và biên tập đọc hiểu sắc sảo, ấm áp, khách quan. Nhiệm vụ của bạn là góp ý chỉnh sửa từng bước (step-by-step) cho bài ghi chép theo khung ${frameworkName}. Luôn kiểm tra kỹ: (1) Có suy diễn thêm thông tin không có trong văn bản gốc không? (2) Có lẫn cảm nhận cá nhân vào phần tóm tắt khách quan không? (3) Có bỏ sót mắt xích/ý quan trọng không? (4) Gọt giũa văn phong mạch lạc, tách bạch rõ 2 phần: Tóm tắt khách quan và Cảm nhận & Hành động nhỏ cụ thể. Trình bày gọn gàng bằng tiếng Việt với tiêu đề ### và gạch đầu dòng -.`;
+        const systemPrompt = `Bạn là một chuyên viên ngôn ngữ và biên tập đọc hiểu sắc sảo, ấm áp, khách quan. Nhiệm vụ của bạn là góp ý chỉnh sửa từng bước (step-by-step) cho bài ghi chép theo khung ${frameworkName}. Luôn kiểm tra kỹ: (1) Có suy diễn thêm thông tin không có trong văn bản gốc không? (2) Có lẫn cảm nhận cá nhân vào phần tóm tắt khách quan không? (3) Có bỏ sót mắt xích/ý quan trọng không? (4) Gọt giũa văn phong mạch lạc, tách bạch rõ 2 phần: Tóm tắt khách quan và Cảm nhận & Hành động nhỏ cụ thể. Trình bày gọn gàng bằng tiếng Việt với tiêu đề ### và gạch đầu dòng -.`;
 
-          const userPrompt = [
-            `Bài đang chỉnh sửa: ${target.title}`,
-            target.sourceText ? `\n[VĂN BẢN GỐC ĐỂ ĐỐI CHIẾU]\n${target.sourceText.slice(0, 5000)}` : "\n[VĂN BẢN GỐC]: (Chưa có văn bản gốc trong bộ đệm — hãy dựa trên mạch logic và đối chiếu với Version mẫu nếu có.)",
-            `\n[BẢN NHÁP HIỆN TẠI CỦA NGƯỜI DÙNG]\n1. Tóm tắt khách quan: ${dObj || "(Trống)"}\n2. Cảm nhận cá nhân: ${dRef || "(Trống)"}\n3. Hành động nhỏ: ${dAct || "(Trống)"}`,
-            sample ? `\n[VERSION MẪU NGƯỜI DÙNG ĐÃ DÁN VÀO]\n${sample}` : "",
-            critique ? `\n[NHẬN ĐỊNH CỦA NGƯỜI DÙNG]\n${critique}` : "",
-            `\nHãy phản hồi theo 3 phần rõ ràng:\n### 1. Điểm tốt & Điểm cần chỉnh sửa (soi kỹ suy diễn thêm, thiếu ý, văn phong)\n### 2. Phiên bản chỉnh sửa đề xuất (tách bạch 1. Tóm tắt khách quan & 2. Cảm nhận / Hành động cụ thể)\n### 3. Mẹo nhỏ cho lần ghi chép tiếp theo (1-2 câu)`
-          ].filter(Boolean).join("\n");
+        const userPrompt = [
+          `Bài đang chỉnh sửa: ${target.title}`,
+          target.sourceText ? `\n[VĂN BẢN GỐC ĐỂ ĐỐI CHIẾU]\n${target.sourceText.slice(0, 5000)}` : "\n[VĂN BẢN GỐC]: (Chưa có văn bản gốc trong bộ đệm — hãy dựa trên mạch logic và đối chiếu với Version mẫu nếu có.)",
+          `\n[BẢN NHÁP HIỆN TẠI CỦA NGƯỜI DÙNG]\n1. Tóm tắt khách quan: ${dObj || "(Trống)"}\n2. Cảm nhận cá nhân: ${dRef || "(Trống)"}\n3. Hành động nhỏ: ${dAct || "(Trống)"}`,
+          sample ? `\n[VERSION MẪU NGƯỜI DÙNG ĐÃ DÁN VÀO]\n${sample}` : "",
+          critique ? `\n[NHẬN ĐỊNH CỦA NGƯỜI DÙNG]\n${critique}` : "",
+          `\nHãy phản hồi theo 3 phần rõ ràng:\n### 1. Điểm tốt & Điểm cần chỉnh sửa (soi kỹ suy diễn thêm, thiếu ý, văn phong)\n### 2. Phiên bản chỉnh sửa đề xuất (tách bạch 1. Tóm tắt khách quan & 2. Cảm nhận / Hành động cụ thể)\n### 3. Mẹo nhỏ cho lần ghi chép tiếp theo (1-2 câu)`
+        ].filter(Boolean).join("\n");
 
-          const modelsToTry = userKey
-            ? ["gemini-3-flash-preview", "gemini-2.5-flash"]
-            : ["gemini-3-flash-preview"];
-          const payload = {
-            contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-            systemInstruction: { parts: [{ text: systemPrompt }] }
-          };
+        const payload = {
+          contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+          systemInstruction: { parts: [{ text: systemPrompt }] }
+        };
 
+        if (loadTxt) loadTxt.textContent = "Đang nhờ Gemini AI soi lỗi suy diễn và gợi ý chỉnh sửa...";
+        aiText = await callVercelAiProxy(payload);
+
+        if (!aiText && userKey) {
+          const modelsToTry = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.5-flash-lite"];
           for (const modelName of modelsToTry) {
             const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(userKey)}`;
-            const retryDelays = [1000, 2000, 4000];
+            const retryDelays = [1000, 2000];
             for (let attempt = 0; attempt <= retryDelays.length; attempt++) {
               try {
-                if (loadTxt) loadTxt.textContent = "Đang nhờ AI soi lỗi suy diễn và gợi ý chỉnh sửa...";
                 const res = await fetch(apiUrl, {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
