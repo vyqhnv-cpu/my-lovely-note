@@ -1161,7 +1161,10 @@
             <option value="">🎯 Gắn mục tiêu tháng...</option>
           </select>
           <input id="todoDateInput" type="date" class="journal-input md:col-span-2 rounded-xl px-2.5 py-2 text-xs" />
-          <button type="button" id="addTodoBtn" class="btn-accent md:col-span-1 rounded-xl px-3 py-2 text-xs font-semibold whitespace-nowrap">+ Thêm</button>
+          <div class="md:col-span-1 flex items-center gap-1">
+            <button type="button" id="addTodoBtn" class="btn-accent flex-1 rounded-xl px-2.5 py-2 text-xs font-semibold whitespace-nowrap">+ Thêm</button>
+            <button type="button" id="cancelEditTodoBtn" class="hidden btn-soft rounded-xl px-2 py-2 text-xs" title="Hủy chỉnh sửa">✕</button>
+          </div>
         </div>
 
         <!-- Danh sách việc -->
@@ -2219,6 +2222,7 @@
 
       let todoFilter = 'today';
       let todoCollapsed = false;
+      let editingTodoId = null;
 
       function normalizeTodo(raw) {
         const t = (raw && typeof raw === 'object') ? raw : {};
@@ -3470,11 +3474,42 @@
               </div>
               <div class="flex items-center gap-1 shrink-0">
                 ${isOverdue ? `<button type="button" data-rollover-todo="${t.id}" class="btn-soft rounded-lg px-2 py-1 text-[10px] font-medium" title="Dời sang hôm nay">→ Hôm nay</button>` : ''}
+                <button type="button" data-edit-todo="${t.id}" class="btn-soft h-7 w-7 rounded-lg text-xs" title="Sửa việc">✏️</button>
                 <button type="button" data-delete-todo="${t.id}" class="btn-danger-soft h-7 w-7 rounded-lg text-xs" title="Xóa việc">🗑️</button>
               </div>
             </div>
           `;
         }).join('');
+      }
+
+      function resetTodoForm() {
+        editingTodoId = null;
+        const inp = document.getElementById('todoTitleInput');
+        if (inp) inp.value = '';
+        const addBtn = document.getElementById('addTodoBtn');
+        if (addBtn) addBtn.textContent = '+ Thêm';
+        const cancelBtn = document.getElementById('cancelEditTodoBtn');
+        if (cancelBtn) cancelBtn.classList.add('hidden');
+      }
+
+      function startEditTodo(todoId) {
+        const item = (state.todos || []).find(t => t.id === todoId);
+        if (!item) return;
+        editingTodoId = item.id;
+        renderTodoWidget();
+        const inp = document.getElementById('todoTitleInput');
+        const prioSel = document.getElementById('todoPrioritySelect');
+        const goalSel = document.getElementById('todoGoalSelect');
+        const dateInp = document.getElementById('todoDateInput');
+        if (inp) inp.value = item.title || '';
+        if (prioSel) prioSel.value = item.priority === 'high' ? 'high' : 'normal';
+        if (goalSel) goalSel.value = item.linkedGoalId || '';
+        if (dateInp) dateInp.value = item.dueDate || getTodayStr();
+        const addBtn = document.getElementById('addTodoBtn');
+        if (addBtn) addBtn.textContent = '💾 Lưu';
+        const cancelBtn = document.getElementById('cancelEditTodoBtn');
+        if (cancelBtn) cancelBtn.classList.remove('hidden');
+        if (inp) { inp.focus(); inp.select(); }
       }
 
       function addTodoFromInput() {
@@ -3488,13 +3523,32 @@
         const priority = document.getElementById('todoPrioritySelect')?.value === 'high' ? 'high' : 'normal';
         const linkedGoalId = document.getElementById('todoGoalSelect')?.value || '';
         const dueDate = document.getElementById('todoDateInput')?.value || getTodayStr();
+
+        if (editingTodoId) {
+          const target = (state.todos || []).find(t => t.id === editingTodoId);
+          if (target) {
+            target.title = title;
+            target.priority = priority;
+            target.linkedGoalId = linkedGoalId;
+            target.dueDate = dueDate;
+            target.updatedAt = Date.now();
+          }
+          resetTodoForm();
+          saveState();
+          renderTodoWidget();
+          renderTodayRhythmStrip();
+          scheduleCloudSync();
+          showToast('✨ Đã cập nhật việc cần làm');
+          return;
+        }
+
         const item = normalizeTodo({
           id: generateId('todo'),
           dueDate, title, priority, linkedGoalId, done: false, updatedAt: Date.now()
         });
         if (!Array.isArray(state.todos)) state.todos = [];
         state.todos.unshift(item);
-        if (inp) inp.value = '';
+        resetTodoForm();
         saveState();
         renderTodoWidget();
         renderTodayRhythmStrip();
@@ -3511,28 +3565,101 @@
         const doneKey = 'todo_done:' + item.id;
         const missKey = 'todo_miss:' + item.id + ':' + item.dueDate;
         let prideMsg = '';
-        if (item.done) {
-          const refunded = item.priority === 'high' ? removeAutoPrideTx(missKey) : false;
-          const reward = item.priority === 'high' ? 2 : 1;
-          if (upsertAutoPrideTx({
-            sourceKey: doneKey,
-            amount: reward,
-            category: 'discipline',
-            note: `Hoàn thành việc: ${item.title}`,
-            lesson: '',
-            silent: true
-          })) {
-            prideMsg = refunded
-              ? ` · Hoàn điểm trễ & +${reward} 🪙 Pride Bank!`
-              : ` · +${reward} 🪙 Pride Bank!`;
+        let linkedGoalSynced = false;
+
+        // Nếu việc này có gắn với 1 Mục tiêu Tháng (có tracking ngày) -> tự động tick/bỏ tick ngày tương ứng trên Vision Board (chỉ cộng điểm Pride Bank 1 lần, không trùng!)
+        const linkedGoal = item.linkedGoalId
+          ? (state.visionGoals || []).find(g => g.id === item.linkedGoalId && g.scope === 'month' && (Number(g.dailyTarget) || 0) > 0)
+          : null;
+
+        if (linkedGoal && item.dueDate) {
+          const parts = String(item.dueDate).split('-');
+          const yr = Number(parts[0]);
+          const mo = Number(parts[1]);
+          const dy = Number(parts[2]);
+          if (yr === Number(linkedGoal.year) && mo === Number(linkedGoal.month) && dy >= 1 && dy <= getDaysInMonth(yr, mo)) {
+            linkedGoalSynced = true;
+            const days = parseDaysList(linkedGoal.completedDays);
+            const hasDay = days.includes(dy);
+            const gDayKey = `vgoal_day:${linkedGoal.id}:${item.dueDate}`;
+            const gMissKey = `vgoal_miss:${linkedGoal.id}:${item.dueDate}`;
+            if (item.done) {
+              if (item.priority === 'high') removeAutoPrideTx(missKey);
+              removeAutoPrideTx(doneKey);
+              if (!hasDay) {
+                days.push(dy);
+                days.sort((a, b) => a - b);
+                linkedGoal.completedDays = days;
+                linkedGoal.progress = Math.min(100, Math.round((days.length / linkedGoal.dailyTarget) * 100));
+                if (days.length >= linkedGoal.dailyTarget) {
+                  linkedGoal.status = 'done';
+                  linkedGoal.completedDate = linkedGoal.completedDate || getTodayStr();
+                } else {
+                  linkedGoal.status = 'in_progress';
+                  linkedGoal.completedDate = '';
+                }
+                linkedGoal.isSample = false;
+                linkedGoal.updatedAt = Date.now();
+              }
+              const refunded = removeAutoPrideTx(gMissKey);
+              const reward = item.priority === 'high' ? 2 : 2;
+              if (upsertAutoPrideTx({
+                sourceKey: gDayKey,
+                amount: reward,
+                category: 'discipline',
+                note: `Check-in mục tiêu tháng: ${linkedGoal.title} (${dy}/${mo})`,
+                lesson: '',
+                silent: true
+              })) {
+                prideMsg = refunded
+                  ? ` · Đã tick ngày ${dy}/${mo} trên Vision Board, hoàn điểm miss & +${reward} 🪙!`
+                  : ` · Đã tick ngày ${dy}/${mo} trên Vision Board & +${reward} 🪙!`;
+              } else {
+                prideMsg = ` · Đã tick ngày ${dy}/${mo} trên Vision Board!`;
+              }
+            } else {
+              const otherDoneSameDay = (state.todos || []).some(other =>
+                other.id !== item.id && other.done && other.linkedGoalId === linkedGoal.id && other.dueDate === item.dueDate
+              );
+              if (!otherDoneSameDay && hasDay) {
+                linkedGoal.completedDays = days.filter(d => d !== dy);
+                linkedGoal.progress = Math.min(100, Math.round((linkedGoal.completedDays.length / linkedGoal.dailyTarget) * 100));
+                linkedGoal.status = linkedGoal.completedDays.length >= linkedGoal.dailyTarget
+                  ? 'done'
+                  : (linkedGoal.completedDays.length > 0 ? 'in_progress' : 'planned');
+                if (linkedGoal.status !== 'done') linkedGoal.completedDate = '';
+                linkedGoal.updatedAt = Date.now();
+                removeAutoPrideTx(gDayKey);
+              }
+            }
           }
-        } else {
-          removeAutoPrideTx(doneKey);
+        }
+
+        if (!linkedGoalSynced) {
+          if (item.done) {
+            const refunded = item.priority === 'high' ? removeAutoPrideTx(missKey) : false;
+            const reward = item.priority === 'high' ? 2 : 1;
+            if (upsertAutoPrideTx({
+              sourceKey: doneKey,
+              amount: reward,
+              category: 'discipline',
+              note: `Hoàn thành việc: ${item.title}`,
+              lesson: '',
+              silent: true
+            })) {
+              prideMsg = refunded
+                ? ` · Hoàn điểm trễ & +${reward} 🪙 Pride Bank!`
+                : ` · +${reward} 🪙 Pride Bank!`;
+            }
+          } else {
+            removeAutoPrideTx(doneKey);
+          }
         }
 
         saveState();
         renderTodoWidget();
         renderTodayRhythmStrip();
+        if (activeMainTab === 'vision') renderVisionTab();
         if (activeMainTab === 'pride') renderPrideTab();
         scheduleCloudSync();
         if (item.done) showToast(`✅ Xong: ${item.title}${prideMsg}`);
@@ -5970,9 +6097,15 @@
             }
             return;
           }
+          var editTodoBtn = e.target.closest('[data-edit-todo]');
+          if (editTodoBtn) {
+            startEditTodo(editTodoBtn.dataset.editTodo);
+            return;
+          }
           var delTodoBtn = e.target.closest('[data-delete-todo]');
           if (delTodoBtn) {
             var tid = delTodoBtn.dataset.deleteTodo;
+            if (editingTodoId === tid) resetTodoForm();
             state.todos = (state.todos || []).filter(function (x) { return x.id !== tid; });
             if (!Array.isArray(state.deletedTodoIds)) state.deletedTodoIds = [];
             state.deletedTodoIds.push(tid);
@@ -6387,8 +6520,10 @@
 
         // To-Do Widget controls
         document.getElementById('addTodoBtn').addEventListener('click', addTodoFromInput);
+        document.getElementById('cancelEditTodoBtn').addEventListener('click', resetTodoForm);
         document.getElementById('todoTitleInput').addEventListener('keydown', function (e) {
           if (e.key === 'Enter') { e.preventDefault(); addTodoFromInput(); }
+          if (e.key === 'Escape' && editingTodoId) { e.preventDefault(); resetTodoForm(); }
         });
 
         // Nhạc nền tĩnh lặng 0 KB (Web Audio API: Hòa âm Piano / Mưa dịu / Sóng êm)
