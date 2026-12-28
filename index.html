@@ -329,9 +329,23 @@
       color: #FFFFFF;
       font-weight: 600;
     }
+
+    /* Pride Bank (Ngân Hàng Tự Hào) */
+    @keyframes prideShimmer {
+      0% { transform: translateX(-120%) skewX(-18deg); }
+      100% { transform: translateX(220%) skewX(-18deg); }
+    }
+    @keyframes floatCoin {
+      0% { transform: translateY(0) scale(0.75) rotate(0deg); opacity: 1; }
+      70% { opacity: 1; }
+      100% { transform: translateY(-130px) scale(1.25) rotate(220deg); opacity: 0; }
+    }
+    .pride-shimmer { animation: prideShimmer 4.5s ease-in-out infinite; }
+    .pride-float-coin { animation: floatCoin 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
   </style>
 </head>
 <body data-theme="warm" data-fontsize="md" data-fontfamily="handwriting" class="antialiased selection:bg-emerald-200/40">
+  <div id="prideCoinFxLayer" class="fixed inset-0 pointer-events-none z-50 overflow-hidden"></div>
 
   <!-- =======================================================================
        MÀN HÌNH KHÓA MÃ PIN RIÊNG TƯ
@@ -388,6 +402,9 @@
       <nav class="order-3 w-full sm:order-2 sm:w-auto flex flex-wrap sm:flex-nowrap items-center gap-1 rounded-2xl p-1 surface-soft">
         <button type="button" data-main-tab="vision" class="main-tab-btn nav-tab-active flex-1 sm:flex-initial rounded-xl px-3 py-1.5 text-xs sm:text-sm transition whitespace-nowrap">
           🎯 Vision Board
+        </button>
+        <button type="button" data-main-tab="pride" class="main-tab-btn flex-1 sm:flex-initial rounded-xl px-3 py-1.5 text-xs sm:text-sm text-muted transition whitespace-nowrap">
+          🪙 Pride Bank
         </button>
         <button type="button" data-main-tab="journal" class="main-tab-btn flex-1 sm:flex-initial rounded-xl px-3 py-1.5 text-xs sm:text-sm text-muted transition whitespace-nowrap">
           ✍️ Nhật ký
@@ -850,6 +867,204 @@
       </div>
     </section>
 
+    <!-- ==================== TAB 6: NGÂN HÀNG TỰ HÀO (PRIDE BANK) ==================== -->
+    <section id="tab-pride" class="hidden space-y-5 animate-fade-up max-w-4xl mx-auto">
+      <!-- Thẻ Ngân Hàng Tự Hào (Gold Bank Card) -->
+      <div class="relative rounded-3xl p-6 sm:p-8 text-white overflow-hidden shadow-xl border" style="background: linear-gradient(135deg, #161b24 0%, #3d240b 52%, #11151d 100%); border-color: rgba(251, 191, 36, 0.35);">
+        <div class="absolute -top-24 -right-24 w-64 h-64 rounded-full pointer-events-none" style="background: radial-gradient(circle, rgba(251,191,36,0.22), transparent 70%);"></div>
+        <div class="absolute -bottom-24 -left-20 w-60 h-60 rounded-full pointer-events-none" style="background: radial-gradient(circle, rgba(245,158,11,0.16), transparent 70%);"></div>
+        <div class="absolute inset-0 pointer-events-none overflow-hidden">
+          <div class="w-1/3 h-full pride-shimmer" style="background: linear-gradient(90deg, transparent, rgba(255,255,255,0.10), transparent);"></div>
+        </div>
+
+        <div class="relative z-10 space-y-5">
+          <!-- Hàng trên: Chip & Huy hiệu hạng -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-8 rounded-lg border shadow-inner flex items-center justify-center" style="background: linear-gradient(135deg, #fde68a, #fbbf24, #d97706); border-color: rgba(254,243,199,0.5);">
+                <div class="w-7 h-5 border rounded-sm grid grid-cols-2" style="border-color: rgba(120,53,15,0.4);">
+                  <div class="border-r" style="border-color: rgba(120,53,15,0.4);"></div>
+                  <div></div>
+                </div>
+              </div>
+              <div>
+                <div class="text-[10px] uppercase tracking-[0.2em] font-semibold" style="color: rgba(253,230,138,0.75);">Pride Reserve</div>
+                <div class="text-xs font-bold tracking-wider" style="color: #fef3c7;">NGÂN HÀNG TỰ HÀO • ĐỒNG VÀNG</div>
+              </div>
+            </div>
+
+            <button type="button" id="prideRankBadgeBtn" title="Xem lộ trình thăng hạng Thang Ý Thức David Hawkins" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full backdrop-blur-md border text-xs font-semibold transition hover:opacity-90" style="background-color: rgba(255,255,255,0.12); border-color: rgba(252,211,77,0.38); color: #fde68a;">
+              <span id="prideRankIcon">🌱</span>
+              <span id="prideRankName">Nhận Diện &amp; Chữa Lành</span>
+              <span id="prideRankHz" class="text-[10px] px-1.5 py-0.5 rounded-full font-bold" style="background-color: rgba(251,191,36,0.22); color: #fef3c7;">&lt; 200 Hz</span>
+              <span class="text-[11px] opacity-80">ⓘ</span>
+            </button>
+          </div>
+
+          <!-- Số dư & Biến động hôm nay -->
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <p class="text-xs font-medium uppercase tracking-wider mb-1" style="color: rgba(253,230,138,0.75);">Số dư tích lũy trọn đời</p>
+              <div class="flex items-baseline gap-2.5">
+                <span id="prideBalanceDisplay" class="text-5xl sm:text-6xl font-black tracking-tight text-white">0</span>
+                <span class="text-base sm:text-lg font-bold" style="color: #fcd34d;">Đồng Vàng 🪙</span>
+              </div>
+            </div>
+
+            <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl border self-start sm:self-end" style="background-color: rgba(0,0,0,0.28); border-color: rgba(255,255,255,0.12);">
+              <span class="text-xs" style="color: rgba(254,243,199,0.72);">Hôm nay:</span>
+              <span id="prideTodayNetBadge" class="text-sm font-bold" style="color: #fde68a;">+0 vàng</span>
+            </div>
+          </div>
+
+          <!-- Thanh tiến độ thăng hạng -->
+          <div class="pt-1">
+            <div class="flex items-center justify-between text-xs mb-1.5 gap-2">
+              <span id="prideNextRankLabel" class="font-semibold truncate" style="color: rgba(254,243,199,0.92);">Tiến tới: Can Đảm (200 Hz)</span>
+              <span id="prideNextRankProgressText" class="font-bold whitespace-nowrap" style="color: #fcd34d;">0 / 15 vàng</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full overflow-hidden border" style="background-color: rgba(0,0,0,0.35); border-color: rgba(255,255,255,0.12);">
+              <div id="prideNextRankBar" class="h-full rounded-full transition-all duration-700" style="width: 0%; background: linear-gradient(90deg, #f59e0b, #fcd34d, #fde68a);"></div>
+            </div>
+            <p id="prideNextRankHoldInfo" class="text-[11px] mt-1.5 leading-snug" style="color: rgba(253,230,138,0.82);">⏳ Cần đạt 15 vàng, giữ liên tục 7 ngày &amp; ghi chép ≥ 3 ngày</p>
+          </div>
+
+          <!-- Hàng dưới: Chủ tài khoản & Ngày -->
+          <div class="pt-3 border-t flex items-center justify-between gap-4" style="border-color: rgba(255,255,255,0.12);">
+            <div>
+              <p class="text-[10px] uppercase tracking-widest" style="color: rgba(253,230,138,0.62);">Chủ tài khoản</p>
+              <button type="button" id="prideCardHolderBtn" title="Bấm để đổi tên chủ thẻ" class="inline-flex items-center gap-1.5 text-sm sm:text-base font-bold tracking-wide text-white hover:opacity-85 transition">
+                <span id="prideCardHolderName">NGƯỜI DŨNG CẢM</span>
+                <span class="text-xs opacity-70">✏️</span>
+              </button>
+            </div>
+            <div class="text-right">
+              <p class="text-[10px] uppercase tracking-widest" style="color: rgba(253,230,138,0.62);">Hôm nay</p>
+              <p id="prideCardDateDisplay" class="text-xs sm:text-sm font-semibold" style="color: rgba(254,243,199,0.9);">--/--/----</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hai nút giao dịch chính (+1/+2 Vàng & -1/-3 Vàng) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <button type="button" id="openPrideTxPrideBtn" class="rounded-2xl p-4 sm:p-5 text-left shadow-md transition hover:opacity-95 active:scale-[0.99]" style="background: linear-gradient(135deg, #fbbf24, #d97706); color: #1c1917;">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-2xl" style="background-color: rgba(255,255,255,0.32);">🌟</div>
+              <div>
+                <div class="text-sm sm:text-base font-bold leading-tight">Điều khiến tôi tự hào</div>
+                <div class="text-xs opacity-80 mt-0.5">Thường +1 Vàng · Kỷ luật +2 Vàng</div>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-xl text-xs font-extrabold whitespace-nowrap" style="background-color: rgba(0,0,0,0.14);">+1 / +2 🪙</span>
+          </div>
+        </button>
+
+        <button type="button" id="openPrideTxMissedBtn" class="surface-card rounded-2xl p-4 sm:p-5 text-left transition hover:opacity-95 active:scale-[0.99]">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-2xl btn-danger-soft">🪞</div>
+              <div>
+                <div class="text-sm sm:text-base font-bold leading-tight">Chưa tự hào / Thất hứa</div>
+                <div class="text-xs text-muted mt-0.5">Thường -1 Vàng · Kỷ luật -3 Vàng</div>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-xl text-xs font-bold whitespace-nowrap btn-danger-soft">-1 / -3 🪙</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Khối Liên kết tự động với Vision Board & Nhật ký -->
+      <div class="surface-card rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="space-y-1">
+          <label class="inline-flex items-center gap-2 cursor-pointer text-xs sm:text-sm font-semibold">
+            <input type="checkbox" id="prideAutoPointsCheck" class="h-4 w-4 rounded accent-emerald-700" checked />
+            <span>⚡ Tự động cộng / trừ điểm từ Vision Board &amp; Nhật ký</span>
+          </label>
+          <p class="text-[11px] text-muted leading-relaxed">
+            Check-in mục tiêu ngày: <strong>+2 🪙</strong> · Hoàn thành mục tiêu tháng: <strong>+2 🪙</strong> · Xong bước nhỏ Nhật ký: <strong>+1 🪙</strong> · Quên check-in hôm qua: <strong>tự trừ</strong> (tick bù hôm qua sẽ tự hoàn lại điểm!).
+          </p>
+        </div>
+        <div class="shrink-0 flex items-center gap-2">
+          <label for="prideMissPenaltySelect" class="text-[11px] text-muted whitespace-nowrap">Mức trừ miss:</label>
+          <select id="prideMissPenaltySelect" class="journal-input rounded-xl px-2.5 py-1.5 text-xs font-semibold">
+            <option value="-1">-1 Vàng (Dịu dàng)</option>
+            <option value="-3">-3 Vàng (Kỷ luật)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Thống kê & Biểu đồ theo Tuần / Tháng / Năm / Tất cả -->
+      <div class="surface-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-serif-soft text-base sm:text-lg font-semibold">📊 Thống kê hành trình Đồng Vàng</h3>
+            <p class="text-xs text-muted">Theo dõi biến động tự hào &amp; tỷ lệ giữ lời hứa theo từng kỳ</p>
+          </div>
+          <div class="inline-flex p-1 rounded-xl surface-soft self-start sm:self-auto gap-1">
+            <button type="button" data-pride-period="week" class="pride-period-btn nav-tab-active px-3 py-1 rounded-lg text-xs transition">Tuần</button>
+            <button type="button" data-pride-period="month" class="pride-period-btn px-3 py-1 rounded-lg text-xs text-muted transition">Tháng</button>
+            <button type="button" data-pride-period="year" class="pride-period-btn px-3 py-1 rounded-lg text-xs text-muted transition">Năm</button>
+            <button type="button" data-pride-period="all" class="pride-period-btn px-3 py-1 rounded-lg text-xs text-muted transition">Tất cả</button>
+          </div>
+        </div>
+
+        <div id="pridePeriodNavBar" class="flex items-center justify-between gap-2 surface-soft px-3 py-2 rounded-2xl">
+          <button type="button" id="pridePeriodPrevBtn" class="btn-soft h-8 w-8 rounded-xl text-xs">←</button>
+          <div class="flex items-center gap-2">
+            <span id="pridePeriodRangeLabel" class="text-xs sm:text-sm font-semibold">Tuần này</span>
+            <button type="button" id="pridePeriodTodayBtn" class="hidden badge-gold rounded-full px-2.5 py-0.5 text-[11px] font-semibold">↺ Hiện tại</button>
+          </div>
+          <button type="button" id="pridePeriodNextBtn" class="btn-soft h-8 w-8 rounded-xl text-xs">→</button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3.5">
+          <div class="rounded-2xl p-3.5 border" style="background-color: var(--gold-soft); border-color: color-mix(in srgb, var(--gold) 35%, transparent);">
+            <div class="text-[11px] font-semibold text-gold">Tự hào (+)</div>
+            <div id="prideStatPlus" class="text-xl sm:text-2xl font-bold text-gold mt-1">+0</div>
+          </div>
+          <div class="rounded-2xl p-3.5 btn-danger-soft">
+            <div class="text-[11px] font-semibold">Thất hứa (-)</div>
+            <div id="prideStatMinus" class="text-xl sm:text-2xl font-bold mt-1">-0</div>
+          </div>
+          <div class="rounded-2xl p-3.5 badge-accent">
+            <div class="text-[11px] font-semibold">Giữ lời hứa</div>
+            <div id="prideStatRate" class="text-xl sm:text-2xl font-bold mt-1">100%</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2 text-[11px] text-muted">
+            <span class="font-semibold">Biến động trong kỳ (Đồng Vàng)</span>
+            <div class="flex items-center gap-3">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background-color: var(--gold);"></span> Tự hào</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background-color: var(--danger);"></span> Thất hứa</span>
+            </div>
+          </div>
+          <div id="pridePeriodChart" class="h-40 flex items-end justify-between gap-1.5 sm:gap-2 px-2 pt-5 pb-2 rounded-2xl surface-soft"></div>
+        </div>
+      </div>
+
+      <!-- Sao kê cảm xúc & hành động -->
+      <div class="surface-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-serif-soft text-base sm:text-lg font-semibold">📜 Sao kê cảm xúc &amp; hành động</h3>
+            <p id="prideHistorySubtitle" class="text-xs text-muted">Các giao dịch trong kỳ đang chọn</p>
+          </div>
+          <div class="inline-flex p-1 rounded-xl surface-soft self-start sm:self-auto gap-1">
+            <button type="button" data-pride-filter="all" class="pride-filter-btn nav-tab-active px-3 py-1 rounded-lg text-xs transition">Tất cả</button>
+            <button type="button" data-pride-filter="pride" class="pride-filter-btn px-3 py-1 rounded-lg text-xs text-muted transition">+ Tự hào</button>
+            <button type="button" data-pride-filter="missed" class="pride-filter-btn px-3 py-1 rounded-lg text-xs text-muted transition">- Thất hứa</button>
+          </div>
+        </div>
+
+        <input type="text" id="prideSearchInput" placeholder="🔍 Tìm kiếm ghi chú, danh mục, bài học..." class="journal-input w-full rounded-xl px-3.5 py-2 text-xs sm:text-sm" />
+        <div id="prideTxList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
   </main>
 
   <!-- =======================================================================
@@ -994,6 +1209,82 @@
           <button type="button" id="exportAllTxtBtn" class="btn-soft rounded-xl px-3 py-2 text-xs font-medium">📄 Xuất toàn bộ (.txt)</button>
           <input id="importJsonFileInput" type="file" accept=".json,application/json" class="hidden" />
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL THÊM GIAO DỊCH PRIDE BANK -->
+  <div id="prideTxModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-sm" style="background-color: rgba(20, 24, 26, 0.55);">
+    <div class="surface-card w-full max-w-md rounded-3xl p-5 sm:p-6 max-h-[90vh] overflow-y-auto animate-fade-up space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-soft">
+        <div class="flex items-center gap-2.5">
+          <span id="prideTxModalIcon" class="text-2xl">🌟</span>
+          <div>
+            <h3 id="prideTxModalTitle" class="font-serif-soft text-base font-semibold">Điều khiến tôi tự hào</h3>
+            <p id="prideTxModalSubtitle" class="text-[11px] text-muted">Cộng +2 Đồng Vàng · Kỷ luật</p>
+          </div>
+        </div>
+        <button type="button" id="closePrideTxModalBtn" class="btn-soft h-8 w-8 rounded-xl text-sm">✕</button>
+      </div>
+
+      <div class="space-y-3.5">
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-semibold text-muted">Chọn danh mục</label>
+            <span id="prideDisciplineHint" class="text-[11px] font-semibold text-gold"></span>
+          </div>
+          <div id="prideCategoryGrid" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label for="prideTxNoteInput" id="prideTxNoteLabel" class="text-xs font-semibold text-muted">Hôm nay bạn tự hào về điều gì? *</label>
+            <button type="button" data-voice-target="prideTxNoteInput" data-voice-label="Nội dung Pride Bank" class="voice-btn btn-soft rounded-lg px-2 py-0.5 text-[11px] font-medium">🎙️ Nói</button>
+          </div>
+          <textarea id="prideTxNoteInput" rows="3" placeholder="VD: Đã hoàn thành 30 phút tập thể dục dù trời mưa..." class="journal-input w-full rounded-xl p-3 text-xs resize-y"></textarea>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label for="prideTxLessonInput" id="prideTxLessonLabel" class="text-xs font-semibold text-gold">💡 Bài học rút ra / Điều giúp bạn duy trì</label>
+            <button type="button" data-voice-target="prideTxLessonInput" data-voice-label="Bài học Pride Bank" class="voice-btn btn-soft rounded-lg px-2 py-0.5 text-[11px] font-medium">🎙️ Nói</button>
+          </div>
+          <textarea id="prideTxLessonInput" rows="2" placeholder="VD: Chuẩn bị sẵn từ tối hôm trước giúp mình dễ bắt đầu hơn hẳn..." class="journal-input w-full rounded-xl p-3 text-xs resize-y"></textarea>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-3 border-t border-soft">
+        <button type="button" id="cancelPrideTxModalBtn" class="btn-soft rounded-xl px-4 py-2 text-xs font-medium">Hủy</button>
+        <button type="button" id="savePrideTxModalBtn" class="btn-accent rounded-xl px-5 py-2 text-xs font-semibold">Lưu +2 Đồng Vàng 🪙</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL LỘ TRÌNH THĂNG HẠNG DAVID HAWKINS -->
+  <div id="prideRankModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-sm" style="background-color: rgba(20, 24, 26, 0.55);">
+    <div class="surface-card w-full max-w-lg rounded-3xl p-5 sm:p-6 max-h-[85vh] overflow-y-auto animate-fade-up space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-soft">
+        <div>
+          <h3 class="font-serif-soft text-base font-semibold">🧭 Lộ Trình Thăng Hạng Cảm Xúc</h3>
+          <p class="text-[11px] text-muted">Định lượng theo Thang Ý Thức TS. David R. Hawkins (Hz)</p>
+        </div>
+        <button type="button" id="closePrideRankModalBtn" class="btn-soft h-8 w-8 rounded-xl text-sm">✕</button>
+      </div>
+      <div class="rounded-2xl p-3.5 surface-soft text-xs text-muted leading-relaxed space-y-1">
+        <p><strong>Quy tắc thăng hạng thực chất (3 điều kiện):</strong> (1) Đạt đủ mốc <strong>Đồng Vàng</strong>; (2) <strong>Duy trì liên tục</strong> số dư không tụt dưới ngưỡng (7 → 120 ngày); (3) <strong>Hiện diện đều đặn</strong> ≥ 3 ngày ghi chép/tuần.</p>
+      </div>
+      <div id="prideRankRoadmapList" class="space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- MODAL ĐỔI TÊN CHỦ THẺ PRIDE BANK -->
+  <div id="prideNameModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-sm" style="background-color: rgba(20, 24, 26, 0.55);">
+    <div class="surface-card w-full max-w-sm rounded-3xl p-5 space-y-4 animate-fade-up">
+      <h3 class="font-serif-soft text-base font-semibold">✏️ Đổi tên chủ thẻ Pride Bank</h3>
+      <input type="text" id="prideNameInput" maxlength="32" placeholder="Nhập tên của bạn..." class="journal-input w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold uppercase" />
+      <div class="flex justify-end gap-2">
+        <button type="button" id="cancelPrideNameBtn" class="btn-soft rounded-xl px-4 py-2 text-xs">Hủy</button>
+        <button type="button" id="savePrideNameBtn" class="btn-accent rounded-xl px-4 py-2 text-xs font-semibold">Lưu tên</button>
       </div>
     </div>
   </div>
@@ -1357,17 +1648,22 @@
         visionMeta: {},
         visionGoals: [],
         achievements: [],
+        prideTransactions: [],
         deletedEntryIds: [],
         deletedSessionIds: [],
         deletedQuoteIds: [],
         deletedVisionGoalIds: [],
         deletedAchievementIds: [],
+        deletedPrideTxIds: [],
         activeEntryId: null,
         settings: {
           theme: 'warm',
           fontSize: 'md',
           fontFamily: 'handwriting',
           autoLockPast: true,
+          prideCardHolderName: 'NGƯỜI DŨNG CẢM',
+          prideAutoPoints: true,
+          prideMissPenalty: -1,
           voiceLang: 'vi-VN',
           pinHash: '',
           pinRecoveryHash: '',
@@ -1804,6 +2100,20 @@
         };
       }
 
+      function normalizePrideTx(raw) {
+        const t = (raw && typeof raw === 'object') ? raw : {};
+        const ts = Number(t.timestamp);
+        return {
+          id: String(t.id || generateId('ptx')),
+          timestamp: Number.isFinite(ts) && ts > 0 ? ts : Date.now(),
+          amount: Number(t.amount) || 0,
+          category: String(t.category || 'other').trim() || 'other',
+          note: String(t.note || '').trim(),
+          lesson: String(t.lesson || '').trim(),
+          sourceKey: String(t.sourceKey || '').trim()
+        };
+      }
+
       function normalizeAchievement(raw) {
         const a = (raw && typeof raw === 'object') ? raw : {};
         const dateStr = String(a.date || getTodayStr());
@@ -1854,6 +2164,8 @@
             state.deletedQuoteIds = Array.isArray(parsed.deletedQuoteIds) ? parsed.deletedQuoteIds : [];
             state.deletedVisionGoalIds = Array.isArray(parsed.deletedVisionGoalIds) ? parsed.deletedVisionGoalIds : [];
             state.deletedAchievementIds = Array.isArray(parsed.deletedAchievementIds) ? parsed.deletedAchievementIds : [];
+            state.prideTransactions = Array.isArray(parsed.prideTransactions) ? parsed.prideTransactions.map(normalizePrideTx).filter(t => t.note) : [];
+            state.deletedPrideTxIds = Array.isArray(parsed.deletedPrideTxIds) ? parsed.deletedPrideTxIds : [];
             state.settings = Object.assign({}, state.settings, parsed.settings || {});
             state.activeEntryId = parsed.activeEntryId || null;
           } catch (err) {
@@ -2502,7 +2814,7 @@
       function switchMainTab(tabName) {
         stopVoiceDictation(true);
         activeMainTab = tabName;
-        ['journal', 'ebenezer', 'quotes', 'vision', 'rhythm'].forEach(name => {
+        ['journal', 'ebenezer', 'quotes', 'vision', 'pride', 'rhythm'].forEach(name => {
           const el = document.getElementById('tab-' + name);
           if (el) el.classList.toggle('hidden', name !== tabName);
         });
@@ -2514,6 +2826,7 @@
         if (tabName === 'ebenezer') renderEbenezerTab();
         if (tabName === 'quotes') renderQuotesTab();
         if (tabName === 'vision') renderVisionTab();
+        if (tabName === 'pride') renderPrideTab();
         if (tabName === 'rhythm') renderRhythmTab();
       }
 
@@ -2781,11 +3094,27 @@
         if (goal.scope === 'year') {
           const children = state.visionGoals.filter(g => g.scope === 'month' && g.parentId === goal.id);
           if (children.length) {
-            const doneCount = children.filter(c => c.status === 'done').length;
-            return Math.round((doneCount / children.length) * 100);
+            const totalPct = children.reduce((acc, c) => {
+              const cp = c.status === 'done'
+                ? 100
+                : (c.dailyTarget > 0
+                    ? Math.min(100, Math.round((parseDaysList(c.completedDays).length / c.dailyTarget) * 100))
+                    : Math.min(100, Math.max(0, Number(c.progress) || 0)));
+              return acc + cp;
+            }, 0);
+            return Math.round(totalPct / children.length);
           }
         }
         return goal.status === 'done' ? 100 : Math.min(100, Math.max(0, Number(goal.progress) || 0));
+      }
+
+      function isYearGoalCompleted(goal) {
+        if (!goal) return false;
+        const children = state.visionGoals.filter(g => g.scope === 'month' && g.parentId === goal.id);
+        if (children.length > 0) {
+          return children.every(c => c.status === 'done');
+        }
+        return goal.status === 'done';
       }
 
       function renderVisionMetaHeader() {
@@ -2830,7 +3159,7 @@
         const monthGoalsSelectedAll = monthGoalsYearAll.filter(g => Number(g.month) === visionSelectedMonth);
         const yearAchievementsAll = state.achievements.filter(a => Number(a.year) === visionYear);
 
-        const yearDone = yearGoalsAll.filter(g => g.status === 'done' || getVisionGoalEffectiveProgress(g) === 100).length;
+        const yearDone = yearGoalsAll.filter(g => isYearGoalCompleted(g)).length;
         const monthDone = monthGoalsSelectedAll.filter(g => g.status === 'done').length;
         const avgPct = yearGoalsAll.length
           ? Math.round(yearGoalsAll.reduce((acc, g) => acc + getVisionGoalEffectiveProgress(g), 0) / yearGoalsAll.length)
@@ -2860,11 +3189,32 @@
         } else {
           yearGrid.innerHTML = filteredYearGoals.map(g => {
             const pillar = getVisionPillarObj(g.pillar);
-            const children = monthGoalsYearAll.filter(m => m.parentId === g.id);
+            const children = monthGoalsYearAll
+              .filter(m => m.parentId === g.id)
+              .sort((a, b) => (Number(a.month) || 0) - (Number(b.month) || 0));
             const childrenDone = children.filter(m => m.status === 'done').length;
             const pct = getVisionGoalEffectiveProgress(g);
-            const isDone = g.status === 'done' || (children.length > 0 && pct === 100);
-            const statusLabel = isDone ? '✨ Đã hoàn thành' : (g.status === 'in_progress' ? '🚀 Đang thực hiện' : '🌱 Đang ấp ủ');
+            const isDone = isYearGoalCompleted(g);
+            const statusLabel = isDone
+              ? '✨ Đã hoàn thành'
+              : ((children.length > 0 && pct > 0) || g.status === 'in_progress' ? '🚀 Đang thực hiện' : '🌱 Đang ấp ủ');
+            const childrenListHtml = children.length ? `
+              <div class="pt-1.5 space-y-1">
+                ${children.map(c => {
+                  const cDone = c.status === 'done';
+                  const cPct = cDone ? 100 : (c.dailyTarget > 0 ? Math.min(100, Math.round((parseDaysList(c.completedDays).length / c.dailyTarget) * 100)) : (Number(c.progress) || 0));
+                  return `
+                    <button type="button" data-select-vision-month="${c.month}" class="w-full flex items-center justify-between gap-2 rounded-xl px-2.5 py-1 text-[11px] text-left surface-soft hover:opacity-90 transition">
+                      <span class="truncate ${cDone ? 'line-through opacity-65' : ''}">
+                        <span>${cDone ? '✅' : '○'}</span>
+                        <strong class="text-muted">T${c.month}:</strong> ${escapeHtml(c.title)}
+                      </span>
+                      <span class="shrink-0 font-semibold ${cDone ? 'text-gold' : 'text-accent'}">${cPct}%</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            ` : '';
             return `
               <article class="vision-card ${isDone ? 'is-done' : ''} rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-3.5">
                 <div class="space-y-2.5">
@@ -2885,18 +3235,22 @@
                   ${g.why ? `<p class="text-xs text-muted leading-relaxed line-clamp-3">💭 ${escapeHtml(g.why)}</p>` : ''}
                   <div class="space-y-1 pt-1">
                     <div class="flex items-center justify-between text-[11px]">
-                      <span class="text-muted">${children.length ? `${childrenDone}/${children.length} mục tiêu tháng` : 'Tiến độ'}</span>
+                      <span class="text-muted">${children.length ? `Hoàn thành ${childrenDone}/${children.length} mục tiêu tháng` : 'Tiến độ'}</span>
                       <span class="font-semibold ${isDone ? 'text-gold' : 'text-accent'}">${pct}%</span>
                     </div>
                     <div class="h-2 w-full rounded-full overflow-hidden surface-soft">
                       <div class="h-full rounded-full transition-all duration-300" style="width: ${pct}%; background-color: ${isDone ? 'var(--gold)' : 'var(--accent)'};"></div>
                     </div>
                   </div>
+                  ${childrenListHtml}
                 </div>
                 <div class="flex flex-wrap items-center justify-between gap-1.5 pt-2.5 border-t border-soft">
                   <button type="button" data-add-subgoal="${g.id}" class="btn-soft rounded-xl px-2.5 py-1 text-[11px] font-medium">+ Mục tiêu tháng</button>
                   <div class="flex items-center gap-1.5">
-                    <button type="button" data-toggle-vgoal-done="${g.id}" class="${isDone ? 'badge-gold' : 'btn-soft'} rounded-xl px-2.5 py-1 text-[11px] font-medium">${isDone ? '✓ Đã xong' : '✓ Hoàn thành'}</button>
+                    ${children.length
+                      ? `<span class="${isDone ? 'badge-gold' : 'surface-soft text-muted'} rounded-xl px-2.5 py-1 text-[11px] font-medium" title="Tự hoàn thành khi xong đủ ${children.length} mục tiêu tháng">${isDone ? '✓ Đủ mục tiêu tháng' : `⏳ Còn ${children.length - childrenDone} mục tiêu`}</span>`
+                      : `<button type="button" data-toggle-vgoal-done="${g.id}" class="${isDone ? 'badge-gold' : 'btn-soft'} rounded-xl px-2.5 py-1 text-[11px] font-medium">${isDone ? '✓ Đã xong' : '✓ Hoàn thành'}</button>`
+                    }
                     <button type="button" data-promote-achievement="${g.id}" class="badge-gold rounded-xl px-2.5 py-1 text-[11px] font-semibold" title="Lưu thành tựu từ mục tiêu này">🏆</button>
                   </div>
                 </div>
@@ -3101,14 +3455,35 @@
         }
         g.isSample = false;
         g.updatedAt = Date.now();
+
+        const dayIso = `${g.year}-${String(g.month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const dayKey = `vgoal_day:${g.id}:${dayIso}`;
+        const missKey = `vgoal_miss:${g.id}:${dayIso}`;
+        let prideNote = '';
+        if (added) {
+          const refunded = removeAutoPrideTx(missKey);
+          const rewarded = upsertAutoPrideTx({
+            sourceKey: dayKey,
+            amount: 2,
+            category: 'discipline',
+            note: `Check-in mục tiêu tháng: ${g.title} (${day}/${g.month})`,
+            lesson: '',
+            silent: true
+          });
+          if (rewarded) prideNote = refunded ? ' · Hoàn điểm miss & +2 🪙 Pride Bank!' : ' · +2 🪙 Pride Bank!';
+        } else {
+          removeAutoPrideTx(dayKey);
+        }
+
         saveState();
         renderVisionTab();
+        if (activeMainTab === 'pride') renderPrideTab();
         scheduleCloudSync();
 
         if (justReachedTarget) {
-          showToast(`🎉 Đạt 100% chỉ tiêu tháng (${days.length}/${target} ngày)! Bấm 🏆 để lưu vào Bảng Thành Tựu nhé!`);
+          showToast(`🎉 Đạt 100% chỉ tiêu tháng (${days.length}/${target} ngày)${prideNote} Bấm 🏆 để lưu vào Bảng Thành Tựu nhé!`);
         } else if (added) {
-          showToast(`✅ Đã ghi nhận ngày ${day}/${g.month} (${days.length}/${target} ngày)`);
+          showToast(`✅ Đã ghi nhận ngày ${day}/${g.month} (${days.length}/${target} ngày)${prideNote}`);
         }
       }
 
@@ -3281,6 +3656,527 @@
         closeAchievementModal();
         renderVisionTab();
         scheduleCloudSync();
+      }
+
+      /* ---------------------------------------------------------------------
+         10B. TAB 6: NGÂN HÀNG TỰ HÀO (PRIDE BANK) & TỰ ĐỘNG CỘNG/TRỪ ĐIỂM
+         --------------------------------------------------------------------- */
+      const PRIDE_MIN_ACTIVE_DAYS_PER_WEEK = 3;
+      const PRIDE_CATEGORIES = [
+        { id: 'discipline', label: 'Kỷ luật', icon: '🎯', prideReward: 2, missedPenalty: -3 },
+        { id: 'emotion', label: 'Cảm xúc', icon: '💛', prideReward: 1, missedPenalty: -1 },
+        { id: 'health', label: 'Sức khỏe', icon: '🏃', prideReward: 1, missedPenalty: -1 },
+        { id: 'work', label: 'Công việc', icon: '💼', prideReward: 1, missedPenalty: -1 },
+        { id: 'connection', label: 'Kết nối', icon: '🤝', prideReward: 1, missedPenalty: -1 },
+        { id: 'other', label: 'Khác', icon: '✨', prideReward: 1, missedPenalty: -1 }
+      ];
+      const PRIDE_RANKS = [
+        { min: -Infinity, holdDays: 0, holdLabel: 'Khởi động', icon: '🌱', name: 'Nhận Diện & Chữa Lành', hz: '< 200 Hz', desc: 'Dám nhìn thẳng vào bản thân, thành thật ghi nhận cả chiến thắng lẫn lần lỡ nhịp (-1 / -3).' },
+        { min: 15, holdDays: 7, holdLabel: '7 ngày (1 tuần)', icon: '🔥', name: 'Can Đảm', hz: '200 Hz', desc: 'Ngưỡng chuyển hóa đầu tiên: chứng minh bạn dám bắt đầu và giữ những lời hứa nhỏ suốt 1 tuần.' },
+        { min: 45, holdDays: 21, holdLabel: '21 ngày (3 tuần)', icon: '⚖️', name: 'Trung Lập & Bình Tâm', hz: '250 Hz', desc: 'Chuẩn 3 tuần hình thành thói quen: không còn bỏ cuộc giữa chừng khi lỡ trượt 1–2 nhịp nhỏ.' },
+        { min: 100, holdDays: 30, holdLabel: '30 ngày (1 tháng)', icon: '🚀', name: 'Sẵn Sàng & Chủ Động', hz: '310 Hz', desc: 'Cột mốc 100 vàng đầu tiên: kỷ luật không còn là sự ép buộc mà trở thành lựa chọn chủ động.' },
+        { min: 180, holdDays: 45, holdLabel: '45 ngày (1.5 tháng)', icon: '🛡️', name: 'Chấp Nhận & Làm Chủ', hz: '350 Hz', desc: 'Làm chủ cảm xúc, chịu trách nhiệm 100% và biết biến sai sót thành bài học nhanh chóng.' },
+        { min: 300, holdDays: 66, holdLabel: '66 ngày (~9.5 tuần)', icon: '💡', name: 'Tỉnh Thức & Sáng Suốt', hz: '400 Hz', desc: 'Chạm ngưỡng vàng 66 ngày: hành vi tích cực đã trở thành phản xạ tự nhiên, tư duy rõ ràng.' },
+        { min: 500, holdDays: 90, holdLabel: '90 ngày (1 quý)', icon: '💖', name: 'Yêu Thương & Tự Trân Trọng', hz: '500 Hz', desc: 'Bước nhảy lượng tử: sự tự tin đến từ bên trong, trân trọng bản thân sâu sắc và bền vững.' },
+        { min: 850, holdDays: 120, holdLabel: '120 ngày (4 tháng)', icon: '👑', name: 'An Lạc & Tự Hiện Thực Hóa', hz: '540–600+ Hz', desc: 'Kỷ luật, trung thực và bình an đã hòa làm một thành bản sắc sống vững chãi của riêng bạn.' }
+      ];
+
+      let pridePeriod = 'week';
+      let pridePeriodOffset = 0;
+      let prideFilter = 'all';
+      let prideTxModalType = 'pride';
+      let prideTxModalCategory = 'discipline';
+
+      function getPrideCategoryInfo(catId) {
+        return PRIDE_CATEGORIES.find(c => c.id === catId) || PRIDE_CATEGORIES[PRIDE_CATEGORIES.length - 1];
+      }
+
+      function getPrideRequiredActiveDays(holdDays) {
+        if (!holdDays || holdDays <= 0) return 0;
+        return Math.ceil((holdDays / 7) * PRIDE_MIN_ACTIVE_DAYS_PER_WEEK);
+      }
+
+      function getPrideBalance() {
+        return (state.prideTransactions || []).reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
+      }
+
+      function spawnPrideCoins(count) {
+        const layer = document.getElementById('prideCoinFxLayer');
+        if (!layer) return;
+        const n = count || 8;
+        for (let i = 0; i < n; i++) {
+          const coin = document.createElement('div');
+          coin.textContent = '🪙';
+          coin.className = 'absolute text-2xl sm:text-3xl pride-float-coin select-none';
+          coin.style.left = (20 + Math.random() * 60) + 'vw';
+          coin.style.top = (48 + Math.random() * 20) + 'vh';
+          coin.style.animationDelay = (i * 0.05) + 's';
+          layer.appendChild(coin);
+          setTimeout(() => coin.remove(), 1300);
+        }
+      }
+
+      function upsertAutoPrideTx(opts) {
+        if (state.settings.prideAutoPoints === false) return false;
+        if (!opts || !opts.sourceKey || !opts.note) return false;
+        if (!Array.isArray(state.prideTransactions)) state.prideTransactions = [];
+        const existing = state.prideTransactions.find(t => t.sourceKey === opts.sourceKey);
+        if (existing) {
+          existing.amount = Number(opts.amount) || 0;
+          existing.note = String(opts.note).trim();
+          existing.category = opts.category || 'discipline';
+          if (opts.lesson !== undefined) existing.lesson = String(opts.lesson || '').trim();
+          return true;
+        }
+        const tx = normalizePrideTx({
+          id: generateId('ptx'),
+          timestamp: opts.timestamp || Date.now(),
+          amount: Number(opts.amount) || 0,
+          category: opts.category || 'discipline',
+          note: opts.note,
+          lesson: opts.lesson || '',
+          sourceKey: opts.sourceKey
+        });
+        state.prideTransactions.unshift(tx);
+        if (tx.amount > 0) spawnPrideCoins(tx.amount >= 2 ? 10 : 6);
+        return true;
+      }
+
+      function removeAutoPrideTx(sourceKey) {
+        if (!sourceKey || !Array.isArray(state.prideTransactions)) return false;
+        const idx = state.prideTransactions.findIndex(t => t.sourceKey === sourceKey);
+        if (idx === -1) return false;
+        const removed = state.prideTransactions.splice(idx, 1)[0];
+        if (removed && removed.id) {
+          if (!Array.isArray(state.deletedPrideTxIds)) state.deletedPrideTxIds = [];
+          state.deletedPrideTxIds.push(removed.id);
+        }
+        return true;
+      }
+
+      function evaluateMissedDailyGoals() {
+        if (state.settings.prideAutoPoints === false) return false;
+        const now = new Date();
+        const curYear = now.getFullYear();
+        const curMonth = now.getMonth() + 1;
+        const todayDay = now.getDate();
+        if (todayDay <= 1) return false;
+
+        const yDay = todayDay - 1;
+        const yIso = `${curYear}-${String(curMonth).padStart(2, '0')}-${String(yDay).padStart(2, '0')}`;
+        const startOfTodayMs = new Date(curYear, curMonth - 1, todayDay, 0, 0, 0, 0).getTime();
+        const penalty = Number(state.settings.prideMissPenalty) === -3 ? -3 : -1;
+        let addedCount = 0;
+
+        (state.visionGoals || []).forEach(g => {
+          if (!g || g.isSample || g.scope !== 'month') return;
+          if (Number(g.year) !== curYear || Number(g.month) !== curMonth) return;
+          if ((Number(g.dailyTarget) || 0) <= 0 || g.status === 'done') return;
+
+          const days = parseDaysList(g.completedDays);
+          if (days.includes(yDay)) return;
+
+          // Chỉ tính miss hôm qua nếu mục tiêu đã hoạt động trước hôm nay (tránh phạt mục tiêu vừa tạo hôm nay)
+          const hasEarlierActivity = days.some(d => d < yDay) || (Number(g.updatedAt) || 0) < startOfTodayMs;
+          if (!hasEarlierActivity) return;
+
+          const missKey = `vgoal_miss:${g.id}:${yIso}`;
+          const alreadyLogged = (state.prideTransactions || []).some(t => t.sourceKey === missKey);
+          if (alreadyLogged) return;
+
+          const yTimestamp = new Date(curYear, curMonth - 1, yDay, 23, 55, 0, 0).getTime();
+          if (upsertAutoPrideTx({
+            sourceKey: missKey,
+            amount: penalty,
+            category: 'discipline',
+            note: `Bỏ lỡ check-in hôm qua: ${g.title} (${yDay}/${curMonth})`,
+            lesson: 'Nếu bạn đã làm hôm qua mà quên tick, hãy bấm vào ngày hôm qua trong Vision Board để tự động hoàn lại điểm nhé.',
+            timestamp: yTimestamp,
+            silent: true
+          })) {
+            addedCount += 1;
+          }
+        });
+
+        if (addedCount > 0) {
+          saveState();
+          if (activeMainTab === 'pride') renderPrideTab();
+          scheduleCloudSync();
+          showToast(`🪞 Pride Bank ghi nhận ${addedCount} mục tiêu bị lỡ hôm qua (${penalty * addedCount} 🪙). Tick bù để hoàn điểm nhé!`);
+        }
+        return addedCount > 0;
+      }
+
+      function getPrideHoldMetrics(threshold) {
+        if (threshold <= 0) return { holdDays: 0, activeDays: 0 };
+        const txs = [...(state.prideTransactions || [])].sort((a, b) => a.timestamp - b.timestamp);
+        const balance = getPrideBalance();
+        if (balance < threshold || !txs.length) return { holdDays: 0, activeDays: 0 };
+
+        let running = 0;
+        let lastCrossedAboveTs = null;
+        for (const tx of txs) {
+          const prev = running;
+          running += Number(tx.amount || 0);
+          if (prev < threshold && running >= threshold) lastCrossedAboveTs = tx.timestamp;
+          else if (running < threshold) lastCrossedAboveTs = null;
+        }
+        if (lastCrossedAboveTs === null) return { holdDays: 0, activeDays: 0 };
+
+        const startDay = new Date(lastCrossedAboveTs);
+        startDay.setHours(0, 0, 0, 0);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const holdDays = Math.max(1, Math.floor((today.getTime() - startDay.getTime()) / 86400000) + 1);
+
+        const activeDateSet = new Set();
+        const startMs = startDay.getTime();
+        txs.forEach(tx => {
+          if (tx.timestamp >= startMs) {
+            const d = new Date(tx.timestamp);
+            activeDateSet.add(`${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`);
+          }
+        });
+        return { holdDays, activeDays: activeDateSet.size };
+      }
+
+      function evaluatePrideRankStatus() {
+        const balance = getPrideBalance();
+        let currentIdx = 0;
+        for (let i = 1; i < PRIDE_RANKS.length; i++) {
+          const r = PRIDE_RANKS[i];
+          const { holdDays, activeDays } = getPrideHoldMetrics(r.min);
+          const reqActive = getPrideRequiredActiveDays(r.holdDays);
+          if (balance >= r.min && holdDays >= r.holdDays && activeDays >= reqActive) currentIdx = i;
+          else break;
+        }
+        const currentRank = PRIDE_RANKS[currentIdx];
+        const nextRank = currentIdx < PRIDE_RANKS.length - 1 ? PRIDE_RANKS[currentIdx + 1] : null;
+        const isHoldingChallenge = Boolean(nextRank && balance >= nextRank.min);
+        const holdMetrics = isHoldingChallenge ? getPrideHoldMetrics(nextRank.min) : { holdDays: 0, activeDays: 0 };
+        const requiredActiveDays = nextRank ? getPrideRequiredActiveDays(nextRank.holdDays) : 0;
+        return {
+          balance, currentIdx, currentRank, nextRank, isHoldingChallenge,
+          holdDays: holdMetrics.holdDays, activeDays: holdMetrics.activeDays, requiredActiveDays
+        };
+      }
+
+      function getPridePeriodRange() {
+        const now = new Date();
+        if (pridePeriod === 'week') {
+          const day = now.getDay();
+          const diffToMon = (day === 0 ? -6 : 1 - day) + pridePeriodOffset * 7;
+          const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon, 0, 0, 0, 0);
+          const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6, 23, 59, 59, 999);
+          const fmt = d => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+          const label = pridePeriodOffset === 0
+            ? `Tuần này (${fmt(start)} – ${fmt(end)})`
+            : `${fmt(start)} – ${fmt(end)}/${end.getFullYear()}`;
+          return { start, end, label };
+        }
+        if (pridePeriod === 'month') {
+          const start = new Date(now.getFullYear(), now.getMonth() + pridePeriodOffset, 1, 0, 0, 0, 0);
+          const end = new Date(start.getFullYear(), start.getMonth() + 1, 0, 23, 59, 59, 999);
+          return { start, end, label: `Tháng ${start.getMonth() + 1}/${start.getFullYear()}` };
+        }
+        if (pridePeriod === 'year') {
+          const y = now.getFullYear() + pridePeriodOffset;
+          return { start: new Date(y, 0, 1, 0, 0, 0, 0), end: new Date(y, 11, 31, 23, 59, 59, 999), label: `Năm ${y}` };
+        }
+        return { start: new Date(0), end: new Date(8640000000000000), label: 'Toàn bộ hành trình' };
+      }
+
+      function renderPrideTab() {
+        const {
+          balance, currentRank, nextRank, isHoldingChallenge,
+          holdDays, activeDays, requiredActiveDays
+        } = evaluatePrideRankStatus();
+
+        document.getElementById('prideBalanceDisplay').textContent = balance.toLocaleString('vi-VN');
+        const todayStr = new Date().toDateString();
+        const todayNet = (state.prideTransactions || [])
+          .filter(tx => new Date(tx.timestamp).toDateString() === todayStr)
+          .reduce((s, tx) => s + (Number(tx.amount) || 0), 0);
+        const todayBadge = document.getElementById('prideTodayNetBadge');
+        todayBadge.textContent = `${todayNet >= 0 ? '+' : ''}${todayNet} vàng`;
+        todayBadge.style.color = todayNet > 0 ? '#6ee7b7' : (todayNet < 0 ? '#fda4af' : '#fde68a');
+
+        document.getElementById('prideCardHolderName').textContent = (state.settings.prideCardHolderName || 'NGƯỜI DŨNG CẢM').toUpperCase();
+        document.getElementById('prideCardDateDisplay').textContent = new Date().toLocaleDateString('vi-VN');
+        document.getElementById('prideRankIcon').textContent = currentRank.icon;
+        document.getElementById('prideRankName').textContent = currentRank.name;
+        document.getElementById('prideRankHz').textContent = currentRank.hz;
+
+        const bar = document.getElementById('prideNextRankBar');
+        const progText = document.getElementById('prideNextRankProgressText');
+        const nextLabel = document.getElementById('prideNextRankLabel');
+        const holdInfo = document.getElementById('prideNextRankHoldInfo');
+
+        if (!nextRank) {
+          nextLabel.textContent = 'Đỉnh cao nội tâm · Tự Hiện Thực Hóa';
+          progText.textContent = `${balance} vàng · ${currentRank.hz}`;
+          bar.style.width = '100%';
+          holdInfo.textContent = '🌟 Bạn đã duy trì vững vàng ở tầng cảm xúc cao nhất!';
+        } else if (isHoldingChallenge) {
+          const remHold = Math.max(0, nextRank.holdDays - holdDays);
+          const remActive = Math.max(0, requiredActiveDays - activeDays);
+          const combinedPct = Math.min(100, Math.max(6, Math.round(Math.min(holdDays / nextRank.holdDays, activeDays / requiredActiveDays) * 100)));
+          nextLabel.textContent = `⏳ Đang giữ vững: ${nextRank.name} (${nextRank.hz})`;
+          progText.textContent = `${Math.min(holdDays, nextRank.holdDays)}/${nextRank.holdDays} ngày · ${Math.min(activeDays, requiredActiveDays)}/${requiredActiveDays} ghi`;
+          bar.style.width = `${combinedPct}%`;
+          holdInfo.textContent = remHold > 0 && remActive > 0
+            ? `✓ Đã đạt ${balance}/${nextRank.min} vàng · Còn ${remHold} ngày duy trì & ${remActive} ngày ghi chép`
+            : (remHold > 0 ? `✓ Đủ vàng & ghi chép · Còn giữ ≥ ${nextRank.min} vàng thêm ${remHold} ngày` : `✓ Đủ vàng & thời gian · Cần ghi chép thêm ${remActive} ngày`);
+        } else {
+          const prevBase = currentRank.min === -Infinity ? 0 : currentRank.min;
+          const pct = Math.min(100, Math.max(0, Math.round(((balance - prevBase) / (nextRank.min - prevBase)) * 100)));
+          nextLabel.textContent = `Tiến tới: ${nextRank.name} (${nextRank.hz})`;
+          progText.textContent = `${balance} / ${nextRank.min} vàng`;
+          bar.style.width = `${balance < 0 ? 4 : pct}%`;
+          holdInfo.textContent = `⏳ Cần đạt ${nextRank.min} vàng, giữ liên tục ${nextRank.holdDays} ngày & ghi chép ≥ ${requiredActiveDays} ngày`;
+        }
+
+        const autoCheck = document.getElementById('prideAutoPointsCheck');
+        if (autoCheck) autoCheck.checked = state.settings.prideAutoPoints !== false;
+        const missSel = document.getElementById('prideMissPenaltySelect');
+        if (missSel) missSel.value = String(Number(state.settings.prideMissPenalty) === -3 ? -3 : -1);
+
+        // Render Analytics & Chart
+        document.querySelectorAll('.pride-period-btn').forEach(btn => {
+          const act = btn.dataset.pridePeriod === pridePeriod;
+          btn.classList.toggle('nav-tab-active', act);
+          btn.classList.toggle('text-muted', !act);
+        });
+        const { start, end, label } = getPridePeriodRange();
+        document.getElementById('pridePeriodNavBar').classList.toggle('hidden', pridePeriod === 'all');
+        document.getElementById('pridePeriodRangeLabel').textContent = label;
+        document.getElementById('pridePeriodTodayBtn').classList.toggle('hidden', pridePeriodOffset === 0);
+        const nextBtn = document.getElementById('pridePeriodNextBtn');
+        nextBtn.disabled = pridePeriodOffset >= 0;
+        nextBtn.classList.toggle('opacity-40', pridePeriodOffset >= 0);
+
+        const periodTxs = (state.prideTransactions || []).filter(tx => tx.timestamp >= start.getTime() && tx.timestamp <= end.getTime());
+        const plusGold = periodTxs.filter(t => t.amount > 0).reduce((s, t) => s + t.amount, 0);
+        const minusGold = periodTxs.filter(t => t.amount < 0).reduce((s, t) => s + Math.abs(t.amount), 0);
+        const prideCount = periodTxs.filter(t => t.amount > 0).length;
+        const rate = periodTxs.length ? Math.round((prideCount / periodTxs.length) * 100) : 100;
+        document.getElementById('prideStatPlus').textContent = `+${plusGold}`;
+        document.getElementById('prideStatMinus').textContent = `-${minusGold}`;
+        document.getElementById('prideStatRate').textContent = `${rate}%`;
+
+        let buckets = [];
+        if (pridePeriod === 'week') {
+          const dayNames = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+          for (let i = 0; i < 7; i++) {
+            const bStart = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i, 0, 0, 0, 0).getTime();
+            const bEnd = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i, 23, 59, 59, 999).getTime();
+            buckets.push({ label: dayNames[i], start: bStart, end: bEnd, pride: 0, missed: 0 });
+          }
+        } else if (pridePeriod === 'month') {
+          const dim = end.getDate();
+          [[1, 7, 'T1'], [8, 14, 'T2'], [15, 21, 'T3'], [22, dim, 'T4']].forEach(([d1, d2, lbl]) => {
+            buckets.push({
+              label: lbl,
+              start: new Date(start.getFullYear(), start.getMonth(), d1, 0, 0, 0, 0).getTime(),
+              end: new Date(start.getFullYear(), start.getMonth(), d2, 23, 59, 59, 999).getTime(),
+              pride: 0, missed: 0
+            });
+          });
+        } else if (pridePeriod === 'year') {
+          for (let m = 0; m < 12; m++) {
+            buckets.push({
+              label: `T${m + 1}`,
+              start: new Date(start.getFullYear(), m, 1, 0, 0, 0, 0).getTime(),
+              end: new Date(start.getFullYear(), m + 1, 0, 23, 59, 59, 999).getTime(),
+              pride: 0, missed: 0
+            });
+          }
+        } else {
+          const now = new Date();
+          for (let i = 5; i >= 0; i--) {
+            const md = new Date(now.getFullYear(), now.getMonth() - i, 1);
+            buckets.push({
+              label: `T${md.getMonth() + 1}`,
+              start: new Date(md.getFullYear(), md.getMonth(), 1, 0, 0, 0, 0).getTime(),
+              end: new Date(md.getFullYear(), md.getMonth() + 1, 0, 23, 59, 59, 999).getTime(),
+              pride: 0, missed: 0
+            });
+          }
+        }
+        periodTxs.forEach(tx => {
+          const b = buckets.find(bk => tx.timestamp >= bk.start && tx.timestamp <= bk.end);
+          if (b) {
+            if (tx.amount > 0) b.pride += tx.amount;
+            else b.missed += Math.abs(tx.amount);
+          }
+        });
+        const maxVal = Math.max(1, ...buckets.map(b => Math.max(b.pride, b.missed)));
+        document.getElementById('pridePeriodChart').innerHTML = buckets.map(b => {
+          const pH = b.pride > 0 ? Math.max(10, Math.round((b.pride / maxVal) * 100)) : 4;
+          const mH = b.missed > 0 ? Math.max(10, Math.round((b.missed / maxVal) * 100)) : 4;
+          return `
+            <div class="flex-1 flex flex-col items-center h-full justify-end" title="${b.label}: +${b.pride} / -${b.missed} vàng">
+              <div class="w-full flex items-end justify-center gap-0.5 sm:gap-1 h-24">
+                <div class="w-2.5 sm:w-3.5 rounded-t-md transition-all" style="height: ${pH}%; background-color: ${b.pride > 0 ? 'var(--gold)' : 'var(--border-soft)'};"></div>
+                <div class="w-2.5 sm:w-3.5 rounded-t-md transition-all" style="height: ${mH}%; background-color: ${b.missed > 0 ? 'var(--danger)' : 'var(--border-soft)'};"></div>
+              </div>
+              <span class="text-[10px] text-muted mt-1.5">${b.label}</span>
+            </div>
+          `;
+        }).join('');
+
+        // Render History
+        document.querySelectorAll('.pride-filter-btn').forEach(btn => {
+          const act = btn.dataset.prideFilter === prideFilter;
+          btn.classList.toggle('nav-tab-active', act);
+          btn.classList.toggle('text-muted', !act);
+        });
+        const q = (document.getElementById('prideSearchInput').value || '').trim().toLowerCase();
+        let list = periodTxs.slice().sort((a, b) => b.timestamp - a.timestamp);
+        if (prideFilter === 'pride') list = list.filter(t => t.amount > 0);
+        if (prideFilter === 'missed') list = list.filter(t => t.amount < 0);
+        if (q) {
+          list = list.filter(t => {
+            const cat = getPrideCategoryInfo(t.category);
+            return (t.note || '').toLowerCase().includes(q) || (t.lesson || '').toLowerCase().includes(q) || cat.label.toLowerCase().includes(q);
+          });
+        }
+        document.getElementById('prideHistorySubtitle').textContent = `${label} · ${list.length} giao dịch`;
+        const listEl = document.getElementById('prideTxList');
+        if (!list.length) {
+          listEl.innerHTML = `<div class="rounded-2xl p-7 text-center surface-soft space-y-1.5"><div class="text-2xl">🪙</div><p class="text-xs font-semibold">Chưa có giao dịch nào trong kỳ này</p><p class="text-[11px] text-muted">Hãy ghi lại điều khiến bạn tự hào hoặc check-in 1 mục tiêu tháng nhé!</p></div>`;
+        } else {
+          listEl.innerHTML = list.map(tx => {
+            const isPride = tx.amount > 0;
+            const cat = getPrideCategoryInfo(tx.category);
+            const timeStr = new Date(tx.timestamp).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
+            return `
+              <div class="rounded-2xl p-3.5 sm:p-4 border flex items-start justify-between gap-3" style="background-color: ${isPride ? 'var(--gold-soft)' : 'var(--danger-soft)'}; border-color: ${isPride ? 'color-mix(in srgb, var(--gold) 32%, transparent)' : 'color-mix(in srgb, var(--danger) 28%, transparent)'};">
+                <div class="flex items-start gap-3 min-w-0 flex-1">
+                  <div class="h-9 w-9 rounded-xl shrink-0 flex items-center justify-center text-base surface-card">${cat.icon}</div>
+                  <div class="min-w-0 flex-1 space-y-1">
+                    <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+                      <span class="surface-card rounded-md px-2 py-0.5 font-semibold">${escapeHtml(cat.label)}</span>
+                      ${tx.sourceKey ? '<span class="badge-accent rounded-md px-1.5 py-0.5 font-medium">🔗 Tự động</span>' : ''}
+                      <span class="text-muted">${timeStr}</span>
+                    </div>
+                    <p class="text-xs sm:text-sm font-semibold leading-snug break-words">${escapeHtml(tx.note)}</p>
+                    ${tx.lesson ? `<p class="text-[11px] text-muted surface-card rounded-xl px-2.5 py-1.5 leading-relaxed">💡 ${escapeHtml(tx.lesson)}</p>` : ''}
+                  </div>
+                </div>
+                <div class="flex flex-col items-end gap-1.5 shrink-0">
+                  <span class="${isPride ? 'badge-gold' : 'btn-danger-soft'} rounded-xl px-2.5 py-1 text-xs font-bold whitespace-nowrap">${isPride ? '+' : ''}${tx.amount} 🪙</span>
+                  <button type="button" data-delete-pride-tx="${tx.id}" class="btn-soft h-7 w-7 rounded-lg text-xs text-muted" title="Xóa giao dịch">🗑️</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      function renderPrideCategoryGrid() {
+        const grid = document.getElementById('prideCategoryGrid');
+        if (!grid) return;
+        const isPride = prideTxModalType === 'pride';
+        grid.innerHTML = PRIDE_CATEGORIES.map(c => {
+          const sel = c.id === prideTxModalCategory;
+          const badge = c.id === 'discipline' ? (isPride ? ' (+2)' : ' (-3)') : '';
+          return `<button type="button" data-pride-cat="${c.id}" class="${sel ? (isPride ? 'badge-gold font-semibold' : 'btn-danger-soft font-semibold') : 'btn-soft'} rounded-2xl py-2 px-2 text-xs flex flex-col items-center gap-0.5 transition"><span>${c.icon}</span><span>${escapeHtml(c.label)}${badge}</span></button>`;
+        }).join('');
+
+        const cat = getPrideCategoryInfo(prideTxModalCategory);
+        const amt = isPride ? cat.prideReward : cat.missedPenalty;
+        document.getElementById('prideTxModalSubtitle').textContent = isPride
+          ? `Cộng +${amt} Đồng Vàng · Danh mục ${cat.label}`
+          : `Trừ ${Math.abs(amt)} Đồng Vàng · Danh mục ${cat.label}`;
+        document.getElementById('savePrideTxModalBtn').textContent = isPride
+          ? `Lưu +${amt} Đồng Vàng 🪙`
+          : `Ghi nhận ${amt} Đồng Vàng`;
+        document.getElementById('prideDisciplineHint').textContent = cat.id === 'discipline'
+          ? (isPride ? '✨ Kỷ luật thưởng +2 vàng' : '⚠️ Kỷ luật trừ 3 vàng')
+          : '';
+      }
+
+      function openPrideTxModal(type) {
+        prideTxModalType = type === 'missed' ? 'missed' : 'pride';
+        prideTxModalCategory = 'discipline';
+        const isPride = prideTxModalType === 'pride';
+        document.getElementById('prideTxModalIcon').textContent = isPride ? '🌟' : '🪞';
+        document.getElementById('prideTxModalTitle').textContent = isPride ? 'Điều khiến tôi tự hào' : 'Chưa tự hào / Thất hứa';
+        document.getElementById('prideTxNoteLabel').textContent = isPride ? 'Hôm nay bạn tự hào về điều gì? *' : 'Điều gì khiến bạn chưa hài lòng hoặc lỡ thất hứa? *';
+        document.getElementById('prideTxNoteInput').value = '';
+        document.getElementById('prideTxLessonInput').value = '';
+        renderPrideCategoryGrid();
+        document.getElementById('prideTxModal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('prideTxNoteInput').focus(), 50);
+      }
+
+      function closePrideTxModal() {
+        stopVoiceDictation(true);
+        document.getElementById('prideTxModal').classList.add('hidden');
+      }
+
+      function savePrideTxFromModal() {
+        const note = document.getElementById('prideTxNoteInput').value.trim();
+        const lesson = document.getElementById('prideTxLessonInput').value.trim();
+        if (!note) {
+          showToast('⚠️ Bạn hãy ghi nội dung trước khi lưu nhé.');
+          document.getElementById('prideTxNoteInput').focus();
+          return;
+        }
+        const isPride = prideTxModalType === 'pride';
+        const cat = getPrideCategoryInfo(prideTxModalCategory);
+        const amount = isPride ? cat.prideReward : cat.missedPenalty;
+        const tx = normalizePrideTx({
+          id: generateId('ptx'),
+          timestamp: Date.now(),
+          amount, category: prideTxModalCategory, note, lesson, sourceKey: ''
+        });
+        state.prideTransactions.unshift(tx);
+        saveState();
+        closePrideTxModal();
+        renderPrideTab();
+        scheduleCloudSync();
+        if (isPride) {
+          spawnPrideCoins(amount >= 2 ? 12 : 7);
+          showToast(`🪙 Tuyệt vời! Bạn vừa nhận +${amount} Đồng Vàng (${cat.label})`);
+        } else {
+          showToast(`🪞 Đã ghi nhận ${amount} Đồng Vàng (${cat.label}). Cảm ơn sự trung thực của bạn!`);
+        }
+      }
+
+      function openPrideRankModal() {
+        const { currentIdx, isHoldingChallenge, holdDays, activeDays, requiredActiveDays } = evaluatePrideRankStatus();
+        document.getElementById('prideRankRoadmapList').innerHTML = PRIDE_RANKS.map((rank, idx) => {
+          const isCur = idx === currentIdx;
+          const isUnl = idx < currentIdx;
+          const isNextHold = idx === currentIdx + 1 && isHoldingChallenge;
+          const reqAct = getPrideRequiredActiveDays(rank.holdDays);
+          return `
+            <div class="rounded-2xl p-3.5 border ${isCur ? 'badge-gold' : (isUnl ? 'badge-accent' : 'surface-soft')}">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-start gap-2">
+                  <span class="text-xl">${rank.icon}</span>
+                  <div>
+                    <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+                      <span>${escapeHtml(rank.name)}</span>
+                      <span class="surface-card rounded-md px-1.5 py-0.5 text-[10px]">${rank.hz}</span>
+                      ${isCur ? '<span class="btn-accent rounded-full px-2 py-0.5 text-[10px]">Hiện tại</span>' : ''}
+                      ${isUnl ? '<span class="text-[10px] text-accent">✓ Đã đạt</span>' : ''}
+                      ${isNextHold ? `<span class="text-[10px] text-gold">⏳ ${Math.min(holdDays, rank.holdDays)}/${rank.holdDays} ngày · ${Math.min(activeDays, requiredActiveDays)}/${requiredActiveDays} ghi</span>` : ''}
+                    </div>
+                    <p class="text-[11px] text-muted mt-0.5 leading-relaxed">${escapeHtml(rank.desc)}</p>
+                  </div>
+                </div>
+                <div class="text-right shrink-0 text-[10px]">
+                  <div class="font-bold text-gold">${rank.min === -Infinity ? '< 15 vàng' : rank.min + '+ vàng'}</div>
+                  <div class="text-muted">${rank.holdDays > 0 ? rank.holdLabel + ' · ≥' + reqAct + ' ghi' : 'Khởi động'}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        document.getElementById('prideRankModal').classList.remove('hidden');
       }
 
       /* ---------------------------------------------------------------------
@@ -3600,11 +4496,23 @@
         remoteSessions.forEach(s => sMap.set(s.id, s));
         state.quietSessions = Array.from(sMap.values());
 
+        if (Array.isArray(data.prideTransactions)) {
+          const pMap = new Map();
+          (state.prideTransactions || []).forEach(t => pMap.set(t.id, t));
+          data.prideTransactions.map(normalizePrideTx).filter(t => t.note).forEach(t => pMap.set(t.id, t));
+          state.prideTransactions = Array.from(pMap.values()).sort((a, b) => b.timestamp - a.timestamp);
+        }
+
         if (data.settings && typeof data.settings === 'object') {
           if (['warm', 'mist', 'night'].includes(data.settings.theme)) state.settings.theme = data.settings.theme;
           if (['sm', 'md', 'lg'].includes(data.settings.fontSize)) state.settings.fontSize = data.settings.fontSize;
           if (['handwriting', 'patrick', 'classic'].includes(data.settings.fontFamily)) state.settings.fontFamily = data.settings.fontFamily;
           if (typeof data.settings.autoLockPast === 'boolean') state.settings.autoLockPast = data.settings.autoLockPast;
+          if (data.settings.prideCardHolderName) state.settings.prideCardHolderName = String(data.settings.prideCardHolderName);
+          if (typeof data.settings.prideAutoPoints === 'boolean') state.settings.prideAutoPoints = data.settings.prideAutoPoints;
+          if (Number(data.settings.prideMissPenalty) === -3 || Number(data.settings.prideMissPenalty) === -1) {
+            state.settings.prideMissPenalty = Number(data.settings.prideMissPenalty);
+          }
           const remotePinTs = Number(data.settings.pinUpdatedAt) || 0;
           const localPinTs = Number(state.settings.pinUpdatedAt) || 0;
           if (remotePinTs > localPinTs) {
@@ -3619,6 +4527,7 @@
         state.deletedVisionGoalIds = [];
         state.deletedAchievementIds = [];
         state.deletedSessionIds = [];
+        state.deletedPrideTxIds = [];
         state.settings.gsheetName = data.sheetName || state.settings.gsheetName || 'Log';
         state.settings.gsheetLastSync = data.syncedAt || new Date().toISOString();
 
@@ -3635,7 +4544,9 @@
         if (activeMainTab === 'ebenezer') renderEbenezerTab();
         if (activeMainTab === 'quotes') renderQuotesTab();
         if (activeMainTab === 'vision') renderVisionTab();
+        if (activeMainTab === 'pride') renderPrideTab();
         if (activeMainTab === 'rhythm') renderRhythmTab();
+        evaluateMissedDailyGoals();
       }
 
       async function syncWithGoogleSheet(mode, options) {
@@ -3668,16 +4579,21 @@
               visionGoals: state.visionGoals.filter(g => !g.isSample),
               achievements: state.achievements.filter(a => !a.isSample),
               quietSessions: state.quietSessions,
+              prideTransactions: state.prideTransactions || [],
               deletedEntryIds: state.deletedEntryIds,
               deletedQuoteIds: state.deletedQuoteIds,
               deletedVisionGoalIds: state.deletedVisionGoalIds,
               deletedAchievementIds: state.deletedAchievementIds,
               deletedSessionIds: state.deletedSessionIds,
+              deletedPrideTxIds: state.deletedPrideTxIds || [],
               settings: {
                 theme: state.settings.theme,
                 fontSize: state.settings.fontSize,
                 fontFamily: state.settings.fontFamily || 'handwriting',
                 autoLockPast: state.settings.autoLockPast !== false,
+                prideCardHolderName: state.settings.prideCardHolderName || 'NGƯỜI DŨNG CẢM',
+                prideAutoPoints: state.settings.prideAutoPoints !== false,
+                prideMissPenalty: Number(state.settings.prideMissPenalty) === -3 ? -3 : -1,
                 pinHash: state.settings.pinHash || '',
                 pinRecoveryHash: state.settings.pinRecoveryHash || '',
                 pinUpdatedAt: Number(state.settings.pinUpdatedAt) || 0
@@ -3814,8 +4730,12 @@
             const impVG = Array.isArray(parsed.visionGoals) ? parsed.visionGoals.map(normalizeVisionGoal).filter(g => g.title).map(g => Object.assign({}, g, { isSample: false })) : [];
             const impAch = Array.isArray(parsed.achievements) ? parsed.achievements.map(normalizeAchievement).filter(a => a.title).map(a => Object.assign({}, a, { isSample: false })) : [];
             const impSessions = Array.isArray(parsed.quietSessions) ? parsed.quietSessions : [];
+            const rawPride = Array.isArray(parsed.prideTransactions)
+              ? parsed.prideTransactions
+              : (parsed.app === 'PrideBank' && Array.isArray(parsed.transactions) ? parsed.transactions : []);
+            const impPride = rawPride.map(normalizePrideTx).filter(t => t.note);
 
-            if (!impEntries.length && !impQuotes.length && !impVG.length && !impAch.length && !impSessions.length) {
+            if (!impEntries.length && !impQuotes.length && !impVG.length && !impAch.length && !impSessions.length && !impPride.length) {
               showToast('⚠️ Tệp sao lưu không có dữ liệu hợp lệ.');
               return;
             }
@@ -3852,6 +4772,13 @@
               impSessions.forEach(s => sMap.set(s.id, s));
               state.quietSessions = Array.from(sMap.values());
             }
+            if (impPride.length) {
+              const pMap = new Map();
+              (state.prideTransactions || []).forEach(t => pMap.set(t.id, t));
+              impPride.forEach(t => pMap.set(t.id, t));
+              state.prideTransactions = Array.from(pMap.values()).sort((a, b) => b.timestamp - a.timestamp);
+              if (parsed.cardHolderName) state.settings.prideCardHolderName = String(parsed.cardHolderName).trim();
+            }
             sortEntries();
             if (state.entries.length && !state.entries.some(e => e.id === state.activeEntryId)) {
               state.activeEntryId = state.entries[0].id;
@@ -3863,9 +4790,10 @@
             if (activeMainTab === 'ebenezer') renderEbenezerTab();
             if (activeMainTab === 'quotes') renderQuotesTab();
             if (activeMainTab === 'vision') renderVisionTab();
+            if (activeMainTab === 'pride') renderPrideTab();
             if (activeMainTab === 'rhythm') renderRhythmTab();
             scheduleCloudSync();
-            showToast(`📥 Đã khôi phục ${impEntries.length} nhật ký, ${impQuotes.length} Quotes & ${impVG.length} mục tiêu!`);
+            showToast(`📥 Đã khôi phục ${impEntries.length} nhật ký, ${impQuotes.length} Quotes, ${impVG.length} mục tiêu & ${impPride.length} giao dịch Pride Bank!`);
           } catch (err) {
             showToast('⚠️ Không thể đọc tệp .json này.');
           }
@@ -4191,7 +5119,33 @@
           el.addEventListener('input', syncEditorToState);
           el.addEventListener('change', syncEditorToState);
         });
-        document.getElementById('actionDoneCheck').addEventListener('change', syncEditorToState);
+        document.getElementById('actionDoneCheck').addEventListener('change', function () {
+          syncEditorToState();
+          var entry = getActiveEntry();
+          if (!entry || isEntryLocked(entry)) return;
+          var key = 'entry_action:' + entry.id;
+          if (entry.actionDone && (entry.actionText || '').trim()) {
+            if (upsertAutoPrideTx({
+              sourceKey: key,
+              amount: 1,
+              category: 'discipline',
+              note: 'Hoàn thành bước nhỏ: ' + entry.actionText.trim(),
+              lesson: '',
+              silent: true
+            })) {
+              saveState();
+              if (activeMainTab === 'pride') renderPrideTab();
+              scheduleCloudSync();
+              showToast('✅ Xong bước nhỏ · +1 🪙 Pride Bank!');
+            }
+          } else {
+            if (removeAutoPrideTx(key)) {
+              saveState();
+              if (activeMainTab === 'pride') renderPrideTab();
+              scheduleCloudSync();
+            }
+          }
+        });
 
         document.getElementById('suggestVerseBtn').addEventListener('click', function () {
           var entry = getActiveEntry();
@@ -4426,9 +5380,62 @@
               gDoneTarget.progress = nowDone ? 100 : (gDoneTarget.scope === 'month' ? 0 : 50);
               gDoneTarget.completedDate = nowDone ? getTodayStr() : '';
               gDoneTarget.isSample = false; gDoneTarget.updatedAt = Date.now();
-              saveState(); renderVisionTab(); scheduleCloudSync();
-              showToast(nowDone ? '🎉 Tuyệt vời! Bấm 🏆 để lưu vào Bảng Thành Tựu nhé!' : 'Đã chuyển lại trạng thái đang thực hiện');
+
+              var bonusNote = '';
+              if (gDoneTarget.scope === 'month' && (Number(gDoneTarget.dailyTarget) || 0) === 0) {
+                var gKey = 'vgoal_done:' + gDoneTarget.id;
+                if (nowDone) {
+                  if (upsertAutoPrideTx({
+                    sourceKey: gKey,
+                    amount: 2,
+                    category: 'discipline',
+                    note: 'Hoàn thành mục tiêu tháng: ' + gDoneTarget.title,
+                    lesson: '',
+                    silent: true
+                  })) {
+                    bonusNote = ' (+2 🪙 Pride Bank!)';
+                  }
+                } else {
+                  removeAutoPrideTx(gKey);
+                }
+              }
+
+              saveState(); renderVisionTab();
+              if (activeMainTab === 'pride') renderPrideTab();
+              scheduleCloudSync();
+              showToast(nowDone ? ('🎉 Tuyệt vời!' + bonusNote + ' Bấm 🏆 để lưu vào Bảng Thành Tựu nhé!') : 'Đã chuyển lại trạng thái đang thực hiện');
             }
+            return;
+          }
+          var pridePeriodBtn = e.target.closest('[data-pride-period]');
+          if (pridePeriodBtn) {
+            pridePeriod = pridePeriodBtn.dataset.pridePeriod;
+            pridePeriodOffset = 0;
+            renderPrideTab();
+            return;
+          }
+          var prideFilterBtn = e.target.closest('[data-pride-filter]');
+          if (prideFilterBtn) {
+            prideFilter = prideFilterBtn.dataset.prideFilter;
+            renderPrideTab();
+            return;
+          }
+          var prideCatBtn = e.target.closest('[data-pride-cat]');
+          if (prideCatBtn) {
+            prideTxModalCategory = prideCatBtn.dataset.prideCat;
+            renderPrideCategoryGrid();
+            return;
+          }
+          var delPrideBtn = e.target.closest('[data-delete-pride-tx]');
+          if (delPrideBtn) {
+            var pid = delPrideBtn.dataset.deletePrideTx;
+            openConfirmModal('Xóa giao dịch Pride Bank?', 'Số dư Đồng Vàng sẽ được tính lại tương ứng và đồng bộ với file Log.', function () {
+              state.prideTransactions = (state.prideTransactions || []).filter(function (t) { return t.id !== pid; });
+              if (!Array.isArray(state.deletedPrideTxIds)) state.deletedPrideTxIds = [];
+              state.deletedPrideTxIds.push(pid);
+              saveState(); renderPrideTab(); scheduleCloudSync();
+              showToast('🗑️ Đã xóa giao dịch Pride Bank');
+            });
             return;
           }
           var promoteAchBtn = e.target.closest('[data-promote-achievement]');
@@ -4828,11 +5835,57 @@
             quotes: state.quotes,
             visionMeta: state.visionMeta,
             visionGoals: state.visionGoals,
-            achievements: state.achievements
+            achievements: state.achievements,
+            prideTransactions: state.prideTransactions || []
           };
           downloadFile('nhat-ky-tin-nguong-backup-' + getTodayStr() + '.json', JSON.stringify(backup, null, 2), 'application/json');
           showToast('📦 Đã tải tệp sao lưu (.json)');
         });
+
+        // Pride Bank controls
+        document.getElementById('openPrideTxPrideBtn').addEventListener('click', function () { openPrideTxModal('pride'); });
+        document.getElementById('openPrideTxMissedBtn').addEventListener('click', function () { openPrideTxModal('missed'); });
+        document.getElementById('closePrideTxModalBtn').addEventListener('click', closePrideTxModal);
+        document.getElementById('cancelPrideTxModalBtn').addEventListener('click', closePrideTxModal);
+        document.getElementById('savePrideTxModalBtn').addEventListener('click', savePrideTxFromModal);
+        document.getElementById('prideRankBadgeBtn').addEventListener('click', openPrideRankModal);
+        document.getElementById('closePrideRankModalBtn').addEventListener('click', function () { document.getElementById('prideRankModal').classList.add('hidden'); });
+        document.getElementById('prideCardHolderBtn').addEventListener('click', function () {
+          document.getElementById('prideNameInput').value = state.settings.prideCardHolderName || 'NGƯỜI DŨNG CẢM';
+          document.getElementById('prideNameModal').classList.remove('hidden');
+          setTimeout(function () { document.getElementById('prideNameInput').focus(); }, 40);
+        });
+        document.getElementById('cancelPrideNameBtn').addEventListener('click', function () { document.getElementById('prideNameModal').classList.add('hidden'); });
+        document.getElementById('savePrideNameBtn').addEventListener('click', function () {
+          var val = document.getElementById('prideNameInput').value.trim().toUpperCase();
+          if (!val) return;
+          state.settings.prideCardHolderName = val;
+          saveState(); renderPrideTab(); scheduleCloudSync();
+          document.getElementById('prideNameModal').classList.add('hidden');
+          showToast('✨ Đã cập nhật tên chủ thẻ Pride Bank');
+        });
+        document.getElementById('prideAutoPointsCheck').addEventListener('change', function (e) {
+          state.settings.prideAutoPoints = e.target.checked;
+          saveState(); scheduleCloudSync();
+          showToast(e.target.checked ? '⚡ Đã bật tự động cộng/trừ điểm Pride Bank' : 'Đã tắt tự động cộng/trừ điểm');
+        });
+        document.getElementById('prideMissPenaltySelect').addEventListener('change', function (e) {
+          state.settings.prideMissPenalty = Number(e.target.value) === -3 ? -3 : -1;
+          saveState(); scheduleCloudSync();
+          showToast('Đã cập nhật mức trừ điểm khi miss: ' + state.settings.prideMissPenalty + ' 🪙');
+        });
+        document.getElementById('pridePeriodPrevBtn').addEventListener('click', function () {
+          if (pridePeriod === 'all') return;
+          pridePeriodOffset -= 1; renderPrideTab();
+        });
+        document.getElementById('pridePeriodNextBtn').addEventListener('click', function () {
+          if (pridePeriod === 'all' || pridePeriodOffset >= 0) return;
+          pridePeriodOffset += 1; renderPrideTab();
+        });
+        document.getElementById('pridePeriodTodayBtn').addEventListener('click', function () {
+          pridePeriodOffset = 0; renderPrideTab();
+        });
+        document.getElementById('prideSearchInput').addEventListener('input', function () { renderPrideTab(); });
         document.getElementById('importJsonTriggerBtn').addEventListener('click', function () { document.getElementById('importJsonFileInput').click(); });
         document.getElementById('importJsonFileInput').addEventListener('change', function (e) {
           var file = e.target.files && e.target.files[0]; if (file) importBackupJson(file); e.target.value = '';
@@ -4859,6 +5912,7 @@
           renderEditor();
           renderQuietSessionsList();
           switchMainTab('vision');
+          evaluateMissedDailyGoals();
 
           var triggerInitialCloudSync = function () {
             if (!state.settings.pinHash && isGsheetConnected() && state.settings.gsheetAutoSync !== false) {
