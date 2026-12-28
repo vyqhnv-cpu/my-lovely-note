@@ -398,33 +398,58 @@
         </div>
       </div>
 
-      <!-- 7 Tab điều hướng chính -->
+      <!-- 8 Tab điều hướng chính (tên gọn gàng vừa đẹp trên cả điện thoại & máy tính) -->
       <nav class="order-3 w-full xl:order-2 xl:w-auto flex flex-wrap items-center gap-1 rounded-2xl p-1 surface-soft">
-        <button type="button" data-main-tab="vision" class="main-tab-btn nav-tab-active flex-1 sm:flex-initial rounded-xl px-3 py-1.5 text-xs sm:text-sm transition whitespace-nowrap">
-          🎯 Vision Board
+        <button type="button" data-main-tab="vision" class="main-tab-btn nav-tab-active flex-1 sm:flex-initial rounded-xl px-2.5 py-1.5 text-xs transition whitespace-nowrap">
+          🎯 Vision
         </button>
-        <button type="button" data-main-tab="pride" class="main-tab-btn flex-1 sm:flex-initial rounded-xl px-3 py-1.5 text-xs sm:text-sm text-muted transition whitespace-nowrap">
-          🪙 Pride Bank
+        <button type="button" data-main-tab="todo" class="main-tab-btn flex-1 sm:flex-initial rounded-xl px-2.5 py-1.5 text-xs text-muted transition whitespace-nowrap">
+          ✅ To-Do
         </button>
-        <button type="button" data-main-tab="journal" class="main-tab-btn flex-1 sm:flex-initial rounded-xl px-3 py-1.5 text-xs sm:text-sm text-muted transition whitespace-nowrap">
+        <button type="button" data-main-tab="pride" class="main-tab-btn flex-1 sm:flex-initial rounded-xl px-2.5 py-1.5 text-xs text-muted transition whitespace-nowrap">
+          🪙 Pride
+        </button>
+        <button type="button" data-main-tab="journal" class="main-tab-btn flex-1 sm:flex-initial rounded-xl px-2.5 py-1.5 text-xs text-muted transition whitespace-nowrap">
           ✍️ Nhật ký
         </button>
-        <button type="button" data-main-tab="bible" class="main-tab-btn flex-1 sm:flex-initial rounded-xl px-3 py-1.5 text-xs sm:text-sm text-muted transition whitespace-nowrap">
+        <button type="button" data-main-tab="bible" class="main-tab-btn flex-1 sm:flex-initial rounded-xl px-2.5 py-1.5 text-xs text-muted transition whitespace-nowrap">
           📖 Kinh Thánh
         </button>
-        <button type="button" data-main-tab="ebenezer" class="main-tab-btn flex-1 sm:flex-initial rounded-xl px-3 py-1.5 text-xs sm:text-sm text-muted transition whitespace-nowrap">
-          ✨ Lời đáp &amp; Biết ơn
+        <button type="button" data-main-tab="ebenezer" class="main-tab-btn flex-1 sm:flex-initial rounded-xl px-2.5 py-1.5 text-xs text-muted transition whitespace-nowrap">
+          ✨ Lời đáp
         </button>
-        <button type="button" data-main-tab="quotes" class="main-tab-btn flex-1 sm:flex-initial rounded-xl px-3 py-1.5 text-xs sm:text-sm text-muted transition whitespace-nowrap">
-          💬 Quotes of Life
+        <button type="button" data-main-tab="quotes" class="main-tab-btn flex-1 sm:flex-initial rounded-xl px-2.5 py-1.5 text-xs text-muted transition whitespace-nowrap">
+          💬 Quotes
         </button>
-        <button type="button" data-main-tab="rhythm" class="main-tab-btn flex-1 sm:flex-initial rounded-xl px-3 py-1.5 text-xs sm:text-sm text-muted transition whitespace-nowrap">
+        <button type="button" data-main-tab="rhythm" class="main-tab-btn flex-1 sm:flex-initial rounded-xl px-2.5 py-1.5 text-xs text-muted transition whitespace-nowrap">
           🌿 Nhịp sống
         </button>
       </nav>
 
       <!-- Công cụ nhanh bên phải -->
-      <div class="order-2 sm:order-3 flex items-center gap-1.5 sm:gap-2">
+      <div class="order-2 sm:order-3 flex items-center gap-1.5 sm:gap-2 relative">
+        <button type="button" id="ambientMusicBtn" class="btn-soft flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-medium" title="Nhạc nền tĩnh lặng dịu nhẹ (0 KB · Chạy cả offline)">
+          <span id="ambientMusicIcon">🎵</span>
+          <span id="ambientMusicBadge" class="hidden sm:inline">Nhạc</span>
+        </button>
+        <div id="ambientMusicPopover" class="hidden fixed sm:absolute right-3 sm:right-0 top-14 sm:top-11 z-40 w-64 surface-card rounded-2xl p-3.5 shadow-xl border border-soft space-y-3 animate-fade-up">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold">🎵 Âm thanh tĩnh lặng</span>
+            <button type="button" id="ambientPlayToggleBtn" class="btn-accent rounded-xl px-2.5 py-1 text-[11px] font-semibold">▶ Phát</button>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-ambient-track="piano" class="ambient-track-btn badge-accent rounded-xl py-1.5 px-1 text-[11px] font-medium text-center transition">🎹 Hòa âm</button>
+            <button type="button" data-ambient-track="rain" class="ambient-track-btn btn-soft rounded-xl py-1.5 px-1 text-[11px] font-medium text-center transition">🌧️ Mưa dịu</button>
+            <button type="button" data-ambient-track="ocean" class="ambient-track-btn btn-soft rounded-xl py-1.5 px-1 text-[11px] font-medium text-center transition">🌊 Sóng êm</button>
+          </div>
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-[11px] text-muted">
+              <span>Âm lượng dịu nhẹ</span>
+              <span id="ambientVolLabel" class="font-semibold text-accent">35%</span>
+            </div>
+            <input id="ambientVolSlider" type="range" min="5" max="100" step="5" value="35" class="w-full accent-emerald-700 cursor-pointer" />
+          </div>
+        </div>
         <button type="button" id="openQuietBtn" class="btn-soft flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs font-medium" title="Góc tĩnh lặng &amp; Đồng hồ">
           <span>🫁</span>
           <span id="headerTimerBadge" class="hidden sm:inline">Tĩnh lặng</span>
@@ -749,6 +774,9 @@
           <button type="button" id="todayStripGoalsBtn" class="btn-soft rounded-xl px-2.5 py-1 text-[11px] font-medium transition hover:opacity-90">
             🎯 Mục tiêu ngày: 0/0
           </button>
+          <button type="button" id="todayStripTodoBtn" class="btn-soft rounded-xl px-2.5 py-1 text-[11px] font-medium transition hover:opacity-90">
+            ✅ Việc hôm nay: 0/0
+          </button>
           <button type="button" id="todayStripPrideBtn" class="btn-soft rounded-xl px-2.5 py-1 text-[11px] font-medium transition hover:opacity-90">
             🪙 Pride Bank: 0 🪙
           </button>
@@ -758,46 +786,6 @@
           <button type="button" id="todayStripJournalBtn" class="btn-soft rounded-xl px-2.5 py-1 text-[11px] font-medium transition hover:opacity-90">
             ✍️ Nhật ký: ○
           </button>
-        </div>
-      </div>
-
-      <!-- 0B. Widget To-Do List Hôm Nay (Liên kết Vision Board & Kỷ luật thép Pride Bank) -->
-      <div id="todoWidgetCard" class="surface-card rounded-3xl p-4 sm:p-5 space-y-3.5">
-        <div class="flex flex-wrap items-center justify-between gap-2.5">
-          <div class="flex items-center gap-2">
-            <h3 class="font-serif-soft text-sm sm:text-base font-semibold">✅ Việc cần làm</h3>
-            <span id="todoSummaryBadge" class="badge-accent rounded-full px-2.5 py-0.5 text-[11px] font-semibold">0/0 hôm nay</span>
-          </div>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <div class="inline-flex rounded-xl p-0.5 surface-soft gap-0.5 text-[11px]">
-              <button type="button" data-todo-filter="today" class="todo-filter-btn nav-tab-active rounded-lg px-2.5 py-1 transition">Hôm nay</button>
-              <button type="button" data-todo-filter="all" class="todo-filter-btn rounded-lg px-2.5 py-1 text-muted transition">Tất cả</button>
-              <button type="button" data-todo-filter="done" class="todo-filter-btn rounded-lg px-2.5 py-1 text-muted transition">Đã xong</button>
-            </div>
-            <button type="button" id="toggleTodoCollapseBtn" class="btn-soft h-7 w-7 rounded-lg text-xs" title="Thu gọn / Mở rộng">▾</button>
-          </div>
-        </div>
-
-        <div id="todoWidgetBody" class="space-y-3">
-          <!-- Thanh thêm việc nhanh -->
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-2">
-            <div class="md:col-span-5 flex items-center gap-1.5">
-              <input id="todoTitleInput" type="text" placeholder="Thêm việc cần làm... (Enter để lưu)" class="journal-input flex-1 rounded-xl px-3 py-2 text-xs sm:text-sm" />
-              <button type="button" data-voice-target="todoTitleInput" data-voice-label="Việc cần làm" class="voice-btn btn-soft h-9 w-9 shrink-0 rounded-xl text-xs" title="Nói để nhập việc">🎙️</button>
-            </div>
-            <select id="todoPrioritySelect" class="journal-input md:col-span-2 rounded-xl px-2.5 py-2 text-xs">
-              <option value="normal">Thường (+1 🪙)</option>
-              <option value="high">⭐ Quan trọng (+2 / Trễ -1 🪙)</option>
-            </select>
-            <select id="todoGoalSelect" class="journal-input md:col-span-2 rounded-xl px-2.5 py-2 text-xs">
-              <option value="">🎯 Gắn mục tiêu tháng...</option>
-            </select>
-            <input id="todoDateInput" type="date" class="journal-input md:col-span-2 rounded-xl px-2.5 py-2 text-xs" />
-            <button type="button" id="addTodoBtn" class="btn-accent md:col-span-1 rounded-xl px-3 py-2 text-xs font-semibold whitespace-nowrap">+ Thêm</button>
-          </div>
-
-          <!-- Danh sách việc -->
-          <div id="todoListContainer" class="space-y-2"></div>
         </div>
       </div>
 
@@ -1139,6 +1127,46 @@
         <p class="text-xs text-muted">Chỉ mất vài giây lần đầu tiên — những lần chuyển tab sau sẽ mở tức thì.</p>
       </div>
       <iframe id="bibleAppFrame" title="Đọc Kinh Thánh Mỗi Ngày & Mana" class="hidden w-full rounded-3xl border border-soft surface-card shadow-sm" style="height: calc(100vh - 108px); min-height: 700px;" allow="clipboard-read; clipboard-write"></iframe>
+    </section>
+
+    <!-- ==================== TAB 8: TO-DO LIST (VIỆC CẦN LÀM) ==================== -->
+    <section id="tab-todo" class="hidden space-y-5 animate-fade-up max-w-4xl mx-auto">
+      <div id="todoWidgetCard" class="surface-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="font-serif-soft text-base sm:text-lg font-semibold">✅ Việc cần làm (To-Do List)</h2>
+              <span id="todoSummaryBadge" class="badge-accent rounded-full px-2.5 py-0.5 text-[11px] font-semibold">0/0 hôm nay</span>
+            </div>
+            <p class="text-xs text-muted mt-0.5">Việc thường <strong>+1 🪙</strong> · Việc ⭐ Quan trọng <strong>+2 🪙</strong> (trễ hạn tự trừ <strong>-1 🪙</strong>, làm bù tự hoàn điểm).</p>
+          </div>
+          <div class="inline-flex rounded-xl p-1 surface-soft gap-1 text-xs">
+            <button type="button" data-todo-filter="today" class="todo-filter-btn nav-tab-active rounded-lg px-3 py-1 transition">Hôm nay</button>
+            <button type="button" data-todo-filter="all" class="todo-filter-btn rounded-lg px-3 py-1 text-muted transition">Tất cả</button>
+            <button type="button" data-todo-filter="done" class="todo-filter-btn rounded-lg px-3 py-1 text-muted transition">Đã xong</button>
+          </div>
+        </div>
+
+        <!-- Thanh thêm việc nhanh -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-2">
+          <div class="md:col-span-5 flex items-center gap-1.5">
+            <input id="todoTitleInput" type="text" placeholder="Thêm việc cần làm... (Enter để lưu)" class="journal-input flex-1 rounded-xl px-3 py-2 text-xs sm:text-sm" />
+            <button type="button" data-voice-target="todoTitleInput" data-voice-label="Việc cần làm" class="voice-btn btn-soft h-9 w-9 shrink-0 rounded-xl text-xs" title="Nói để nhập việc">🎙️</button>
+          </div>
+          <select id="todoPrioritySelect" class="journal-input md:col-span-2 rounded-xl px-2.5 py-2 text-xs">
+            <option value="normal">Thường (+1 🪙)</option>
+            <option value="high">⭐ Quan trọng (+2 / Trễ -1 🪙)</option>
+          </select>
+          <select id="todoGoalSelect" class="journal-input md:col-span-2 rounded-xl px-2.5 py-2 text-xs">
+            <option value="">🎯 Gắn mục tiêu tháng...</option>
+          </select>
+          <input id="todoDateInput" type="date" class="journal-input md:col-span-2 rounded-xl px-2.5 py-2 text-xs" />
+          <button type="button" id="addTodoBtn" class="btn-accent md:col-span-1 rounded-xl px-3 py-2 text-xs font-semibold whitespace-nowrap">+ Thêm</button>
+        </div>
+
+        <!-- Danh sách việc -->
+        <div id="todoListContainer" class="space-y-2.5"></div>
+      </div>
     </section>
 
   </main>
@@ -2944,7 +2972,7 @@
       function switchMainTab(tabName) {
         stopVoiceDictation(true);
         activeMainTab = tabName;
-        ['journal', 'ebenezer', 'quotes', 'vision', 'pride', 'bible', 'rhythm'].forEach(name => {
+        ['journal', 'ebenezer', 'quotes', 'vision', 'todo', 'pride', 'bible', 'rhythm'].forEach(name => {
           const el = document.getElementById('tab-' + name);
           if (el) el.classList.toggle('hidden', name !== tabName);
         });
@@ -2956,6 +2984,7 @@
         if (tabName === 'ebenezer') renderEbenezerTab();
         if (tabName === 'quotes') renderQuotesTab();
         if (tabName === 'vision') renderVisionTab();
+        if (tabName === 'todo') renderTodoWidget();
         if (tabName === 'pride') renderPrideTab();
         if (tabName === 'bible') {
           ensureBibleFrameLoaded();
@@ -3302,6 +3331,21 @@
           }
         }
 
+        // 1B. Việc cần làm hôm nay (To-Do)
+        const todoTodayItems = (state.todos || []).filter(t => !t.done ? (t.dueDate <= todayIso) : (t.dueDate === todayIso));
+        const todoDoneToday = todoTodayItems.filter(t => t.done).length;
+        const todoStripBtn = document.getElementById('todayStripTodoBtn');
+        if (todoStripBtn) {
+          if (todoTodayItems.length) {
+            const allTodoDone = todoDoneToday === todoTodayItems.length;
+            todoStripBtn.textContent = `${allTodoDone ? '✅' : '📋'} Việc hôm nay: ${todoDoneToday}/${todoTodayItems.length}`;
+            todoStripBtn.className = `${allTodoDone ? 'badge-accent font-semibold' : 'btn-soft font-medium'} rounded-xl px-2.5 py-1 text-[11px] transition hover:opacity-90`;
+          } else {
+            todoStripBtn.textContent = '✅ Việc hôm nay: 0';
+            todoStripBtn.className = 'btn-soft rounded-xl px-2.5 py-1 text-[11px] font-medium text-muted transition hover:opacity-90';
+          }
+        }
+
         // 2. Pride Bank hôm nay
         const todayDateStr = now.toDateString();
         const todayPrideNet = (state.prideTransactions || [])
@@ -3385,11 +3429,6 @@
           btn.classList.toggle('nav-tab-active', act);
           btn.classList.toggle('text-muted', !act);
         });
-
-        const bodyEl = document.getElementById('todoWidgetBody');
-        const collapseBtn = document.getElementById('toggleTodoCollapseBtn');
-        if (bodyEl) bodyEl.classList.toggle('hidden', todoCollapsed);
-        if (collapseBtn) collapseBtn.textContent = todoCollapsed ? '▸' : '▾';
 
         let filtered = allTodos.slice();
         if (todoFilter === 'today') {
@@ -4973,6 +5012,7 @@
           if (activeMainTab === 'ebenezer') renderEbenezerTab();
           if (activeMainTab === 'quotes') renderQuotesTab();
           if (activeMainTab === 'vision' && !typingNow) renderVisionTab();
+          if (activeMainTab === 'todo' && !typingNow) renderTodoWidget();
           if (activeMainTab === 'pride' && !typingNow) renderPrideTab();
           if (activeMainTab === 'rhythm') renderRhythmTab();
         }
@@ -6350,9 +6390,171 @@
         document.getElementById('todoTitleInput').addEventListener('keydown', function (e) {
           if (e.key === 'Enter') { e.preventDefault(); addTodoFromInput(); }
         });
-        document.getElementById('toggleTodoCollapseBtn').addEventListener('click', function () {
-          todoCollapsed = !todoCollapsed;
-          renderTodoWidget();
+
+        // Nhạc nền tĩnh lặng 0 KB (Web Audio API: Hòa âm Piano / Mưa dịu / Sóng êm)
+        var ambientCtx = null;
+        var ambientMasterGain = null;
+        var ambientNodes = [];
+        var ambientChordTimer = null;
+        var ambientPlaying = false;
+        var ambientTrack = 'piano';
+        var ambientVolume = 0.35;
+
+        function stopAmbientNodes() {
+          clearInterval(ambientChordTimer);
+          ambientChordTimer = null;
+          ambientNodes.forEach(function (n) {
+            try { if (typeof n.stop === 'function') n.stop(); } catch (ignore) {}
+            try { if (typeof n.disconnect === 'function') n.disconnect(); } catch (ignore) {}
+          });
+          ambientNodes = [];
+        }
+
+        function createPinkNoiseBuffer(ctx) {
+          var len = ctx.sampleRate * 4;
+          var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+          var out = buf.getChannelData(0);
+          var b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+          for (var i = 0; i < len; i++) {
+            var white = Math.random() * 2 - 1;
+            b0 = 0.99886 * b0 + white * 0.0555179;
+            b1 = 0.99332 * b1 + white * 0.0750759;
+            b2 = 0.96900 * b2 + white * 0.1538520;
+            b3 = 0.86650 * b3 + white * 0.3104856;
+            b4 = 0.55000 * b4 + white * 0.5329522;
+            b5 = -0.7616 * b5 - white * 0.0168980;
+            out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.04;
+            b6 = white * 0.115926;
+          }
+          return buf;
+        }
+
+        function startAmbientTrack() {
+          stopAmbientNodes();
+          var AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) { showToast('⚠️ Trình duyệt này chưa hỗ trợ Web Audio.'); return; }
+          if (!ambientCtx) {
+            ambientCtx = new AudioCtx();
+            ambientMasterGain = ambientCtx.createGain();
+            ambientMasterGain.gain.value = ambientVolume * 0.45;
+            ambientMasterGain.connect(ambientCtx.destination);
+          }
+          if (ambientCtx.state === 'suspended') ambientCtx.resume();
+          ambientMasterGain.gain.setTargetAtTime(ambientVolume * 0.45, ambientCtx.currentTime, 0.25);
+
+          if (ambientTrack === 'rain' || ambientTrack === 'ocean') {
+            var src = ambientCtx.createBufferSource();
+            src.buffer = createPinkNoiseBuffer(ambientCtx);
+            src.loop = true;
+
+            var filter = ambientCtx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.value = ambientTrack === 'rain' ? 950 : 420;
+            filter.Q.value = ambientTrack === 'rain' ? 0.7 : 1.1;
+
+            var trackGain = ambientCtx.createGain();
+            trackGain.gain.value = ambientTrack === 'rain' ? 0.85 : 0.75;
+
+            if (ambientTrack === 'ocean') {
+              var lfo = ambientCtx.createOscillator();
+              var lfoGain = ambientCtx.createGain();
+              lfo.frequency.value = 0.11;
+              lfoGain.gain.value = 0.35;
+              lfo.connect(lfoGain);
+              lfoGain.connect(trackGain.gain);
+              lfo.start();
+              ambientNodes.push(lfo, lfoGain);
+            }
+
+            src.connect(filter);
+            filter.connect(trackGain);
+            trackGain.connect(ambientMasterGain);
+            src.start();
+            ambientNodes.push(src, filter, trackGain);
+          } else {
+            var chords = [
+              [261.63, 329.63, 392.00, 493.88],
+              [220.00, 261.63, 329.63, 392.00],
+              [174.61, 220.00, 261.63, 329.63],
+              [196.00, 246.94, 293.66, 329.63]
+            ];
+            var chordIdx = 0;
+            var playWarmChord = function () {
+              if (!ambientPlaying || !ambientCtx) return;
+              var now = ambientCtx.currentTime;
+              var notes = chords[chordIdx % chords.length];
+              chordIdx += 1;
+              notes.forEach(function (freq, i) {
+                var osc = ambientCtx.createOscillator();
+                var flt = ambientCtx.createBiquadFilter();
+                var g = ambientCtx.createGain();
+                osc.type = i === 0 ? 'sine' : 'triangle';
+                osc.frequency.value = freq;
+                flt.type = 'lowpass';
+                flt.frequency.value = 780;
+                g.gain.setValueAtTime(0.0001, now);
+                g.gain.linearRampToValueAtTime(0.11 / notes.length, now + 1.8);
+                g.gain.exponentialRampToValueAtTime(0.0001, now + 6.4);
+                osc.connect(flt);
+                flt.connect(g);
+                g.connect(ambientMasterGain);
+                osc.start(now + i * 0.12);
+                osc.stop(now + 6.6);
+              });
+            };
+            playWarmChord();
+            ambientChordTimer = setInterval(playWarmChord, 5600);
+          }
+        }
+
+        function updateAmbientUI() {
+          var btn = document.getElementById('ambientMusicBtn');
+          var toggleBtn = document.getElementById('ambientPlayToggleBtn');
+          var icon = document.getElementById('ambientMusicIcon');
+          if (btn) {
+            btn.classList.toggle('badge-accent', ambientPlaying);
+            btn.classList.toggle('btn-soft', !ambientPlaying);
+          }
+          if (icon) icon.textContent = ambientPlaying ? '🎶' : '🎵';
+          if (toggleBtn) toggleBtn.textContent = ambientPlaying ? '⏸ Tạm dừng' : '▶ Phát';
+          document.querySelectorAll('.ambient-track-btn').forEach(function (b) {
+            var act = b.dataset.ambientTrack === ambientTrack;
+            b.classList.toggle('badge-accent', act);
+            b.classList.toggle('btn-soft', !act);
+          });
+        }
+
+        document.getElementById('ambientMusicBtn').addEventListener('click', function (e) {
+          e.stopPropagation();
+          document.getElementById('ambientMusicPopover').classList.toggle('hidden');
+        });
+        document.getElementById('ambientPlayToggleBtn').addEventListener('click', function () {
+          ambientPlaying = !ambientPlaying;
+          if (ambientPlaying) startAmbientTrack();
+          else stopAmbientNodes();
+          updateAmbientUI();
+        });
+        document.querySelectorAll('.ambient-track-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            ambientTrack = btn.dataset.ambientTrack;
+            if (!ambientPlaying) ambientPlaying = true;
+            startAmbientTrack();
+            updateAmbientUI();
+          });
+        });
+        document.getElementById('ambientVolSlider').addEventListener('input', function (e) {
+          var pct = Number(e.target.value) || 35;
+          ambientVolume = pct / 100;
+          document.getElementById('ambientVolLabel').textContent = pct + '%';
+          if (ambientMasterGain && ambientCtx) {
+            ambientMasterGain.gain.setTargetAtTime(ambientVolume * 0.45, ambientCtx.currentTime, 0.1);
+          }
+        });
+        document.addEventListener('click', function (e) {
+          var pop = document.getElementById('ambientMusicPopover');
+          if (pop && !pop.classList.contains('hidden') && !pop.contains(e.target) && !e.target.closest('#ambientMusicBtn')) {
+            pop.classList.add('hidden');
+          }
         });
 
         // Pride Bank controls
@@ -6409,6 +6611,7 @@
           var block = document.getElementById('visionMonthlyBlock');
           if (block) block.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
+        document.getElementById('todayStripTodoBtn').addEventListener('click', function () { switchMainTab('todo'); });
         document.getElementById('todayStripPrideBtn').addEventListener('click', function () { switchMainTab('pride'); });
         document.getElementById('todayStripBibleBtn').addEventListener('click', function () { switchMainTab('bible'); });
         document.getElementById('todayStripJournalBtn').addEventListener('click', function () { switchMainTab('journal'); });
