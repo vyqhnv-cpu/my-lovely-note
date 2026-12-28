@@ -409,6 +409,9 @@
         <button type="button" data-main-tab="journal" class="main-tab-btn flex-1 sm:flex-initial rounded-xl px-3 py-1.5 text-xs sm:text-sm text-muted transition whitespace-nowrap">
           ✍️ Nhật ký
         </button>
+        <button type="button" data-main-tab="bible" class="main-tab-btn flex-1 sm:flex-initial rounded-xl px-3 py-1.5 text-xs sm:text-sm text-muted transition whitespace-nowrap">
+          📖 Kinh Thánh
+        </button>
         <button type="button" data-main-tab="ebenezer" class="main-tab-btn flex-1 sm:flex-initial rounded-xl px-3 py-1.5 text-xs sm:text-sm text-muted transition whitespace-nowrap">
           ✨ Lời đáp &amp; Biết ơn
         </button>
@@ -1063,6 +1066,17 @@
         <input type="text" id="prideSearchInput" placeholder="🔍 Tìm kiếm ghi chú, danh mục, bài học..." class="journal-input w-full rounded-xl px-3.5 py-2 text-xs sm:text-sm" />
         <div id="prideTxList" class="space-y-2.5"></div>
       </div>
+    </section>
+
+    <!-- ==================== TAB 7: ĐỌC KINH THÁNH & MANA (LAZY-LOADED) ==================== -->
+    <section id="tab-bible" class="hidden space-y-3 animate-fade-up">
+      <div class="surface-card rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="text-muted">
+          📖 <strong>Kinh Thánh &amp; Mana</strong> (CSDL Google Sheet riêng) · Đánh dấu đọc xong chương tự cộng <strong>+2 🪙 Pride Bank</strong> · Bấm vào câu KT để gửi sang <strong>Lời neo giữ Nhật ký</strong>.
+        </div>
+        <a href="bible.html" target="_blank" rel="noopener noreferrer" class="btn-soft rounded-xl px-3 py-1 text-[11px] font-medium whitespace-nowrap">↗ Mở tab riêng</a>
+      </div>
+      <iframe id="bibleAppFrame" title="Đọc Kinh Thánh Mỗi Ngày & Mana" class="w-full rounded-3xl border border-soft surface-card shadow-sm" style="height: calc(100vh - 155px); min-height: 680px;" allow="clipboard-read; clipboard-write"></iframe>
     </section>
 
   </main>
@@ -2811,10 +2825,19 @@
         renderEditor();
       }
 
+      function syncThemeToBibleFrame() {
+        const frame = document.getElementById('bibleAppFrame');
+        if (frame && frame.dataset.loaded && frame.contentWindow) {
+          try {
+            frame.contentWindow.postMessage({ type: 'parent:theme', theme: state.settings.theme || 'warm' }, '*');
+          } catch (e) {}
+        }
+      }
+
       function switchMainTab(tabName) {
         stopVoiceDictation(true);
         activeMainTab = tabName;
-        ['journal', 'ebenezer', 'quotes', 'vision', 'pride', 'rhythm'].forEach(name => {
+        ['journal', 'ebenezer', 'quotes', 'vision', 'pride', 'bible', 'rhythm'].forEach(name => {
           const el = document.getElementById('tab-' + name);
           if (el) el.classList.toggle('hidden', name !== tabName);
         });
@@ -2827,6 +2850,16 @@
         if (tabName === 'quotes') renderQuotesTab();
         if (tabName === 'vision') renderVisionTab();
         if (tabName === 'pride') renderPrideTab();
+        if (tabName === 'bible') {
+          const frame = document.getElementById('bibleAppFrame');
+          if (frame && !frame.dataset.loaded) {
+            frame.dataset.loaded = '1';
+            frame.addEventListener('load', syncThemeToBibleFrame);
+            frame.src = 'bible.html?embedded=1';
+          } else {
+            syncThemeToBibleFrame();
+          }
+        }
         if (tabName === 'rhythm') renderRhythmTab();
       }
 
@@ -5707,7 +5740,7 @@
         document.getElementById('closeSettingsModalBtn').addEventListener('click', function () { document.getElementById('settingsModal').classList.add('hidden'); });
 
         document.querySelectorAll('.theme-choice-btn').forEach(function (btn) {
-          btn.addEventListener('click', function () { state.settings.theme = btn.dataset.themeChoice; saveState(); applySettingsUI(); scheduleCloudSync(); });
+          btn.addEventListener('click', function () { state.settings.theme = btn.dataset.themeChoice; saveState(); applySettingsUI(); syncThemeToBibleFrame(); scheduleCloudSync(); });
         });
         document.querySelectorAll('.font-choice-btn').forEach(function (btn) {
           btn.addEventListener('click', function () { state.settings.fontSize = btn.dataset.fontChoice; saveState(); applySettingsUI(); scheduleCloudSync(); });
@@ -5886,6 +5919,57 @@
           pridePeriodOffset = 0; renderPrideTab();
         });
         document.getElementById('prideSearchInput').addEventListener('input', function () { renderPrideTab(); });
+
+        // Cầu nối nhận sự kiện từ tab Đọc Kinh Thánh (bible.html)
+        window.addEventListener('message', function (ev) {
+          var msg = ev && ev.data;
+          if (!msg || typeof msg !== 'object') return;
+          if (msg.type === 'bible:chapter-read' && msg.chKey) {
+            var bKey = 'bible_read:' + msg.chKey + ':' + getTodayStr();
+            var label = (msg.bookVi || 'Kinh Thánh') + ' ' + (msg.chapter || '');
+            if (msg.added) {
+              if (upsertAutoPrideTx({
+                sourceKey: bKey,
+                amount: 2,
+                category: 'discipline',
+                note: 'Đọc Kinh Thánh: ' + label,
+                lesson: '',
+                silent: true
+              })) {
+                saveState();
+                if (activeMainTab === 'pride') renderPrideTab();
+                scheduleCloudSync();
+                showToast('📖 Hoàn thành ' + label + ' · +2 🪙 Pride Bank!');
+              }
+            } else {
+              if (removeAutoPrideTx(bKey)) {
+                saveState();
+                if (activeMainTab === 'pride') renderPrideTab();
+                scheduleCloudSync();
+              }
+            }
+            return;
+          }
+          if (msg.type === 'bible:send-verse' && (msg.text || msg.ref)) {
+            var entry = getActiveEntry();
+            if (isEntryLocked(entry)) {
+              var blank = createBlankEntry();
+              state.entries.unshift(blank);
+              state.activeEntryId = blank.id;
+              entry = blank;
+            }
+            entry.verseRef = String(msg.ref || '').trim();
+            entry.verseText = String(msg.text || '').trim();
+            entry.isSample = false;
+            entry.updatedAt = Date.now();
+            saveState();
+            switchMainTab('journal');
+            renderEntryList();
+            renderEditor();
+            scheduleCloudSync();
+            showToast('🕊️ Đã gắn ' + (entry.verseRef || 'câu Kinh Thánh') + ' vào Lời neo giữ Nhật ký!');
+          }
+        });
         document.getElementById('importJsonTriggerBtn').addEventListener('click', function () { document.getElementById('importJsonFileInput').click(); });
         document.getElementById('importJsonFileInput').addEventListener('change', function (e) {
           var file = e.target.files && e.target.files[0]; if (file) importBackupJson(file); e.target.value = '';
