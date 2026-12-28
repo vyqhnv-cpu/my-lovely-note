@@ -4626,7 +4626,16 @@
           remoteVG.forEach(g => {
             g.isSample = false;
             const ex = vgMap.get(g.id);
-            if (!ex || (Number(g.updatedAt) || 0) >= (Number(ex.updatedAt) || 0)) vgMap.set(g.id, g);
+            if (!ex || (Number(g.updatedAt) || 0) >= (Number(ex.updatedAt) || 0)) {
+              // Bảo vệ: nếu bản Apps Script chưa kịp cập nhật cột mới (14–16), không ghi đè mất dailyTarget/completedDays/autoSource cục bộ
+              if (ex && (Number(g.updatedAt) || 0) === (Number(ex.updatedAt) || 0)) {
+                if (!g.dailyTarget && ex.dailyTarget) g.dailyTarget = ex.dailyTarget;
+                if ((!g.completedDays || !g.completedDays.length) && ex.completedDays && ex.completedDays.length) g.completedDays = ex.completedDays;
+                if (!g.autoSource && ex.autoSource) g.autoSource = ex.autoSource;
+                if (g.dailyTarget > 0) g.progress = Math.min(100, Math.round((parseDaysList(g.completedDays).length / g.dailyTarget) * 100));
+              }
+              vgMap.set(g.id, g);
+            }
           });
           state.visionGoals = Array.from(vgMap.values());
         }
