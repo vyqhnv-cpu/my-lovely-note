@@ -2107,6 +2107,7 @@
     let lastSheetUrl = "";
     let cloudSyncTimer = null;
     let isCloudSyncInFlight = false;
+    let hasUnsyncedBibleChanges = false;
     let hasUnlockedThisSession = false;
 
     // Revision / Editing Suggestion Workspace runtime state
@@ -2535,8 +2536,34 @@
       }
     }
 
+    function flushBibleSyncKeepalive() {
+      if (!hasUnsyncedBibleChanges || !isCloudSyncEnabled() || isNativeAppsScriptEnv()) return;
+      clearTimeout(cloudSyncTimer);
+      try {
+        const bodyStr = JSON.stringify({ action: "sync", data: buildSyncPayload() });
+        if (BIBLE_VERCEL_API_CONFIGURED) {
+          fetch(BIBLE_VERCEL_API_ENDPOINT, {
+            method: "POST",
+            keepalive: true,
+            headers: { "Content-Type": "application/json" },
+            body: bodyStr
+          }).catch(() => {});
+          hasUnsyncedBibleChanges = false;
+        } else if (syncWebAppUrl.trim()) {
+          fetch(syncWebAppUrl.trim(), {
+            method: "POST",
+            keepalive: true,
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: bodyStr
+          }).catch(() => {});
+          hasUnsyncedBibleChanges = false;
+        }
+      } catch (e) {}
+    }
+
     function scheduleCloudSync() {
       if (!isCloudSyncEnabled()) return;
+      hasUnsyncedBibleChanges = true;
       clearTimeout(cloudSyncTimer);
       cloudSyncTimer = setTimeout(() => {
         syncWithCloud(false, false);
@@ -2637,6 +2664,7 @@
 
         if (resObj.sheetUrl) lastSheetUrl = resObj.sheetUrl;
         lastSyncedAt = resObj.syncedAt || new Date().toISOString();
+        hasUnsyncedBibleChanges = false;
         syncStatus = "synced";
         updateSyncUI();
 
@@ -5945,7 +5973,52 @@
         showToast("Đã tạo bài cảm nhận Mana mới ✨");
       });
       document.getElementById("manaHistoryBtn")?.addEventListener("click", openManaHistoryModal);
-      ["manaDateInput", "manaTitleInput", "manaContentText", "manaNoteObjective", "manaNoteReflection", "manaNoteAction"].forEach(id => {
+      document.getElementById("manaDateInput")?.addEventListener("change", (e) => {
+        const pickedDate = String(e.target.value || "").trim();
+        if (!pickedDate) return;
+        const allEntries = Object.values(state.manaEntries || {});
+        const matched = allEntries
+          .filter(item => item && item.date === pickedDate)
+          .sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0))[0];
+
+        if (matched) {
+          state.currentManaId = matched.id;
+          saveState(false);
+          renderManaWorkspace();
+          showToast(`📅 Đã mở bài Mana ngày ${pickedDate}`);
+          return;
+        }
+
+        const current = getCurrentManaEntry();
+        const currentHasContent = Boolean(
+          (current.content || "").trim() ||
+          (current.obj || "").trim() ||
+          (current.ref || "").trim() ||
+          (current.act || "").trim() ||
+          (Array.isArray(current.images) && current.images.length > 0) ||
+          (Array.isArray(tempManaImages[current.id]) && tempManaImages[current.id].length > 0)
+        );
+
+        if (currentHasContent) {
+          const fresh = createEmptyManaEntry(pickedDate);
+          state.manaEntries[fresh.id] = fresh;
+          state.currentManaId = fresh.id;
+          saveState();
+          renderManaWorkspace();
+          showToast(`✨ Đã mở bài Mana mới cho ngày ${pickedDate}`);
+        } else {
+          current.date = pickedDate;
+          if (!current.title || current.title.startsWith("Mana Mỗi Ngày (")) {
+            current.title = `Mana Mỗi Ngày (${pickedDate})`;
+          }
+          current.updatedAt = new Date().toISOString();
+          state.manaEntries[current.id] = current;
+          saveState();
+          renderManaWorkspace();
+          showToast(`📅 Đã chuyển sang ngày ${pickedDate}`);
+        }
+      });
+      ["manaTitleInput", "manaContentText", "manaNoteObjective", "manaNoteReflection", "manaNoteAction"].forEach(id => {
         document.getElementById(id)?.addEventListener("input", scheduleManaSave);
       });
       document.getElementById("copyManaNoteBtn")?.addEventListener("click", copyCurrentManaNote);
@@ -6117,10 +6190,21 @@
         });
       });
 
-      // Auto refresh from Google Sheet when returning to app tab on phone/PC
+      // Auto refresh from Google Sheet when returning, and flush unsynced edits when hiding/closing
       document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible" && isCloudSyncEnabled() && !isCloudSyncInFlight) {
+        if (document.visibilityState === "hidden" && hasUnsyncedBibleChanges && isCloudSyncEnabled()) {
+          flushBibleSyncKeepalive();
+        } else if (document.visibilityState === "visible" && isCloudSyncEnabled() && !isCloudSyncInFlight) {
           syncWithCloud(false, false);
+        }
+      });
+      window.addEventListener("beforeunload", (e) => {
+        if (hasUnsyncedBibleChanges && isCloudSyncEnabled()) {
+          flushBibleSyncKeepalive();
+        }
+        if (isCloudSyncInFlight) {
+          e.preventDefault();
+          e.returnValue = "";
         }
       });
     }
