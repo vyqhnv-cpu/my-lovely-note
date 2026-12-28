@@ -761,6 +761,46 @@
         </div>
       </div>
 
+      <!-- 0B. Widget To-Do List Hôm Nay (Liên kết Vision Board & Kỷ luật thép Pride Bank) -->
+      <div id="todoWidgetCard" class="surface-card rounded-3xl p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2">
+            <h3 class="font-serif-soft text-sm sm:text-base font-semibold">✅ Việc cần làm</h3>
+            <span id="todoSummaryBadge" class="badge-accent rounded-full px-2.5 py-0.5 text-[11px] font-semibold">0/0 hôm nay</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <div class="inline-flex rounded-xl p-0.5 surface-soft gap-0.5 text-[11px]">
+              <button type="button" data-todo-filter="today" class="todo-filter-btn nav-tab-active rounded-lg px-2.5 py-1 transition">Hôm nay</button>
+              <button type="button" data-todo-filter="all" class="todo-filter-btn rounded-lg px-2.5 py-1 text-muted transition">Tất cả</button>
+              <button type="button" data-todo-filter="done" class="todo-filter-btn rounded-lg px-2.5 py-1 text-muted transition">Đã xong</button>
+            </div>
+            <button type="button" id="toggleTodoCollapseBtn" class="btn-soft h-7 w-7 rounded-lg text-xs" title="Thu gọn / Mở rộng">▾</button>
+          </div>
+        </div>
+
+        <div id="todoWidgetBody" class="space-y-3">
+          <!-- Thanh thêm việc nhanh -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-2">
+            <div class="md:col-span-5 flex items-center gap-1.5">
+              <input id="todoTitleInput" type="text" placeholder="Thêm việc cần làm... (Enter để lưu)" class="journal-input flex-1 rounded-xl px-3 py-2 text-xs sm:text-sm" />
+              <button type="button" data-voice-target="todoTitleInput" data-voice-label="Việc cần làm" class="voice-btn btn-soft h-9 w-9 shrink-0 rounded-xl text-xs" title="Nói để nhập việc">🎙️</button>
+            </div>
+            <select id="todoPrioritySelect" class="journal-input md:col-span-2 rounded-xl px-2.5 py-2 text-xs">
+              <option value="normal">Thường (+1 🪙)</option>
+              <option value="high">⭐ Quan trọng (+2 / Trễ -1 🪙)</option>
+            </select>
+            <select id="todoGoalSelect" class="journal-input md:col-span-2 rounded-xl px-2.5 py-2 text-xs">
+              <option value="">🎯 Gắn mục tiêu tháng...</option>
+            </select>
+            <input id="todoDateInput" type="date" class="journal-input md:col-span-2 rounded-xl px-2.5 py-2 text-xs" />
+            <button type="button" id="addTodoBtn" class="btn-accent md:col-span-1 rounded-xl px-3 py-2 text-xs font-semibold whitespace-nowrap">+ Thêm</button>
+          </div>
+
+          <!-- Danh sách việc -->
+          <div id="todoListContainer" class="space-y-2"></div>
+        </div>
+      </div>
+
       <!-- 1. Hero: Chọn năm + Từ khóa của năm + Tầm nhìn dịu dàng -->
       <div class="vision-hero rounded-3xl p-5 sm:p-7 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -1693,12 +1733,14 @@
         visionGoals: [],
         achievements: [],
         prideTransactions: [],
+        todos: [],
         deletedEntryIds: [],
         deletedSessionIds: [],
         deletedQuoteIds: [],
         deletedVisionGoalIds: [],
         deletedAchievementIds: [],
         deletedPrideTxIds: [],
+        deletedTodoIds: [],
         activeEntryId: null,
         settings: {
           theme: 'warm',
@@ -2147,6 +2189,23 @@
         };
       }
 
+      let todoFilter = 'today';
+      let todoCollapsed = false;
+
+      function normalizeTodo(raw) {
+        const t = (raw && typeof raw === 'object') ? raw : {};
+        const ts = Number(t.updatedAt);
+        return {
+          id: String(t.id || generateId('todo')),
+          dueDate: String(t.dueDate || getTodayStr()),
+          title: String(t.title || '').trim(),
+          priority: t.priority === 'high' ? 'high' : 'normal',
+          linkedGoalId: String(t.linkedGoalId || '').trim(),
+          done: Boolean(t.done),
+          updatedAt: Number.isFinite(ts) && ts > 0 ? ts : Date.now()
+        };
+      }
+
       function normalizePrideTx(raw) {
         const t = (raw && typeof raw === 'object') ? raw : {};
         const ts = Number(t.timestamp);
@@ -2213,6 +2272,8 @@
             state.deletedAchievementIds = Array.isArray(parsed.deletedAchievementIds) ? parsed.deletedAchievementIds : [];
             state.prideTransactions = Array.isArray(parsed.prideTransactions) ? parsed.prideTransactions.map(normalizePrideTx).filter(t => t.note) : [];
             state.deletedPrideTxIds = Array.isArray(parsed.deletedPrideTxIds) ? parsed.deletedPrideTxIds : [];
+            state.todos = Array.isArray(parsed.todos) ? parsed.todos.map(normalizeTodo).filter(t => t.title) : [];
+            state.deletedTodoIds = Array.isArray(parsed.deletedTodoIds) ? parsed.deletedTodoIds : [];
             state.settings = Object.assign({}, state.settings, parsed.settings || {});
             state.activeEntryId = parsed.activeEntryId || null;
           } catch (err) {
@@ -3290,8 +3351,157 @@
         }
       }
 
+      function renderTodoWidget() {
+        const todayIso = getTodayStr();
+        const dateInp = document.getElementById('todoDateInput');
+        if (dateInp && !dateInp.value) dateInp.value = todayIso;
+
+        // Cập nhật danh sách Mục tiêu tháng hiện tại để gắn vào To-Do
+        const goalSel = document.getElementById('todoGoalSelect');
+        if (goalSel) {
+          const prevVal = goalSel.value;
+          const now = new Date();
+          const curMonthGoals = (state.visionGoals || []).filter(g =>
+            !g.isSample && g.scope === 'month' && Number(g.year) === now.getFullYear() && Number(g.month) === (now.getMonth() + 1)
+          );
+          goalSel.innerHTML = '<option value="">🎯 Độc lập (không gắn)</option>' +
+            curMonthGoals.map(g => `<option value="${g.id}">${escapeHtml(g.emoji || '📌')} ${escapeHtml(g.title)}</option>`).join('');
+          if (prevVal && curMonthGoals.some(g => g.id === prevVal)) goalSel.value = prevVal;
+        }
+
+        const allTodos = Array.isArray(state.todos) ? state.todos : [];
+        const todayAndOverdue = allTodos.filter(t => !t.done ? (t.dueDate <= todayIso) : (t.dueDate === todayIso));
+        const todayDoneCount = todayAndOverdue.filter(t => t.done).length;
+        const badge = document.getElementById('todoSummaryBadge');
+        if (badge) {
+          badge.textContent = `${todayDoneCount}/${todayAndOverdue.length} hôm nay`;
+          badge.className = (todayAndOverdue.length > 0 && todayDoneCount === todayAndOverdue.length)
+            ? 'badge-gold rounded-full px-2.5 py-0.5 text-[11px] font-semibold'
+            : 'badge-accent rounded-full px-2.5 py-0.5 text-[11px] font-semibold';
+        }
+
+        document.querySelectorAll('.todo-filter-btn').forEach(btn => {
+          const act = btn.dataset.todoFilter === todoFilter;
+          btn.classList.toggle('nav-tab-active', act);
+          btn.classList.toggle('text-muted', !act);
+        });
+
+        const bodyEl = document.getElementById('todoWidgetBody');
+        const collapseBtn = document.getElementById('toggleTodoCollapseBtn');
+        if (bodyEl) bodyEl.classList.toggle('hidden', todoCollapsed);
+        if (collapseBtn) collapseBtn.textContent = todoCollapsed ? '▸' : '▾';
+
+        let filtered = allTodos.slice();
+        if (todoFilter === 'today') {
+          filtered = filtered.filter(t => (!t.done && t.dueDate <= todayIso) || t.dueDate === todayIso);
+        } else if (todoFilter === 'done') {
+          filtered = filtered.filter(t => t.done);
+        }
+        filtered.sort((a, b) => {
+          if (a.done !== b.done) return a.done ? 1 : -1;
+          if (a.priority !== b.priority) return a.priority === 'high' ? -1 : 1;
+          const dc = String(a.dueDate || '').localeCompare(String(b.dueDate || ''));
+          if (dc !== 0) return dc;
+          return (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0);
+        });
+
+        const listEl = document.getElementById('todoListContainer');
+        if (!listEl) return;
+        if (!filtered.length) {
+          listEl.innerHTML = `<p class="text-xs text-muted text-center py-3 surface-soft rounded-2xl">${todoFilter === 'done' ? 'Chưa có việc nào hoàn thành.' : 'Hôm nay thật nhẹ nhàng — thêm việc cần làm ở ô trên nhé!'}</p>`;
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(t => {
+          const isOverdue = !t.done && t.dueDate && t.dueDate < todayIso;
+          const linkedGoal = t.linkedGoalId ? (state.visionGoals || []).find(g => g.id === t.linkedGoalId) : null;
+          const isHigh = t.priority === 'high';
+          return `
+            <div class="rounded-2xl px-3.5 py-2.5 surface-soft border ${isOverdue ? 'border-rose-400/50' : (isHigh && !t.done ? 'border-amber-400/40' : 'border-soft')} flex items-center justify-between gap-2.5">
+              <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                <button type="button" data-toggle-todo="${t.id}" class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border text-[11px] font-bold transition ${t.done ? 'btn-accent border-transparent' : 'surface-card border-soft'}">${t.done ? '✓' : ''}</button>
+                <div class="min-w-0 flex-1 space-y-1">
+                  <div class="text-xs sm:text-sm font-medium leading-snug break-words ${t.done ? 'line-through opacity-60' : ''}">${escapeHtml(t.title)}</div>
+                  <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+                    <span class="${isHigh ? 'badge-gold font-semibold' : 'surface-card text-muted'} rounded-md px-1.5 py-0.5">${isHigh ? '⭐ Quan trọng (+2 🪙)' : '+1 🪙'}</span>
+                    <span class="${isOverdue ? 'btn-danger-soft font-semibold' : 'text-muted'} rounded-md px-1.5 py-0.5">${isOverdue ? '⏰ Quá hạn · ' : '📅 '}${formatDisplayDate(t.dueDate)}</span>
+                    ${linkedGoal ? `<span class="badge-accent rounded-md px-1.5 py-0.5 truncate max-w-[180px]">🎯 ${escapeHtml(linkedGoal.title)}</span>` : ''}
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                ${isOverdue ? `<button type="button" data-rollover-todo="${t.id}" class="btn-soft rounded-lg px-2 py-1 text-[10px] font-medium" title="Dời sang hôm nay">→ Hôm nay</button>` : ''}
+                <button type="button" data-delete-todo="${t.id}" class="btn-danger-soft h-7 w-7 rounded-lg text-xs" title="Xóa việc">🗑️</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function addTodoFromInput() {
+        const inp = document.getElementById('todoTitleInput');
+        const title = inp ? inp.value.trim() : '';
+        if (!title) {
+          showToast('⚠️ Bạn hãy nhập nội dung việc cần làm nhé.');
+          if (inp) inp.focus();
+          return;
+        }
+        const priority = document.getElementById('todoPrioritySelect')?.value === 'high' ? 'high' : 'normal';
+        const linkedGoalId = document.getElementById('todoGoalSelect')?.value || '';
+        const dueDate = document.getElementById('todoDateInput')?.value || getTodayStr();
+        const item = normalizeTodo({
+          id: generateId('todo'),
+          dueDate, title, priority, linkedGoalId, done: false, updatedAt: Date.now()
+        });
+        if (!Array.isArray(state.todos)) state.todos = [];
+        state.todos.unshift(item);
+        if (inp) inp.value = '';
+        saveState();
+        renderTodoWidget();
+        renderTodayRhythmStrip();
+        scheduleCloudSync();
+        showToast(priority === 'high' ? '⭐ Đã thêm việc Quan trọng (+2 🪙 khi xong)' : '✅ Đã thêm việc cần làm');
+      }
+
+      function toggleTodoDone(todoId) {
+        const item = (state.todos || []).find(t => t.id === todoId);
+        if (!item) return;
+        item.done = !item.done;
+        item.updatedAt = Date.now();
+
+        const doneKey = 'todo_done:' + item.id;
+        const missKey = 'todo_miss:' + item.id + ':' + item.dueDate;
+        let prideMsg = '';
+        if (item.done) {
+          const refunded = item.priority === 'high' ? removeAutoPrideTx(missKey) : false;
+          const reward = item.priority === 'high' ? 2 : 1;
+          if (upsertAutoPrideTx({
+            sourceKey: doneKey,
+            amount: reward,
+            category: 'discipline',
+            note: `Hoàn thành việc: ${item.title}`,
+            lesson: '',
+            silent: true
+          })) {
+            prideMsg = refunded
+              ? ` · Hoàn điểm trễ & +${reward} 🪙 Pride Bank!`
+              : ` · +${reward} 🪙 Pride Bank!`;
+          }
+        } else {
+          removeAutoPrideTx(doneKey);
+        }
+
+        saveState();
+        renderTodoWidget();
+        renderTodayRhythmStrip();
+        if (activeMainTab === 'pride') renderPrideTab();
+        scheduleCloudSync();
+        if (item.done) showToast(`✅ Xong: ${item.title}${prideMsg}`);
+      }
+
       function renderVisionTab() {
         renderTodayRhythmStrip();
+        renderTodoWidget();
         renderVisionMetaHeader();
         renderVisionPillarFilters();
 
@@ -3961,7 +4171,34 @@
           scheduleCloudSync();
           showToast(`🪞 Pride Bank ghi nhận ${addedCount} mục tiêu bị lỡ hôm qua (${penalty * addedCount} 🪙). Tick bù để hoàn điểm nhé!`);
         }
-        return addedCount > 0;
+
+        // Kiểm tra việc Quan trọng trong To-Do bị trễ hạn (Kỷ luật thép: tự trừ -1 🪙)
+        const todayIsoStr = getTodayStr();
+        let overdueTodoPenalties = 0;
+        (state.todos || []).forEach(t => {
+          if (!t || t.done || t.priority !== 'high' || !t.dueDate || t.dueDate >= todayIsoStr) return;
+          const tMissKey = `todo_miss:${t.id}:${t.dueDate}`;
+          const already = (state.prideTransactions || []).some(tx => tx.sourceKey === tMissKey);
+          if (already) return;
+          if (upsertAutoPrideTx({
+            sourceKey: tMissKey,
+            amount: -1,
+            category: 'discipline',
+            note: `Trễ việc quan trọng: ${t.title} (hạn ${formatDisplayDate(t.dueDate)})`,
+            lesson: 'Hoàn thành bù việc này trong To-Do sẽ tự động hoàn lại -1 🪙 và cộng +2 🪙 nhé!',
+            silent: true
+          })) {
+            overdueTodoPenalties += 1;
+          }
+        });
+        if (overdueTodoPenalties > 0) {
+          saveState();
+          if (activeMainTab === 'pride') renderPrideTab();
+          if (activeMainTab === 'vision') renderTodayRhythmStrip();
+          scheduleCloudSync();
+          showToast(`⏰ Có ${overdueTodoPenalties} việc Quan trọng trễ hạn (-${overdueTodoPenalties} 🪙 Pride Bank). Làm bù để hoàn điểm nhé!`);
+        }
+        return (addedCount + overdueTodoPenalties) > 0;
       }
 
       function getPrideHoldMetrics(threshold) {
@@ -4681,6 +4918,16 @@
           state.prideTransactions = Array.from(pMap.values()).sort((a, b) => b.timestamp - a.timestamp);
         }
 
+        if (Array.isArray(data.todos)) {
+          const tMap = new Map();
+          (state.todos || []).forEach(t => tMap.set(t.id, t));
+          data.todos.map(normalizeTodo).filter(t => t.title).forEach(t => {
+            const ex = tMap.get(t.id);
+            if (!ex || (Number(t.updatedAt) || 0) >= (Number(ex.updatedAt) || 0)) tMap.set(t.id, t);
+          });
+          state.todos = Array.from(tMap.values());
+        }
+
         if (data.settings && typeof data.settings === 'object') {
           if (['warm', 'mist', 'night'].includes(data.settings.theme)) state.settings.theme = data.settings.theme;
           if (['sm', 'md', 'lg'].includes(data.settings.fontSize)) state.settings.fontSize = data.settings.fontSize;
@@ -4706,6 +4953,7 @@
         state.deletedAchievementIds = [];
         state.deletedSessionIds = [];
         state.deletedPrideTxIds = [];
+        state.deletedTodoIds = [];
         state.settings.gsheetName = data.sheetName || state.settings.gsheetName || 'Log';
         state.settings.gsheetLastSync = data.syncedAt || new Date().toISOString();
 
@@ -4746,12 +4994,14 @@
           achievements: state.achievements.filter(a => !a.isSample),
           quietSessions: state.quietSessions,
           prideTransactions: state.prideTransactions || [],
+          todos: state.todos || [],
           deletedEntryIds: state.deletedEntryIds,
           deletedQuoteIds: state.deletedQuoteIds,
           deletedVisionGoalIds: state.deletedVisionGoalIds,
           deletedAchievementIds: state.deletedAchievementIds,
           deletedSessionIds: state.deletedSessionIds,
           deletedPrideTxIds: state.deletedPrideTxIds || [],
+          deletedTodoIds: state.deletedTodoIds || [],
           settings: {
             theme: state.settings.theme,
             fontSize: state.settings.fontSize,
@@ -5658,6 +5908,38 @@
             });
             return;
           }
+          var todoFilterBtn = e.target.closest('[data-todo-filter]');
+          if (todoFilterBtn) {
+            todoFilter = todoFilterBtn.dataset.todoFilter;
+            renderTodoWidget();
+            return;
+          }
+          var toggleTodoBtn = e.target.closest('[data-toggle-todo]');
+          if (toggleTodoBtn) {
+            toggleTodoDone(toggleTodoBtn.dataset.toggleTodo);
+            return;
+          }
+          var rolloverTodoBtn = e.target.closest('[data-rollover-todo]');
+          if (rolloverTodoBtn) {
+            var rt = (state.todos || []).find(function (x) { return x.id === rolloverTodoBtn.dataset.rolloverTodo; });
+            if (rt) {
+              rt.dueDate = getTodayStr();
+              rt.updatedAt = Date.now();
+              saveState(); renderTodoWidget(); scheduleCloudSync();
+              showToast('📅 Đã chuyển việc sang hôm nay');
+            }
+            return;
+          }
+          var delTodoBtn = e.target.closest('[data-delete-todo]');
+          if (delTodoBtn) {
+            var tid = delTodoBtn.dataset.deleteTodo;
+            state.todos = (state.todos || []).filter(function (x) { return x.id !== tid; });
+            if (!Array.isArray(state.deletedTodoIds)) state.deletedTodoIds = [];
+            state.deletedTodoIds.push(tid);
+            saveState(); renderTodoWidget(); renderTodayRhythmStrip(); scheduleCloudSync();
+            showToast('🗑️ Đã xóa việc cần làm');
+            return;
+          }
           var promoteAchBtn = e.target.closest('[data-promote-achievement]');
           if (promoteAchBtn) { openAchievementModal({ fromGoalId: promoteAchBtn.dataset.promoteAchievement }); return; }
           if (e.target.closest('[data-open-achievement-modal]')) { openAchievementModal({}); return; }
@@ -6056,10 +6338,21 @@
             visionMeta: state.visionMeta,
             visionGoals: state.visionGoals,
             achievements: state.achievements,
-            prideTransactions: state.prideTransactions || []
+            prideTransactions: state.prideTransactions || [],
+            todos: state.todos || []
           };
           downloadFile('nhat-ky-tin-nguong-backup-' + getTodayStr() + '.json', JSON.stringify(backup, null, 2), 'application/json');
           showToast('📦 Đã tải tệp sao lưu (.json)');
+        });
+
+        // To-Do Widget controls
+        document.getElementById('addTodoBtn').addEventListener('click', addTodoFromInput);
+        document.getElementById('todoTitleInput').addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') { e.preventDefault(); addTodoFromInput(); }
+        });
+        document.getElementById('toggleTodoCollapseBtn').addEventListener('click', function () {
+          todoCollapsed = !todoCollapsed;
+          renderTodoWidget();
         });
 
         // Pride Bank controls
