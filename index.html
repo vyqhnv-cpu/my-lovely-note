@@ -429,9 +429,10 @@
           <span>🫁</span>
           <span id="headerTimerBadge" class="hidden sm:inline">Tĩnh lặng</span>
         </button>
-        <button type="button" id="cloudSyncPillBtn" class="btn-soft flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs font-medium" title="Trạng thái đồng bộ Google Sheet">
+        <button type="button" id="cloudSyncPillBtn" class="btn-soft flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-medium" title="Trạng thái đồng bộ Google Sheet">
           <span id="cloudSyncDot" class="h-2 w-2 rounded-full bg-stone-400"></span>
-          <span id="cloudSyncLabel">☁️ Sheet</span>
+          <span>☁️</span>
+          <span id="cloudSyncLabel" class="hidden">Log</span>
         </button>
         <button type="button" id="quickLockBtn" class="hidden btn-soft flex h-8 w-8 items-center justify-center rounded-xl text-sm" title="Khóa nhanh màn hình">🔒</button>
         <button type="button" id="openSettingsBtn" class="btn-soft flex h-8 w-8 items-center justify-center rounded-xl text-sm" title="Cài đặt &amp; Đồng bộ">⚙️</button>
@@ -4477,22 +4478,26 @@
         const dot = document.getElementById('cloudSyncDot');
         const label = document.getElementById('cloudSyncLabel');
         const badge = document.getElementById('gsheetStatusBadge');
+        const pillBtn = document.getElementById('cloudSyncPillBtn');
         const connected = isGsheetConnected();
         if (status === 'syncing') {
           dot.className = 'h-2 w-2 rounded-full bg-amber-400 animate-pulse';
           label.textContent = 'Đang đồng bộ...';
+          if (pillBtn) pillBtn.title = 'Đang đồng bộ với Google Sheet...';
           if (badge) badge.textContent = 'Đang đồng bộ...';
           return;
         }
         if (status === 'error') {
           dot.className = 'h-2 w-2 rounded-full bg-red-500';
           label.textContent = 'Lỗi đồng bộ';
+          if (pillBtn) pillBtn.title = customText || 'Lỗi đồng bộ Google Sheet';
           if (badge) badge.textContent = customText || 'Lỗi đồng bộ';
           return;
         }
         if (connected) {
           dot.className = 'h-2 w-2 rounded-full bg-emerald-500';
           label.textContent = state.settings.gsheetName ? `☁️ ${state.settings.gsheetName}` : '☁️ Log';
+          if (pillBtn) pillBtn.title = `Đã đồng bộ với ${state.settings.gsheetName || 'Log'}`;
           if (badge) {
             badge.textContent = 'Đã kết nối';
             badge.className = 'rounded-full px-2.5 py-0.5 text-[11px] font-medium badge-accent';
@@ -4500,6 +4505,7 @@
         } else {
           dot.className = 'h-2 w-2 rounded-full bg-stone-400';
           label.textContent = '☁️ Sheet';
+          if (pillBtn) pillBtn.title = 'Chưa kết nối Google Sheet';
           if (badge) {
             badge.textContent = 'Chưa kết nối';
             badge.className = 'rounded-full px-2.5 py-0.5 text-[11px] font-medium surface-soft text-muted';
