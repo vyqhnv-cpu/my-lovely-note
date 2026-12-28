@@ -398,8 +398,8 @@
         </div>
       </div>
 
-      <!-- 5 Tab điều hướng chính -->
-      <nav class="order-3 w-full sm:order-2 sm:w-auto flex flex-wrap sm:flex-nowrap items-center gap-1 rounded-2xl p-1 surface-soft">
+      <!-- 7 Tab điều hướng chính -->
+      <nav class="order-3 w-full xl:order-2 xl:w-auto flex flex-wrap items-center gap-1 rounded-2xl p-1 surface-soft">
         <button type="button" data-main-tab="vision" class="main-tab-btn nav-tab-active flex-1 sm:flex-initial rounded-xl px-3 py-1.5 text-xs sm:text-sm transition whitespace-nowrap">
           🎯 Vision Board
         </button>
@@ -1068,15 +1068,14 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 7: ĐỌC KINH THÁNH & MANA (LAZY-LOADED) ==================== -->
-    <section id="tab-bible" class="hidden space-y-3 animate-fade-up">
-      <div class="surface-card rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div class="text-muted">
-          📖 <strong>Kinh Thánh &amp; Mana</strong> (CSDL Google Sheet riêng) · Đánh dấu đọc xong chương tự cộng <strong>+2 🪙 Pride Bank</strong> · Bấm vào câu KT để gửi sang <strong>Lời neo giữ Nhật ký</strong>.
-        </div>
-        <a href="bible.html" target="_blank" rel="noopener noreferrer" class="btn-soft rounded-xl px-3 py-1 text-[11px] font-medium whitespace-nowrap">↗ Mở tab riêng</a>
+    <!-- ==================== TAB 7: ĐỌC KINH THÁNH & MANA ==================== -->
+    <section id="tab-bible" class="hidden animate-fade-up relative">
+      <div id="bibleLoadingOverlay" class="surface-card rounded-3xl border border-soft flex flex-col items-center justify-center gap-3 p-10 text-center" style="height: calc(100vh - 108px); min-height: 520px;">
+        <div class="text-3xl animate-pulse">📖</div>
+        <div class="font-serif-soft text-sm sm:text-base font-semibold">Đang mở Không gian Đọc Kinh Thánh &amp; Mana...</div>
+        <p class="text-xs text-muted">Chỉ mất vài giây lần đầu tiên — những lần chuyển tab sau sẽ mở tức thì.</p>
       </div>
-      <iframe id="bibleAppFrame" title="Đọc Kinh Thánh Mỗi Ngày & Mana" class="w-full rounded-3xl border border-soft surface-card shadow-sm" style="height: calc(100vh - 155px); min-height: 680px;" allow="clipboard-read; clipboard-write"></iframe>
+      <iframe id="bibleAppFrame" title="Đọc Kinh Thánh Mỗi Ngày & Mana" class="hidden w-full rounded-3xl border border-soft surface-card shadow-sm" style="height: calc(100vh - 108px); min-height: 700px;" allow="clipboard-read; clipboard-write"></iframe>
     </section>
 
   </main>
@@ -2834,6 +2833,19 @@
         }
       }
 
+      function ensureBibleFrameLoaded() {
+        const frame = document.getElementById('bibleAppFrame');
+        if (!frame || frame.dataset.loaded) return;
+        frame.dataset.loaded = '1';
+        frame.addEventListener('load', function () {
+          const loader = document.getElementById('bibleLoadingOverlay');
+          if (loader) loader.classList.add('hidden');
+          frame.classList.remove('hidden');
+          syncThemeToBibleFrame();
+        });
+        frame.src = 'bible.html?embedded=1';
+      }
+
       function switchMainTab(tabName) {
         stopVoiceDictation(true);
         activeMainTab = tabName;
@@ -2851,14 +2863,8 @@
         if (tabName === 'vision') renderVisionTab();
         if (tabName === 'pride') renderPrideTab();
         if (tabName === 'bible') {
-          const frame = document.getElementById('bibleAppFrame');
-          if (frame && !frame.dataset.loaded) {
-            frame.dataset.loaded = '1';
-            frame.addEventListener('load', syncThemeToBibleFrame);
-            frame.src = 'bible.html?embedded=1';
-          } else {
-            syncThemeToBibleFrame();
-          }
+          ensureBibleFrameLoaded();
+          syncThemeToBibleFrame();
         }
         if (tabName === 'rhythm') renderRhythmTab();
       }
@@ -4707,6 +4713,7 @@
           if (isGsheetConnected() && state.settings.gsheetAutoSync !== false) {
             syncWithGoogleSheet('sync', { silent: true });
           }
+          setTimeout(ensureBibleFrameLoaded, 800);
         } else {
           document.getElementById('pinErrorMsg').textContent = 'Mã PIN chưa khớp, thử lại nhé.';
           pinEntered = '';
@@ -5997,6 +6004,12 @@
           renderQuietSessionsList();
           switchMainTab('vision');
           evaluateMissedDailyGoals();
+          // Nạp trước ngầm tab Kinh Thánh sau 1.2 giây để lúc bấm sang mở tức thì
+          setTimeout(function () {
+            if (!state.settings.pinHash || pinUnlockedThisSession) {
+              ensureBibleFrameLoaded();
+            }
+          }, 1200);
 
           var triggerInitialCloudSync = function () {
             if (!state.settings.pinHash && isGsheetConnected() && state.settings.gsheetAutoSync !== false) {
