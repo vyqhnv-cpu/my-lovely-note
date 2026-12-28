@@ -6140,6 +6140,34 @@
             }
             return;
           }
+          if (msg.type === 'bible:mana-done' && msg.manaId) {
+            var mKey = 'mana_done:' + msg.manaId;
+            var mLabel = (msg.title || 'Mana Mỗi Ngày') + (msg.date ? (' (' + msg.date + ')') : '');
+            if (msg.added) {
+              if (upsertAutoPrideTx({
+                sourceKey: mKey,
+                amount: 2,
+                category: 'discipline',
+                note: 'Hoàn thành Mana: ' + mLabel,
+                lesson: '',
+                silent: true
+              })) {
+                saveState();
+                if (activeMainTab === 'pride') renderPrideTab();
+                if (activeMainTab === 'vision') renderTodayRhythmStrip();
+                scheduleCloudSync();
+                showToast('✨ Hoàn thành Mana · +2 🪙 Pride Bank!');
+              }
+            } else {
+              if (removeAutoPrideTx(mKey)) {
+                saveState();
+                if (activeMainTab === 'pride') renderPrideTab();
+                if (activeMainTab === 'vision') renderTodayRhythmStrip();
+                scheduleCloudSync();
+              }
+            }
+            return;
+          }
           if (msg.type === 'bible:send-verse' && (msg.text || msg.ref)) {
             var entry = getActiveEntry();
             if (isEntryLocked(entry)) {

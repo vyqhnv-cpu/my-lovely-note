@@ -623,7 +623,11 @@
             </div>
             <p class="text-xs text-muted-theme mt-0.5">Dán trực tiếp hình ảnh Mana (Ctrl+V) bên dưới để vừa xem chữ vừa viết suy ngẫm.</p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="manaMarkDoneBtn" type="button" class="px-3 py-1.5 rounded-xl surface-subtle border hover:border-emerald-500 text-xs font-medium transition flex items-center gap-1.5">
+              <span id="manaMarkDoneIcon">○</span>
+              <span id="manaMarkDoneText">Hoàn thành Mana</span>
+            </button>
             <button id="manaHistoryBtn" class="px-3 py-1.5 rounded-xl surface-subtle border hover:border-teal-400 text-xs font-medium transition flex items-center gap-1.5">
               <span>📚</span>
               <span>Lịch sử Mana (<span id="manaTotalCountBadge">0</span>)</span>
@@ -4138,7 +4142,43 @@
       }
 
       renderManaImages();
+      updateManaDoneUI(entry);
       updateJournalReviewBadges();
+    }
+
+    function updateManaDoneUI(entry) {
+      const btn = document.getElementById("manaMarkDoneBtn");
+      const icon = document.getElementById("manaMarkDoneIcon");
+      const txt = document.getElementById("manaMarkDoneText");
+      if (!btn || !icon || !txt) return;
+      const isDone = Boolean(entry && entry.done);
+      if (isDone) {
+        btn.className = "px-3 py-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-semibold transition flex items-center gap-1.5";
+        icon.textContent = "✅";
+        txt.textContent = "Đã xong Mana";
+      } else {
+        btn.className = "px-3 py-1.5 rounded-xl surface-subtle border hover:border-emerald-500 text-xs font-medium transition flex items-center gap-1.5";
+        icon.textContent = "○";
+        txt.textContent = "Hoàn thành Mana";
+      }
+    }
+
+    function toggleMarkManaDone() {
+      const entry = getCurrentManaEntry();
+      const nowDone = !Boolean(entry.done);
+      entry.done = nowDone;
+      entry.updatedAt = new Date().toISOString();
+      state.manaEntries[entry.id] = entry;
+      saveState();
+      updateManaDoneUI(entry);
+      notifyParentJournal({
+        type: "bible:mana-done",
+        manaId: entry.id,
+        date: entry.date || getLocalDateKey(),
+        title: entry.title || `Mana (${entry.date || getLocalDateKey()})`,
+        added: nowDone
+      });
+      showToast(nowDone ? "✅ Đã hoàn thành bài Mana! (+2 🪙 Pride Bank)" : "Đã bỏ đánh dấu hoàn thành Mana");
     }
 
     function renderManaImages() {
@@ -6015,6 +6055,7 @@
         renderManaWorkspace();
         showToast("Đã tạo bài cảm nhận Mana mới ✨");
       });
+      document.getElementById("manaMarkDoneBtn")?.addEventListener("click", toggleMarkManaDone);
       document.getElementById("manaHistoryBtn")?.addEventListener("click", openManaHistoryModal);
       document.getElementById("manaDateInput")?.addEventListener("change", (e) => {
         const pickedDate = String(e.target.value || "").trim();
