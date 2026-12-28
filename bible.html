@@ -39,37 +39,53 @@
       background: rgba(148, 163, 184, 0.6);
     }
 
-    /* Theme variables for Light, Sepia, and Dark reading comfort */
+    /* Theme variables synced with Nhật Ký Tín Ngưỡng (Sage Green palette) */
     body[data-theme="light"] {
-      --bg-app: #f6f8fc;
-      --bg-card: #ffffff;
-      --bg-subtle: #eef2ff;
-      --text-main: #1e293b;
-      --text-muted: #64748b;
-      --border-soft: #e2e8f0;
-      --accent: #6366f1;
-      --accent-soft: #e0e7ff;
+      --bg-app: #F2F6F6;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #E7EFEF;
+      --text-main: #233336;
+      --text-muted: #62787B;
+      --border-soft: #D4E1E1;
+      --accent: #447672;
+      --accent-hover: #36625E;
+      --accent-soft: #E3F0EF;
     }
     body[data-theme="sepia"] {
-      --bg-app: #f7f2e7;
-      --bg-card: #fdfaf3;
-      --bg-subtle: #efe7d6;
-      --text-main: #3b2f23;
-      --text-muted: #7c6a55;
-      --border-soft: #e6dac3;
-      --accent: #8b5cf6;
-      --accent-soft: #ede9fe;
+      --bg-app: #FAF7F2;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F3EDE3;
+      --text-main: #2F2A25;
+      --text-muted: #786E64;
+      --border-soft: #E6DDD0;
+      --accent: #5C7D6B;
+      --accent-hover: #4B6A59;
+      --accent-soft: #EAF1EC;
     }
     body[data-theme="dark"] {
-      --bg-app: #0f172a;
-      --bg-card: #1e293b;
-      --bg-subtle: #263349;
-      --text-main: #e2e8f0;
-      --text-muted: #94a3b8;
-      --border-soft: #334155;
-      --accent: #818cf8;
-      --accent-soft: rgba(129, 140, 248, 0.18);
+      --bg-app: #15191C;
+      --bg-card: #1E2428;
+      --bg-subtle: #262E33;
+      --text-main: #EAE4DC;
+      --text-muted: #9BA7AF;
+      --border-soft: #313C43;
+      --accent: #7CA891;
+      --accent-hover: #8DB8A1;
+      --accent-soft: rgba(124, 168, 145, 0.16);
     }
+
+    /* Đồng bộ toàn bộ nút, tab, số câu & điểm nhấn từ tím indigo sang xanh lá sage */
+    .bg-indigo-600 { background-color: var(--accent) !important; }
+    .hover\:bg-indigo-700:hover { background-color: var(--accent-hover) !important; }
+    .bg-indigo-500 { background-color: var(--accent) !important; }
+    .bg-indigo-500\/10, .bg-indigo-500\/15 { background-color: var(--accent-soft) !important; }
+    .hover\:bg-indigo-500\/20:hover, .hover\:bg-indigo-500\/5:hover { background-color: var(--accent-soft) !important; }
+    .text-indigo-600, .text-indigo-500, .text-indigo-400 { color: var(--accent) !important; }
+    .border-indigo-600, .border-indigo-500, .border-indigo-400\/40, .border-indigo-500\/20, .border-indigo-500\/30, .hover\:border-indigo-400:hover { border-color: var(--accent) !important; }
+    .ring-indigo-500, .focus\:ring-indigo-400:focus { --tw-ring-color: var(--accent) !important; }
+    .accent-indigo-600 { accent-color: var(--accent) !important; }
+    .from-indigo-500, .from-indigo-600 { --tw-gradient-from: var(--accent) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important; }
+    .to-violet-500, .to-violet-600 { --tw-gradient-to: var(--accent-hover) !important; }
 
     body {
       background-color: var(--bg-app);
@@ -124,7 +140,7 @@
     }
   </style>
 </head>
-<body data-theme="light" class="font-sans antialiased min-h-screen flex flex-col selection:bg-indigo-200 selection:text-indigo-900">
+<body data-theme="sepia" class="font-sans antialiased min-h-screen flex flex-col selection:bg-emerald-200 selection:text-emerald-900">
 
   <!-- Top Navigation Header -->
   <header class="sticky top-0 z-30 surface-card border-b backdrop-blur-md bg-opacity-90">
@@ -2039,7 +2055,7 @@
       chapter: 114,
       enVersion: "BSB",
       viewMode: "parallel",
-      theme: "light",
+      theme: "sepia",
       fontSize: 17,
       fontFamily: "serif",
       highlights: {},
