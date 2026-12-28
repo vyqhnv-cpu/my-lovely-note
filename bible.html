@@ -4818,7 +4818,7 @@
       const actions = document.getElementById("pinSettingsActions");
       const quickLockBtn = document.getElementById("quickLockBtn");
 
-      if (quickLockBtn) quickLockBtn.classList.toggle("hidden", !enabled);
+      if (quickLockBtn) quickLockBtn.classList.toggle("hidden", !enabled || IS_EMBEDDED_IN_JOURNAL);
       if (badge) {
         badge.textContent = enabled ? `Đang bật (${state.pinLock.length || 4} số)` : "Đang tắt";
         badge.className = enabled
@@ -4968,6 +4968,7 @@
     }
 
     function showPinLockScreen() {
+      if (IS_EMBEDDED_IN_JOURNAL) return;
       if (!state.pinLock?.enabled || !state.pinLock?.hash) return;
       isAppLocked = true;
       pinEnteredBuffer = "";
