@@ -9,6 +9,7 @@
  */
 
 const CATEGORY_LABELS = {
+  lesson: '🧭 Bài học cuộc sống',
   faith: '🕊️ Đức tin & Bình an',
   growth: '🌱 Trưởng thành',
   love: '💛 Yêu thương & Biết ơn',
@@ -78,11 +79,12 @@ function parseQuoteRuleBased(rawText, forwardFrom) {
 
   clean = clean.replace(/^["“”'‘’]+/, '').replace(/["“”'‘’]+$/, '').trim();
   if (!author && forwardFrom) author = forwardFrom;
+  const isLong = clean.length >= 220 || clean.includes('\n');
 
   return {
     text: clean,
     author: author,
-    category: 'other',
+    category: isLong ? 'lesson' : 'other',
     note: '',
     tags: tags,
     favorite: false
@@ -92,14 +94,15 @@ function parseQuoteRuleBased(rawText, forwardFrom) {
 async function parseQuoteWithGemini(rawText, forwardFrom, apiKey) {
   if (!apiKey) return null;
   const prompt = [
-    `Hãy đọc đoạn tin nhắn Telegram dưới đây và chuyển thành 1 mục Quotes of Life gọn đẹp bằng tiếng Việt (giữ nguyên ngôn ngữ gốc nếu là câu tiếng Anh).`,
+    `Hãy phân loại đoạn tin nhắn Telegram dưới đây để lưu vào bộ sưu tập Quotes & Bài học cuộc sống.`,
     forwardFrom ? `Nguồn chuyển tiếp (forward): "${forwardFrom}".` : '',
-    `Chọn đúng 1 mã category trong: "faith" (Đức tin & Bình an), "growth" (Trưởng thành), "love" (Yêu thương & Biết ơn), "strength" (Kiên cường), "book" (Sách & Bài học), "other" (Khác).`,
+    `QUAN TRỌNG: TUYỆT ĐỐI KHÔNG tóm tắt hay cắt ngắn nội dung gốc. Chỉ cần trả về tác giả/nguồn, mã chủ đề và 2–4 thẻ từ khóa.`,
+    `Chọn đúng 1 mã category trong: "lesson" (Bài học cuộc sống / đoạn chia sẻ dài giàu chiêm nghiệm), "faith" (Đức tin & Bình an), "growth" (Trưởng thành), "love" (Yêu thương & Biết ơn), "strength" (Kiên cường), "book" (Sách & Bài học), "other" (Khác).`,
     `CHỈ trả về 1 đối tượng JSON hợp lệ (không thêm markdown \`\`\` hay chữ thừa):`,
-    `{"text":"Nội dung câu nói trọn vẹn","author":"Tác giả hoặc nguồn (để trống nếu không rõ)","category":"faith","tags":["binh-an","duc-tin"]}`,
+    `{"author":"Tác giả hoặc nguồn (để trống nếu không rõ)","category":"lesson","tags":["bai-hoc","cuoc-song"]}`,
     ``,
     `[NỘI DUNG]:`,
-    rawText.slice(0, 3000)
+    rawText.slice(0, 4000)
   ].filter(Boolean).join('\n');
 
   const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-flash-lite'];
@@ -120,14 +123,17 @@ async function parseQuoteWithGemini(rawText, forwardFrom, apiKey) {
       let txt = json?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
       txt = txt.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```$/i, '').trim();
       const obj = JSON.parse(txt);
-      if (obj && typeof obj === 'object' && String(obj.text || '').trim()) {
-        const cat = CATEGORY_LABELS[obj.category] ? obj.category : 'other';
+      if (obj && typeof obj === 'object') {
+        const base = parseQuoteRuleBased(rawText, forwardFrom);
+        const cat = CATEGORY_LABELS[obj.category] ? obj.category : base.category;
         return {
-          text: String(obj.text).trim(),
-          author: String(obj.author || forwardFrom || '').trim(),
+          text: base.text, // Luôn giữ nguyên văn 100% nội dung bài học/quote dài
+          author: String(obj.author || base.author || forwardFrom || '').trim(),
           category: cat,
           note: '',
-          tags: Array.isArray(obj.tags) ? obj.tags.map(t => String(t).trim().replace(/^#+/, '')).filter(Boolean).slice(0, 5) : [],
+          tags: Array.isArray(obj.tags) && obj.tags.length
+            ? obj.tags.map(t => String(t).trim().replace(/^#+/, '')).filter(Boolean).slice(0, 5)
+            : base.tags,
           favorite: false
         };
       }

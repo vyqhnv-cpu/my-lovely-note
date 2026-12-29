@@ -1702,6 +1702,7 @@
       const QUICK_TAGS = ['bình-an', 'biết-ơn', 'chờ-đợi', 'gia-đình', 'chữa-lành', 'công-việc'];
 
       const QUOTE_CATEGORIES = [
+        { code: 'lesson',   emoji: '🧭', label: 'Bài học cuộc sống' },
         { code: 'faith',    emoji: '🕊️', label: 'Đức tin & Bình an' },
         { code: 'growth',   emoji: '🌱', label: 'Trưởng thành' },
         { code: 'love',     emoji: '💛', label: 'Yêu thương & Biết ơn' },
@@ -3097,7 +3098,12 @@
         const cat = getQuoteCategoryObj(current.category);
         catBadge.textContent = `${cat.emoji} ${cat.label}`;
         if (sampleBadge) sampleBadge.classList.toggle('hidden', !current.isSample);
-        textEl.textContent = `“${cleanOuterQuotes(current.text)}”`;
+        const cleanedText = cleanOuterQuotes(current.text);
+        const isLongPassage = cleanedText.length >= 240 || cleanedText.includes('\n');
+        textEl.className = isLongPassage
+          ? 'font-serif-soft text-sm sm:text-base font-normal leading-relaxed whitespace-pre-line max-h-[55vh] overflow-y-auto pr-1'
+          : 'font-serif-soft text-base sm:text-xl font-medium leading-relaxed whitespace-pre-line';
+        textEl.textContent = isLongPassage ? cleanedText : `“${cleanedText}”`;
         authorEl.textContent = current.author ? `— ${current.author}` : '— Sưu tầm';
         dateEl.textContent = current.date ? `· Lưu ngày ${formatDisplayDate(current.date)}` : '';
 
