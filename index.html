@@ -398,52 +398,96 @@
        THANH ĐIỀU HƯỚNG CHÍNH (STICKY HEADER)
        ======================================================================= -->
   <header class="sticky top-0 z-30 border-b border-soft backdrop-blur-md" style="background-color: color-mix(in srgb, var(--bg-page) 88%, transparent);">
-    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-      <!-- Thương hiệu -->
-      <div class="flex items-center gap-2.5">
-        <button type="button" id="mobileSidebarToggleBtn" class="lg:hidden btn-soft flex h-9 w-9 items-center justify-center rounded-xl text-base" title="Danh sách nhật ký">☰</button>
-        <div class="flex h-9 w-9 items-center justify-center rounded-xl badge-accent text-lg">🕊️</div>
-        <div>
-          <h1 class="font-serif-soft text-base sm:text-lg font-semibold leading-tight">Nhật Ký Tín Ngưỡng</h1>
-          <p class="text-[11px] text-muted hidden sm:block">Ghi lại từng nhịp thở đức tin, lời cầu nguyện &amp; ân điển</p>
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 sm:gap-3 px-3 py-2.5 sm:px-6 sm:py-3">
+      <!-- Nút Menu lề trái + Thương hiệu -->
+      <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+        <button type="button" id="appMenuToggleBtn" class="btn-soft relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-base" title="Mở Menu (Pride, Quotes, Lời đáp, Nhạc, Cài đặt...)">
+          <span>☰</span>
+          <span id="appMenuActiveDot" class="hidden absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-emerald-600"></span>
+        </button>
+        <div class="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl badge-accent text-base sm:text-lg">🕊️</div>
+        <div class="min-w-0">
+          <h1 class="font-serif-soft text-sm sm:text-lg font-semibold leading-tight truncate">Nhật Ký Tín Ngưỡng</h1>
+          <p class="text-[11px] text-muted hidden md:block truncate">Ghi lại từng nhịp thở đức tin, lời cầu nguyện &amp; ân điển</p>
         </div>
       </div>
 
-      <!-- 8 Tab điều hướng chính (tên gọn gàng vừa đẹp trên cả điện thoại & máy tính) -->
-      <nav class="order-3 w-full xl:order-2 xl:w-auto flex flex-wrap items-center gap-1 rounded-2xl p-1 surface-soft">
-        <button type="button" data-main-tab="vision" class="main-tab-btn nav-tab-active flex-1 sm:flex-initial rounded-xl px-2.5 py-1.5 text-xs transition whitespace-nowrap">
+      <!-- 4 Tab dùng hằng ngày lộ thiên (gọn 1 hàng trên mọi thiết bị) -->
+      <nav class="order-3 w-full md:order-2 md:w-auto grid grid-cols-4 md:inline-flex items-center gap-1 rounded-2xl p-1 surface-soft">
+        <button type="button" data-main-tab="vision" class="main-tab-btn nav-tab-active rounded-xl px-2 sm:px-3 py-1.5 text-xs transition whitespace-nowrap text-center">
           🎯 Vision
         </button>
-        <button type="button" data-main-tab="todo" class="main-tab-btn flex-1 sm:flex-initial rounded-xl px-2.5 py-1.5 text-xs text-muted transition whitespace-nowrap">
+        <button type="button" data-main-tab="todo" class="main-tab-btn rounded-xl px-2 sm:px-3 py-1.5 text-xs text-muted transition whitespace-nowrap text-center">
           ✅ To-Do
         </button>
-        <button type="button" data-main-tab="pride" class="main-tab-btn flex-1 sm:flex-initial rounded-xl px-2.5 py-1.5 text-xs text-muted transition whitespace-nowrap">
-          🪙 Pride
-        </button>
-        <button type="button" data-main-tab="journal" class="main-tab-btn flex-1 sm:flex-initial rounded-xl px-2.5 py-1.5 text-xs text-muted transition whitespace-nowrap">
+        <button type="button" data-main-tab="journal" class="main-tab-btn rounded-xl px-2 sm:px-3 py-1.5 text-xs text-muted transition whitespace-nowrap text-center">
           ✍️ Nhật ký
         </button>
-        <button type="button" data-main-tab="bible" class="main-tab-btn flex-1 sm:flex-initial rounded-xl px-2.5 py-1.5 text-xs text-muted transition whitespace-nowrap">
+        <button type="button" data-main-tab="bible" class="main-tab-btn rounded-xl px-2 sm:px-3 py-1.5 text-xs text-muted transition whitespace-nowrap text-center">
           📖 Kinh Thánh
-        </button>
-        <button type="button" data-main-tab="ebenezer" class="main-tab-btn flex-1 sm:flex-initial rounded-xl px-2.5 py-1.5 text-xs text-muted transition whitespace-nowrap">
-          ✨ Lời đáp
-        </button>
-        <button type="button" data-main-tab="quotes" class="main-tab-btn flex-1 sm:flex-initial rounded-xl px-2.5 py-1.5 text-xs text-muted transition whitespace-nowrap">
-          💬 Quotes
-        </button>
-        <button type="button" data-main-tab="rhythm" class="main-tab-btn flex-1 sm:flex-initial rounded-xl px-2.5 py-1.5 text-xs text-muted transition whitespace-nowrap">
-          🌿 Nhịp sống
         </button>
       </nav>
 
-      <!-- Công cụ nhanh bên phải -->
-      <div class="order-2 sm:order-3 flex items-center gap-1.5 sm:gap-2 relative">
-        <button type="button" id="ambientMusicBtn" class="btn-soft flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-medium" title="Nhạc nền tĩnh lặng dịu nhẹ (0 KB · Chạy cả offline)">
-          <span id="ambientMusicIcon">🎵</span>
-          <span id="ambientMusicBadge" class="hidden sm:inline">Nhạc</span>
+      <!-- Trạng thái đồng bộ & Khóa nhanh bên phải -->
+      <div class="order-2 md:order-3 flex items-center gap-1.5 shrink-0">
+        <button type="button" id="cloudSyncPillBtn" class="btn-soft flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-medium" title="Trạng thái đồng bộ Supabase">
+          <span id="cloudSyncDot" class="h-2 w-2 rounded-full bg-stone-400"></span>
+          <span>☁️</span>
+          <span id="cloudSyncLabel" class="hidden">Log</span>
         </button>
-        <div id="ambientMusicPopover" class="hidden fixed sm:absolute right-3 sm:right-0 top-14 sm:top-11 z-40 w-64 surface-card rounded-2xl p-3.5 shadow-xl border border-soft space-y-3 animate-fade-up">
+        <button type="button" id="quickLockBtn" class="hidden btn-soft flex h-8 w-8 items-center justify-center rounded-xl text-sm" title="Khóa nhanh màn hình">🔒</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MENU TRƯỢT LỀ BÊN TRÁI (LEFT DRAWER) ==================== -->
+  <div id="appNavBackdrop" class="hidden fixed inset-0 z-40 bg-black/35 backdrop-blur-[2px]"></div>
+  <aside id="appNavDrawer" class="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] surface-card border-r border-soft shadow-2xl transform -translate-x-full transition-transform duration-200 flex flex-col">
+    <div class="flex items-center justify-between px-4 py-3.5 border-b border-soft">
+      <div class="flex items-center gap-2">
+        <span class="flex h-8 w-8 items-center justify-center rounded-xl badge-accent text-base">🕊️</span>
+        <div>
+          <div class="font-serif-soft text-sm font-semibold">Không Gian Mở Rộng</div>
+          <div class="text-[11px] text-muted">Nhật Ký Tín Ngưỡng</div>
+        </div>
+      </div>
+      <button type="button" id="closeAppMenuBtn" class="btn-soft flex h-8 w-8 items-center justify-center rounded-xl text-sm" title="Đóng menu">✕</button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-3.5 space-y-5">
+      <!-- Nhóm 1: Các trang phụ -->
+      <div class="space-y-1.5">
+        <div class="px-2 text-[11px] font-semibold uppercase tracking-wider text-muted">Không gian khác</div>
+        <button type="button" data-main-tab="pride" class="main-tab-btn drawer-nav-item w-full flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm text-muted hover:opacity-90 transition text-left">
+          <span class="text-base">🪙</span>
+          <span class="flex-1 font-medium">Pride Bank</span>
+        </button>
+        <button type="button" data-main-tab="quotes" class="main-tab-btn drawer-nav-item w-full flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm text-muted hover:opacity-90 transition text-left">
+          <span class="text-base">💬</span>
+          <span class="flex-1 font-medium">Quotes &amp; Bài học</span>
+        </button>
+        <button type="button" data-main-tab="ebenezer" class="main-tab-btn drawer-nav-item w-full flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm text-muted hover:opacity-90 transition text-left">
+          <span class="text-base">✨</span>
+          <span class="flex-1 font-medium">Lời đáp &amp; Biết ơn</span>
+        </button>
+        <button type="button" data-main-tab="rhythm" class="main-tab-btn drawer-nav-item w-full flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm text-muted hover:opacity-90 transition text-left">
+          <span class="text-base">🌿</span>
+          <span class="flex-1 font-medium">Nhịp sống</span>
+        </button>
+      </div>
+
+      <!-- Nhóm 2: Tiện ích & Cài đặt -->
+      <div class="space-y-1.5 pt-3 border-t border-soft">
+        <div class="px-2 text-[11px] font-semibold uppercase tracking-wider text-muted">Tiện ích &amp; Cài đặt</div>
+
+        <button type="button" id="ambientMusicBtn" class="w-full flex items-center justify-between gap-2.5 rounded-xl px-3 py-2.5 text-sm btn-soft transition text-left" title="Nhạc nền tĩnh lặng dịu nhẹ (0 KB · Chạy cả offline)">
+          <span class="flex items-center gap-2.5">
+            <span id="ambientMusicIcon" class="text-base">🎵</span>
+            <span class="font-medium">Nhạc nền tĩnh lặng</span>
+          </span>
+          <span id="ambientMusicBadge" class="text-[11px] text-muted">Tắt</span>
+        </button>
+        <div id="ambientMusicPopover" class="hidden rounded-2xl surface-soft p-3 border border-soft space-y-2.5 animate-fade-up">
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold">🎵 Âm thanh tĩnh lặng</span>
             <button type="button" id="ambientPlayToggleBtn" class="btn-accent rounded-xl px-2.5 py-1 text-[11px] font-semibold">▶ Phát</button>
@@ -461,25 +505,34 @@
             <input id="ambientVolSlider" type="range" min="5" max="100" step="5" value="35" class="w-full accent-emerald-700 cursor-pointer" />
           </div>
         </div>
-        <button type="button" id="openQuietBtn" class="btn-soft flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs font-medium" title="Góc tĩnh lặng &amp; Đồng hồ">
-          <span>🫁</span>
-          <span id="headerTimerBadge" class="hidden sm:inline">Tĩnh lặng</span>
+
+        <button type="button" id="openQuietBtn" class="w-full flex items-center justify-between gap-2.5 rounded-xl px-3 py-2.5 text-sm btn-soft transition text-left" title="Góc tĩnh lặng &amp; Đồng hồ">
+          <span class="flex items-center gap-2.5">
+            <span class="text-base">🫁</span>
+            <span class="font-medium">Góc tĩnh lặng</span>
+          </span>
+          <span id="headerTimerBadge" class="text-[11px] text-muted">Hít thở</span>
         </button>
-        <button type="button" id="cloudSyncPillBtn" class="btn-soft flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-medium" title="Trạng thái đồng bộ Google Sheet">
-          <span id="cloudSyncDot" class="h-2 w-2 rounded-full bg-stone-400"></span>
-          <span>☁️</span>
-          <span id="cloudSyncLabel" class="hidden">Log</span>
+
+        <button type="button" id="openSettingsBtn" class="w-full flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm btn-soft transition text-left" title="Cài đặt &amp; Đồng bộ">
+          <span class="text-base">⚙️</span>
+          <span class="font-medium">Cài đặt, Giao diện &amp; PIN</span>
         </button>
-        <button type="button" id="quickLockBtn" class="hidden btn-soft flex h-8 w-8 items-center justify-center rounded-xl text-sm" title="Khóa nhanh màn hình">🔒</button>
-        <button type="button" id="openSettingsBtn" class="btn-soft flex h-8 w-8 items-center justify-center rounded-xl text-sm" title="Cài đặt &amp; Đồng bộ">⚙️</button>
       </div>
     </div>
-  </header>
+  </aside>
 
   <main class="mx-auto max-w-7xl px-4 py-5 sm:px-6">
 
     <!-- ==================== TAB 1: NHẬT KÝ ==================== -->
     <section id="tab-journal" class="hidden grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <!-- Nút mở danh sách bài viết Nhật ký trên điện thoại/tablet -->
+      <div class="lg:hidden flex items-center justify-between">
+        <button type="button" id="mobileSidebarToggleBtn" class="btn-soft flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold">
+          <span>📚</span>
+          <span>Danh sách bài Nhật ký</span>
+        </button>
+      </div>
       <!-- Cột trái: Danh sách trang nhật ký -->
       <aside id="journalSidebar" class="hidden lg:block lg:col-span-4 xl:col-span-3">
         <div class="surface-card rounded-3xl p-4 lg:sticky lg:top-20">
@@ -2997,6 +3050,10 @@
           btn.classList.toggle('nav-tab-active', isActive);
           btn.classList.toggle('text-muted', !isActive);
         });
+        const menuDot = document.getElementById('appMenuActiveDot');
+        if (menuDot) {
+          menuDot.classList.toggle('hidden', !['pride', 'quotes', 'ebenezer', 'rhythm'].includes(tabName));
+        }
         if (tabName === 'ebenezer') renderEbenezerTab();
         if (tabName === 'quotes') renderQuotesTab();
         if (tabName === 'vision') renderVisionTab();
@@ -5742,6 +5799,30 @@
         });
         document.getElementById('mobileSidebarToggleBtn').addEventListener('click', function () {
           document.getElementById('journalSidebar').classList.toggle('hidden');
+        });
+
+        // Menu trượt lề bên trái (Left Navigation Drawer)
+        var openAppNavDrawer = function () {
+          var d = document.getElementById('appNavDrawer');
+          var b = document.getElementById('appNavBackdrop');
+          if (d) d.classList.remove('-translate-x-full');
+          if (b) b.classList.remove('hidden');
+        };
+        var closeAppNavDrawer = function () {
+          var d = document.getElementById('appNavDrawer');
+          var b = document.getElementById('appNavBackdrop');
+          if (d) d.classList.add('-translate-x-full');
+          if (b) b.classList.add('hidden');
+        };
+        document.getElementById('appMenuToggleBtn')?.addEventListener('click', function () {
+          var d = document.getElementById('appNavDrawer');
+          if (d && d.classList.contains('-translate-x-full')) openAppNavDrawer();
+          else closeAppNavDrawer();
+        });
+        document.getElementById('closeAppMenuBtn')?.addEventListener('click', closeAppNavDrawer);
+        document.getElementById('appNavBackdrop')?.addEventListener('click', closeAppNavDrawer);
+        document.querySelectorAll('#appNavDrawer .drawer-nav-item, #openQuietBtn, #openSettingsBtn').forEach(function (el) {
+          el.addEventListener('click', closeAppNavDrawer);
         });
         document.getElementById('newEntryBtn').addEventListener('click', function () {
           stopVoiceDictation(true);
