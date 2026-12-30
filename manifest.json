@@ -1,0 +1,30 @@
+{
+  "name": "Nhật Ký Tín Ngưỡng — Không Gian Tĩnh Lặng",
+  "short_name": "Nhật Ký",
+  "description": "Không gian tĩnh lặng ghi lại nhật ký đức tin, Vision Board, To-Do, Pride Bank và Đọc Kinh Thánh mỗi ngày.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FAF7F2",
+  "theme_color": "#5C7D6B",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
