@@ -181,16 +181,15 @@
 </head>
 <body data-theme="sepia" class="font-sans antialiased min-h-screen flex flex-col selection:bg-emerald-200 selection:text-emerald-900">
 
-  <!-- Top Navigation Header -->
+  <!-- Top Navigation Header (Gọn gàng: Menu trái + Chọn sách + 2 tab chính Đọc KT / Mana + Đồng bộ) -->
   <header class="sticky top-0 z-30 surface-card border-b backdrop-blur-md bg-opacity-90">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2">
-      <!-- Brand + Book Picker Trigger -->
-      <div class="order-1 flex items-center gap-2 min-w-0 flex-1 lg:flex-initial">
-        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-500 text-white flex items-center justify-center shadow-sm shrink-0">
-          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-          </svg>
-        </div>
+    <div class="max-w-7xl mx-auto px-2.5 sm:px-6 py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
+      <!-- Left Menu Button + Book Picker -->
+      <div class="order-1 flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1 sm:flex-initial">
+        <button id="bibleMenuToggleBtn" type="button" title="Menu Kinh Thánh (Sửa AI, Tổng kết, Đồng hồ, Cài đặt)" class="relative p-2 rounded-xl surface-subtle border hover:opacity-90 transition shrink-0 text-sm font-semibold leading-none">
+          <span>☰</span>
+          <span id="bibleMenuActiveDot" class="hidden absolute top-1 right-1 w-2 h-2 rounded-full bg-emerald-600"></span>
+        </button>
         <button id="openBookModalBtn" class="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl surface-subtle border hover:opacity-90 transition text-left min-w-0 max-w-full">
           <div class="truncate">
             <div id="headerBookTitle" class="text-xs sm:text-base font-semibold leading-tight truncate">Thi Thiên 114</div>
@@ -202,66 +201,28 @@
         </button>
       </div>
 
-      <!-- Main Tab Switcher: Đọc KT / Mana / Chỉnh sửa / Tổng kết (Row 2 full-width on mobile, inline on desktop) -->
-      <div class="order-3 w-full lg:order-2 lg:w-auto grid grid-cols-4 lg:inline-flex rounded-xl surface-subtle border p-0.5 text-[11px] sm:text-xs gap-0.5">
-        <button id="tabBtnRead" data-main-tab="read" class="main-tab-btn px-2 sm:px-3 py-1.5 rounded-lg font-medium transition flex items-center justify-center gap-1 whitespace-nowrap bg-indigo-600 text-white">
+      <!-- 2 Tab dùng hằng ngày lộ thiên: Đọc KT & Mana -->
+      <div class="order-3 w-full sm:order-2 sm:w-auto grid grid-cols-2 sm:inline-flex rounded-xl surface-subtle border p-0.5 text-xs gap-0.5">
+        <button id="tabBtnRead" data-main-tab="read" class="main-tab-btn px-3 sm:px-4 py-1.5 rounded-lg font-medium transition flex items-center justify-center gap-1.5 whitespace-nowrap bg-indigo-600 text-white">
           <span>📖</span>
           <span>Đọc KT</span>
         </button>
-        <button id="tabBtnMana" data-main-tab="mana" class="main-tab-btn px-2 sm:px-3 py-1.5 rounded-lg font-medium transition flex items-center justify-center gap-1 whitespace-nowrap">
+        <button id="tabBtnMana" data-main-tab="mana" class="main-tab-btn px-3 sm:px-4 py-1.5 rounded-lg font-medium transition flex items-center justify-center gap-1.5 whitespace-nowrap">
           <span>✨</span>
           <span>Mana</span>
         </button>
-        <button id="tabBtnReview" data-main-tab="review" class="main-tab-btn px-2 sm:px-3 py-1.5 rounded-lg font-medium transition flex items-center justify-center gap-1 whitespace-nowrap">
-          <span>🪄</span>
-          <span>Sửa</span>
-        </button>
-        <button id="tabBtnSummary" data-main-tab="summary" class="main-tab-btn px-2 sm:px-3 py-1.5 rounded-lg font-medium transition flex items-center justify-center gap-1 whitespace-nowrap">
-          <span>📊</span>
-          <span>Tổng kết</span>
-        </button>
       </div>
 
-      <!-- Right Controls -->
-      <div class="order-2 lg:order-3 flex items-center gap-1 sm:gap-1.5 shrink-0">
-
-        <!-- Daily Plan Button -->
-        <button id="openPlanModalBtn" title="Gợi ý đọc liên kết hôm nay" class="p-2 sm:px-2.5 sm:py-1.5 rounded-xl surface-subtle border hover:opacity-90 transition flex items-center gap-1.5 text-xs sm:text-sm font-medium">
-          <span>🌿</span>
-          <span class="hidden xl:inline">Hôm nay</span>
+      <!-- Right Compact Controls (Sổ tay trên Desktop + Chấm đồng bộ) -->
+      <div class="order-2 sm:order-3 flex items-center gap-1.5 shrink-0">
+        <button id="toggleJournalBtn" title="Sổ tay O-I-A" class="hidden lg:flex px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white transition items-center gap-1.5 text-xs font-medium shadow-sm">
+          <span>✍️</span>
+          <span>Sổ tay O-I-A</span>
         </button>
-
-        <!-- Journal Toggle Button (Mobile & Desktop) -->
-        <button id="toggleJournalBtn" title="Sổ tay O-I-A" class="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white transition flex items-center gap-1.5 text-xs sm:text-sm font-medium shadow-sm">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-          </svg>
-          <span class="hidden md:inline">Sổ tay O-I-A</span>
-        </button>
-
-        <!-- Google Sheet Cloud Sync Pill Button (chỉ hiện chấm màu + đám mây, cố định chiều rộng) -->
-        <button id="openSyncModalBtn" title="Đồng bộ dữ liệu lên Google Sheet" class="px-2.5 py-1.5 rounded-xl surface-subtle border hover:border-emerald-400 transition flex items-center gap-1.5 text-xs font-medium">
+        <button id="openSyncModalBtn" title="Trạng thái đồng bộ Supabase" class="px-2.5 py-1.5 rounded-xl surface-subtle border hover:border-emerald-400 transition flex items-center gap-1.5 text-xs font-medium">
           <span id="headerSyncDot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
           <span>☁️</span>
           <span id="headerSyncLabel" class="hidden">Đồng bộ</span>
-        </button>
-
-        <!-- Study & Reflection Timer Pill Button -->
-        <button id="openTimerWidgetBtn" title="Đồng hồ đo thời gian đọc &amp; cảm nhận" class="px-2 sm:px-2.5 py-1.5 rounded-xl surface-subtle border hover:border-indigo-400 transition flex items-center gap-1.5 text-xs sm:text-sm font-semibold tabular-nums">
-          <span id="headerTimerDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-          <span id="headerTimerDisplay">00:00</span>
-        </button>
-
-        <!-- Quick Lock Button (Shown only when PIN is enabled) -->
-        <button id="quickLockBtn" title="Khóa ứng dụng ngay" class="hidden p-2 rounded-xl surface-subtle border hover:border-indigo-400 transition text-sm">
-          🔒
-        </button>
-
-        <!-- Reading Settings Button -->
-        <button id="openSettingsBtn" title="Tùy chỉnh hiển thị" class="p-2 rounded-xl surface-subtle border hover:opacity-90 transition">
-          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-          </svg>
         </button>
       </div>
     </div>
@@ -302,6 +263,53 @@
       </div>
     </div>
   </header>
+
+  <!-- LEFT SLIDE-OUT MENU DRAWER FOR BIBLE SUB-APP -->
+  <div id="bibleNavBackdrop" class="hidden fixed inset-0 z-40 bg-black/35 backdrop-blur-[2px]"></div>
+  <aside id="bibleNavDrawer" class="fixed inset-y-0 left-0 z-50 w-72 max-w-[84vw] surface-card border-r border-theme shadow-2xl transform -translate-x-full transition-transform duration-200 flex flex-col">
+    <div class="flex items-center justify-between px-4 py-3 border-b border-theme">
+      <div class="flex items-center gap-2">
+        <span class="text-base">📖</span>
+        <span class="font-semibold text-sm">Menu Kinh Thánh</span>
+      </div>
+      <button id="closeBibleMenuBtn" type="button" class="p-1.5 rounded-lg surface-subtle border text-xs">✕</button>
+    </div>
+    <div class="flex-1 overflow-y-auto p-3 space-y-4">
+      <div class="space-y-1.5">
+        <div class="px-2 text-[11px] font-semibold uppercase tracking-wide text-muted-theme">Mục mở rộng</div>
+        <button id="tabBtnReview" data-main-tab="review" class="main-tab-btn bible-drawer-item w-full px-3 py-2.5 rounded-xl text-sm font-medium transition flex items-center gap-2.5 text-left hover:opacity-90">
+          <span>🪄</span>
+          <span>Chỉnh sửa &amp; Version mẫu</span>
+        </button>
+        <button id="tabBtnSummary" data-main-tab="summary" class="main-tab-btn bible-drawer-item w-full px-3 py-2.5 rounded-xl text-sm font-medium transition flex items-center gap-2.5 text-left hover:opacity-90">
+          <span>📊</span>
+          <span>Tổng kết &amp; Thống kê</span>
+        </button>
+      </div>
+      <div class="space-y-1.5 pt-3 border-t border-theme">
+        <div class="px-2 text-[11px] font-semibold uppercase tracking-wide text-muted-theme">Tiện ích &amp; Cài đặt</div>
+        <button id="openPlanModalBtn" type="button" class="bible-drawer-item w-full px-3 py-2.5 rounded-xl surface-subtle border text-sm font-medium transition flex items-center gap-2.5 text-left hover:opacity-90">
+          <span>🌿</span>
+          <span>Gợi ý đọc hôm nay</span>
+        </button>
+        <button id="openTimerWidgetBtn" type="button" class="bible-drawer-item w-full px-3 py-2.5 rounded-xl surface-subtle border text-sm font-medium transition flex items-center justify-between gap-2 text-left hover:opacity-90">
+          <span class="flex items-center gap-2.5">
+            <span id="headerTimerDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <span>Đồng hồ đọc &amp; cảm nhận</span>
+          </span>
+          <span id="headerTimerDisplay" class="text-xs font-semibold tabular-nums text-muted-theme">00:00</span>
+        </button>
+        <button id="openSettingsBtn" type="button" class="bible-drawer-item w-full px-3 py-2.5 rounded-xl surface-subtle border text-sm font-medium transition flex items-center gap-2.5 text-left hover:opacity-90">
+          <span>🎛️</span>
+          <span>Cỡ chữ, Giao diện &amp; Backup</span>
+        </button>
+        <button id="quickLockBtn" type="button" class="hidden bible-drawer-item w-full px-3 py-2.5 rounded-xl surface-subtle border text-sm font-medium transition flex items-center gap-2.5 text-left hover:opacity-90">
+          <span>🔒</span>
+          <span>Khóa ứng dụng</span>
+        </button>
+      </div>
+    </div>
+  </aside>
 
   <!-- Main Workspace -->
   <main id="readingWorkspace" class="flex-1 max-w-7xl w-full mx-auto px-2 sm:px-6 py-3 sm:py-6 flex flex-col lg:flex-row gap-4 lg:gap-6">
@@ -3792,10 +3800,18 @@
 
       document.querySelectorAll(".main-tab-btn").forEach(btn => {
         const active = btn.getAttribute("data-main-tab") === tab;
-        btn.className = active
-          ? "main-tab-btn px-2 sm:px-3 py-1.5 rounded-lg font-medium transition flex items-center justify-center gap-1 whitespace-nowrap bg-indigo-600 text-white"
-          : "main-tab-btn px-2 sm:px-3 py-1.5 rounded-lg font-medium transition flex items-center justify-center gap-1 whitespace-nowrap hover:opacity-80";
+        const isDrawer = btn.classList.contains("bible-drawer-item");
+        if (isDrawer) {
+          btn.className = active
+            ? "main-tab-btn bible-drawer-item w-full px-3 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2.5 text-left bg-indigo-600 text-white"
+            : "main-tab-btn bible-drawer-item w-full px-3 py-2.5 rounded-xl text-sm font-medium transition flex items-center gap-2.5 text-left surface-subtle border hover:opacity-90";
+        } else {
+          btn.className = active
+            ? "main-tab-btn px-3 sm:px-4 py-1.5 rounded-lg font-medium transition flex items-center justify-center gap-1.5 whitespace-nowrap bg-indigo-600 text-white"
+            : "main-tab-btn px-3 sm:px-4 py-1.5 rounded-lg font-medium transition flex items-center justify-center gap-1.5 whitespace-nowrap hover:opacity-80";
+        }
       });
+      document.getElementById("bibleMenuActiveDot")?.classList.toggle("hidden", !(tab === "review" || tab === "summary"));
 
       if (tab === "summary") {
         renderSummaryDashboard();
@@ -5915,6 +5931,26 @@
         openModal("bookModal");
       });
       document.getElementById("openPlanModalBtn")?.addEventListener("click", openPlanModal);
+      // Left Menu Drawer for Bible Sub-App
+      const openBibleMenu = () => {
+        document.getElementById("bibleNavDrawer")?.classList.remove("-translate-x-full");
+        document.getElementById("bibleNavBackdrop")?.classList.remove("hidden");
+      };
+      const closeBibleMenu = () => {
+        document.getElementById("bibleNavDrawer")?.classList.add("-translate-x-full");
+        document.getElementById("bibleNavBackdrop")?.classList.add("hidden");
+      };
+      document.getElementById("bibleMenuToggleBtn")?.addEventListener("click", () => {
+        const d = document.getElementById("bibleNavDrawer");
+        if (d && d.classList.contains("-translate-x-full")) openBibleMenu();
+        else closeBibleMenu();
+      });
+      document.getElementById("closeBibleMenuBtn")?.addEventListener("click", closeBibleMenu);
+      document.getElementById("bibleNavBackdrop")?.addEventListener("click", closeBibleMenu);
+      document.querySelectorAll(".bible-drawer-item").forEach(el => {
+        el.addEventListener("click", closeBibleMenu);
+      });
+
       document.getElementById("toggleJournalBtn")?.addEventListener("click", () => toggleJournalPanel());
       document.getElementById("closeJournalBtn")?.addEventListener("click", () => toggleJournalPanel(false));
       document.getElementById("journalBackdrop")?.addEventListener("click", () => toggleJournalPanel(false));
