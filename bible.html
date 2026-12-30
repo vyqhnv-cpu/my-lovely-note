@@ -141,6 +141,42 @@
     .animate-shake {
       animation: pinShake 0.35s ease-in-out;
     }
+
+    /* Mobile & Tablet Reading UX: auto-hide secondary toolbar on scroll + slide-up journal sheet */
+    #readingToolbar {
+      transition: max-height 0.22s ease, opacity 0.2s ease, padding 0.22s ease;
+      max-height: 120px;
+      overflow: hidden;
+    }
+    @media (max-width: 1023px) {
+      #readingToolbar.toolbar-collapsed {
+        max-height: 0 !important;
+        opacity: 0 !important;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+        border-top-width: 0 !important;
+        pointer-events: none;
+      }
+      #journalPanel.mobile-sheet-open {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 50;
+        display: flex !important;
+        padding: 0;
+        max-height: 86dvh;
+      }
+      #journalPanel.mobile-sheet-open > div {
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+        border-top-left-radius: 1.5rem;
+        border-top-right-radius: 1.5rem;
+        max-height: 86dvh;
+        width: 100%;
+        box-shadow: 0 -12px 36px rgba(15, 23, 42, 0.22);
+      }
+    }
   </style>
 </head>
 <body data-theme="sepia" class="font-sans antialiased min-h-screen flex flex-col selection:bg-emerald-200 selection:text-emerald-900">
@@ -231,34 +267,34 @@
     </div>
 
     <!-- Secondary Toolbar: Versions & View Mode -->
-    <div id="readingToolbar" class="border-t border-theme px-3 sm:px-6 py-2">
-      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+    <div id="readingToolbar" class="border-t border-theme px-2.5 sm:px-6 py-1.5 sm:py-2">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
         <!-- Version Badges / Selectors -->
-        <div class="flex flex-wrap items-center gap-2 text-xs">
-          <span class="px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-600 font-semibold border border-indigo-500/20">
+        <div class="flex items-center gap-1.5 sm:gap-2 text-xs min-w-0">
+          <span class="hidden sm:inline-flex px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-600 font-semibold border border-indigo-500/20 shrink-0">
             🇻🇳 Việt 1925
           </span>
-          <select id="enVersionSelect" aria-label="Chọn bản Tiếng Anh dễ hiểu" class="px-2.5 py-1 rounded-lg surface-subtle border text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-400 cursor-pointer">
-            <option value="BSB">English: BSB (Hiện đại, rất dễ hiểu, ổn định)</option>
-            <option value="NLT">English: NLT (Tự nhiên, dễ hiểu nhất)</option>
-            <option value="CEV">English: CEV (Câu ngắn, cực dễ đọc)</option>
-            <option value="ERV">English: ERV (Easy-to-Read Version)</option>
-            <option value="BBE">English: BBE (850 từ cơ bản)</option>
+          <select id="enVersionSelect" aria-label="Chọn bản Tiếng Anh dễ hiểu" class="px-2 sm:px-2.5 py-1 rounded-lg surface-subtle border text-[11px] sm:text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-400 cursor-pointer max-w-[145px] sm:max-w-none truncate">
+            <option value="BSB">EN: BSB (Hiện đại, dễ hiểu)</option>
+            <option value="NLT">EN: NLT (Tự nhiên, dễ hiểu)</option>
+            <option value="CEV">EN: CEV (Câu ngắn, dễ đọc)</option>
+            <option value="ERV">EN: ERV (Easy-to-Read)</option>
+            <option value="BBE">EN: BBE (850 từ cơ bản)</option>
           </select>
         </div>
 
         <!-- View Mode & Audio Controls -->
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <!-- View Mode Switcher -->
-          <div class="inline-flex rounded-xl surface-subtle border p-0.5 text-xs">
-            <button data-mode="parallel" class="mode-btn px-2.5 py-1 rounded-lg font-medium transition">Song song</button>
-            <button data-mode="interlinear" class="mode-btn px-2.5 py-1 rounded-lg font-medium transition">Xen kẽ</button>
-            <button data-mode="vi" class="mode-btn px-2.5 py-1 rounded-lg font-medium transition">Việt</button>
-            <button data-mode="en" class="mode-btn px-2.5 py-1 rounded-lg font-medium transition">Anh</button>
+          <div class="inline-flex rounded-xl surface-subtle border p-0.5 text-[11px] sm:text-xs">
+            <button data-mode="parallel" class="mode-btn px-2 sm:px-2.5 py-1 rounded-lg font-medium transition">Song song</button>
+            <button data-mode="interlinear" class="mode-btn px-2 sm:px-2.5 py-1 rounded-lg font-medium transition">Xen kẽ</button>
+            <button data-mode="vi" class="mode-btn px-2 sm:px-2.5 py-1 rounded-lg font-medium transition">Việt</button>
+            <button data-mode="en" class="mode-btn px-2 sm:px-2.5 py-1 rounded-lg font-medium transition">Anh</button>
           </div>
 
           <!-- Audio Read Aloud (EN) -->
-          <button id="audioToggleBtn" title="Nghe đọc bản Tiếng Anh" class="px-2.5 py-1.5 rounded-xl surface-subtle border hover:opacity-90 transition flex items-center gap-1 text-xs font-medium">
+          <button id="audioToggleBtn" title="Nghe đọc bản Tiếng Anh" class="px-2 sm:px-2.5 py-1.5 rounded-xl surface-subtle border hover:opacity-90 transition flex items-center gap-1 text-xs font-medium">
             <span id="audioIcon">🔊</span>
             <span class="hidden sm:inline" id="audioLabel">Nghe EN</span>
           </button>
@@ -268,7 +304,7 @@
   </header>
 
   <!-- Main Workspace -->
-  <main id="readingWorkspace" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col lg:flex-row gap-6">
+  <main id="readingWorkspace" class="flex-1 max-w-7xl w-full mx-auto px-2 sm:px-6 py-3 sm:py-6 flex flex-col lg:flex-row gap-4 lg:gap-6">
 
     <!-- Left/Center: Scripture Reading Area -->
     <section id="readingColumn" class="flex-1 min-w-0 flex flex-col gap-4">
@@ -302,12 +338,12 @@
       <div id="apiStatusBar" class="hidden px-4 py-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-between gap-2 border"></div>
 
       <!-- Scripture Content Container -->
-      <article id="scriptureContainer" class="surface-card border rounded-2xl p-4 sm:p-6 md:p-8 shadow-sm min-h-[420px]">
+      <article id="scriptureContainer" class="surface-card border rounded-2xl px-3 py-4 sm:p-6 md:p-8 shadow-sm min-h-[420px]">
         <!-- Loading skeleton or verses rendered by JS -->
       </article>
 
       <!-- Bottom Chapter Navigation -->
-      <div class="flex items-center justify-between gap-3 pt-2 pb-6">
+      <div class="flex items-center justify-between gap-3 pt-2 pb-24 lg:pb-6">
         <button id="prevChapterBtn" class="px-4 py-2.5 rounded-xl surface-card border hover:border-indigo-400 transition flex items-center gap-2 text-sm font-medium shadow-sm">
           <span>←</span>
           <span>Chương trước</span>
@@ -322,9 +358,16 @@
       </div>
     </section>
 
-    <!-- Right: O-I-A Reflection Journal Panel (Giữ nguyên 3 mục của ver_7) -->
+    <!-- Backdrop for Mobile/Tablet Slide-Up Journal Sheet -->
+    <div id="journalBackdrop" class="hidden fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px] lg:hidden"></div>
+
+    <!-- Right: O-I-A Reflection Journal Panel (Slide-up Bottom Sheet trên Mobile/Tablet, Sidebar trên Desktop) -->
     <aside id="journalPanel" class="hidden lg:flex lg:w-[390px] xl:w-[420px] shrink-0 flex-col gap-4">
       <div class="surface-card border rounded-2xl p-4 sm:p-5 shadow-sm lg:sticky lg:top-32 flex flex-col gap-4 max-h-[calc(100vh-9rem)] overflow-y-auto">
+        <!-- Mobile Sheet Handle -->
+        <div class="lg:hidden flex justify-center -mt-1 -mb-2">
+          <div class="w-10 h-1.5 rounded-full bg-slate-400/40"></div>
+        </div>
         <!-- Journal Header -->
         <div class="flex items-center justify-between border-b border-theme pb-3">
           <div>
@@ -376,12 +419,18 @@
           <span id="bibleReviewBadge" class="px-2 py-0.5 rounded-full text-[10px] bg-amber-500/15">Mở tab →</span>
         </button>
 
+        <!-- Complete Reflection Action Button -->
+        <button id="completeReflectionBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition shadow-sm flex items-center justify-center gap-2">
+          <span id="completeReflectionIcon">✅</span>
+          <span id="completeReflectionText">Hoàn thành cảm nhận</span>
+        </button>
+
         <!-- Journal Action Buttons -->
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-theme">
           <span id="saveStatusText" class="text-xs text-muted-theme">Đã lưu tự động</span>
           <div class="flex items-center gap-2">
-            <button id="copyNoteBtn" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium transition shadow-sm">
-              📋 Sao chép ghi chép
+            <button id="copyNoteBtn" class="px-3 py-1.5 rounded-xl surface-subtle border text-xs font-medium hover:opacity-80 transition">
+              📋 Sao chép
             </button>
             <button id="exportAllNotesBtn" class="px-3 py-1.5 rounded-xl surface-subtle border text-xs font-medium hover:opacity-80 transition">
               💾 Xuất file
@@ -390,6 +439,22 @@
         </div>
       </div>
     </aside>
+
+    <!-- Thumb-friendly Floating Bottom Bar for Mobile & Tablet Reading -->
+    <div id="mobileReadingBar" class="lg:hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-1.5rem)] max-w-md surface-card border shadow-lg rounded-2xl px-2.5 py-2 flex items-center justify-between gap-2 backdrop-blur-md bg-opacity-95">
+      <button id="mobilePrevBtn" type="button" class="px-3 py-2 rounded-xl surface-subtle border text-xs font-semibold flex items-center gap-1 active:scale-95 transition">
+        <span>←</span>
+        <span>Trước</span>
+      </button>
+      <button id="mobileOpenJournalBtn" type="button" class="flex-1 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm flex items-center justify-center gap-1.5 active:scale-95 transition">
+        <span>✍️</span>
+        <span id="mobileJournalBtnLabel">Viết cảm nhận</span>
+      </button>
+      <button id="mobileNextBtn" type="button" class="px-3 py-2 rounded-xl surface-subtle border text-xs font-semibold flex items-center gap-1 active:scale-95 transition">
+        <span>Sau</span>
+        <span>→</span>
+      </button>
+    </div>
   </main>
 
   <!-- TAB 2: SUMMARY & PROGRESS DASHBOARD -->
@@ -3030,7 +3095,9 @@
       if (!container) return;
 
       const fontClass = state.fontFamily === "sans" ? "font-sans" : "font-serif";
-      const sizeStyle = `font-size:${state.fontSize || 17}px; line-height:1.78;`;
+      const isCompactScreen = typeof window !== "undefined" && window.innerWidth < 1024;
+      const effectiveSize = isCompactScreen ? Math.max(17, Number(state.fontSize || 17)) : Number(state.fontSize || 17);
+      const sizeStyle = `font-size:${effectiveSize}px; line-height:1.88;`;
       const chKey = getChapterKey(state.bookId, state.chapter);
 
       if (!currentVerses || currentVerses.length === 0) {
@@ -3038,23 +3105,23 @@
         return;
       }
 
-      if (state.viewMode === "parallel") {
+      // Trên điện thoại & tablet (< 1024px), tự động hiển thị kiểu xếp tầng dễ đọc nếu đang ở chế độ Song song
+      if (state.viewMode === "parallel" && !isCompactScreen) {
         container.innerHTML = `
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pb-3 mb-3 border-b border-theme text-xs font-semibold uppercase tracking-wide text-muted-theme">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 pb-3 mb-3 border-b border-theme text-xs font-semibold uppercase tracking-wide text-muted-theme">
             <div>🇻🇳 Tiếng Việt Truyền Thống 1925</div>
-            <div class="hidden md:block">🇬🇧 English (${escapeHtml(state.enVersion)})</div>
+            <div>🇬🇧 English (${escapeHtml(state.enVersion)})</div>
           </div>
           <div class="flex flex-col divide-y divide-slate-200/50 dark:divide-slate-700/40 ${fontClass}" style="${sizeStyle}">
             ${currentVerses.map(v => {
               const hl = state.highlights[`${chKey}:${v.num}`] || "";
               return `
-                <div data-verse="${v.num}" class="verse-row grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-6 py-3 px-2.5 rounded-xl cursor-pointer hover:bg-indigo-500/5 transition ${hl}">
+                <div data-verse="${v.num}" class="verse-row grid grid-cols-1 lg:grid-cols-2 gap-3 lg:gap-6 py-3 px-2.5 rounded-xl cursor-pointer hover:bg-indigo-500/5 transition ${hl}">
                   <div>
-                    <sup class="text-xs font-sans font-bold text-indigo-500 mr-1.5 select-none">${v.num}</sup>
+                    <sup class="text-[0.72em] font-sans font-bold text-indigo-500 mr-1.5 select-none">${v.num}</sup>
                     <span>${escapeHtml(v.vi || "—")}</span>
                   </div>
-                  <div class="text-muted-theme md:text-current md:opacity-90">
-                    <sup class="md:hidden text-xs font-sans font-bold text-indigo-400 mr-1.5 select-none">${v.num}</sup>
+                  <div class="text-muted-theme lg:text-current lg:opacity-90">
                     <span>${escapeHtml(v.en || "—")}</span>
                   </div>
                 </div>
@@ -3062,18 +3129,18 @@
             }).join("")}
           </div>
         `;
-      } else if (state.viewMode === "interlinear") {
+      } else if (state.viewMode === "interlinear" || (state.viewMode === "parallel" && isCompactScreen)) {
         container.innerHTML = `
-          <div class="flex flex-col gap-3 ${fontClass}" style="${sizeStyle}">
+          <div class="flex flex-col divide-y divide-slate-200/45 dark:divide-slate-700/35 ${fontClass}" style="${sizeStyle}">
             ${currentVerses.map(v => {
               const hl = state.highlights[`${chKey}:${v.num}`] || "";
               return `
-                <div data-verse="${v.num}" class="verse-row p-3 rounded-xl cursor-pointer hover:bg-indigo-500/5 transition border border-transparent hover:border-theme ${hl}">
-                  <div>
-                    <sup class="text-xs font-sans font-bold text-indigo-500 mr-1.5 select-none">${v.num}</sup>
+                <div data-verse="${v.num}" class="verse-row py-3.5 px-2.5 sm:px-3.5 rounded-xl cursor-pointer hover:bg-indigo-500/5 transition ${hl}">
+                  <div class="font-normal tracking-[0.005em]">
+                    <sup class="text-[0.72em] font-sans font-bold text-indigo-500 mr-1.5 select-none">${v.num}</sup>
                     <span>${escapeHtml(v.vi || "—")}</span>
                   </div>
-                  <div class="mt-1.5 pl-4 text-muted-theme italic text-[0.92em]">
+                  <div class="mt-2 pl-3 border-l-2 border-indigo-400/30 text-muted-theme text-[0.86em] leading-[1.68]">
                     ${escapeHtml(v.en || "—")}
                   </div>
                 </div>
@@ -3084,12 +3151,12 @@
       } else {
         const isVi = state.viewMode === "vi";
         container.innerHTML = `
-          <div class="flex flex-col gap-2 ${fontClass}" style="${sizeStyle}">
+          <div class="flex flex-col gap-2.5 ${fontClass}" style="${sizeStyle}">
             ${currentVerses.map(v => {
               const hl = state.highlights[`${chKey}:${v.num}`] || "";
               return `
-                <div data-verse="${v.num}" class="verse-row py-2 px-2.5 rounded-xl cursor-pointer hover:bg-indigo-500/5 transition ${hl}">
-                  <sup class="text-xs font-sans font-bold text-indigo-500 mr-1.5 select-none">${v.num}</sup>
+                <div data-verse="${v.num}" class="verse-row py-2.5 px-2.5 sm:px-3.5 rounded-xl cursor-pointer hover:bg-indigo-500/5 transition ${hl}">
+                  <sup class="text-[0.72em] font-sans font-bold text-indigo-500 mr-1.5 select-none">${v.num}</sup>
                   <span>${escapeHtml((isVi ? v.vi : v.en) || "—")}</span>
                 </div>
               `;
@@ -3312,16 +3379,104 @@
       showToast("🕊️ Đã gửi câu Kinh Thánh sang Lời neo giữ Nhật ký!");
     }
 
-    function toggleJournalPanel() {
+    function toggleJournalPanel(forceOpen) {
       const panel = document.getElementById("journalPanel");
+      const backdrop = document.getElementById("journalBackdrop");
       if (!panel) return;
-      const isHidden = panel.classList.contains("hidden");
-      if (isHidden) {
+      const isCompact = window.innerWidth < 1024;
+      const isCurrentlyOpen = isCompact
+        ? panel.classList.contains("mobile-sheet-open")
+        : !panel.classList.contains("hidden");
+      const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : !isCurrentlyOpen;
+
+      if (shouldOpen) {
         panel.classList.remove("hidden", "lg:hidden");
         panel.classList.add("flex");
+        if (isCompact) {
+          panel.classList.add("mobile-sheet-open");
+          backdrop?.classList.remove("hidden");
+        }
       } else {
-        panel.classList.add("hidden", "lg:hidden");
-        panel.classList.remove("flex");
+        panel.classList.remove("mobile-sheet-open");
+        backdrop?.classList.add("hidden");
+        if (isCompact) {
+          panel.classList.add("hidden");
+          panel.classList.remove("flex");
+        } else {
+          panel.classList.add("hidden", "lg:hidden");
+          panel.classList.remove("flex");
+        }
+      }
+    }
+
+    function updateCompleteReflectionUI() {
+      const key = getChapterKey(state.bookId, state.chapter);
+      const note = state.notes[key] || {};
+      const isDone = Boolean(note.completed);
+      const btn = document.getElementById("completeReflectionBtn");
+      const icon = document.getElementById("completeReflectionIcon");
+      const text = document.getElementById("completeReflectionText");
+      const mobileLabel = document.getElementById("mobileJournalBtnLabel");
+
+      if (btn && icon && text) {
+        if (isDone) {
+          btn.className = "w-full py-2.5 px-4 rounded-xl border border-emerald-500/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-sm font-semibold transition flex items-center justify-center gap-2";
+          icon.textContent = "✓";
+          text.textContent = "Đã hoàn thành cảm nhận (Bấm để lưu mới nhất)";
+        } else {
+          btn.className = "w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition shadow-sm flex items-center justify-center gap-2";
+          icon.textContent = "✅";
+          text.textContent = "Hoàn thành cảm nhận";
+        }
+      }
+      if (mobileLabel) {
+        const hasText = Boolean((note.obj || "").trim() || (note.ref || "").trim() || (note.act || "").trim());
+        mobileLabel.textContent = isDone ? "Đã hoàn thành ✓" : (hasText ? "Tiếp tục cảm nhận" : "Viết cảm nhận");
+      }
+    }
+
+    function completeCurrentReflection() {
+      clearTimeout(noteSaveTimer);
+      const book = getBookById(state.bookId);
+      const key = getChapterKey(state.bookId, state.chapter);
+      const obj = document.getElementById("noteObjective")?.value || "";
+      const ref = document.getElementById("noteReflection")?.value || "";
+      const act = document.getElementById("noteAction")?.value || "";
+
+      state.notes[key] = {
+        ...(state.notes[key] || {}),
+        obj,
+        ref,
+        act,
+        completed: true,
+        completedAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+
+      // Tự động đánh dấu đã đọc chương & cộng điểm Pride Bank / Vision Board (nếu chưa đánh dấu)
+      if (!state.readChapters.includes(key)) {
+        state.readChapters.push(key);
+        state.readCounts[key] = (state.readCounts[key] || 0) + 1;
+        state.readLogs.unshift({ key, date: getLocalDateKey(), ts: Date.now() });
+        notifyParentJournal({ type: "bible:chapter-read", bookVi: book.vi, chapter: state.chapter, chKey: key, added: true });
+      }
+
+      saveState(false);
+      updateMarkReadUI();
+      updateJournalReviewBadges();
+      updateCompleteReflectionUI();
+      renderRelatedLinksBar(state.bookId, state.chapter);
+
+      const statusEl = document.getElementById("saveStatusText");
+      if (statusEl) statusEl.textContent = "Đã hoàn thành & lưu ✓";
+
+      if (isCloudSyncEnabled()) {
+        syncWithCloud(false, false);
+      }
+
+      showToast(`✅ Đã hoàn thành cảm nhận ${book.vi} ${state.chapter} ✓`);
+      if (window.innerWidth < 1024) {
+        toggleJournalPanel(false);
       }
     }
 
@@ -3340,8 +3495,9 @@
       if (objEl) objEl.value = note.obj || "";
       if (refEl) refEl.value = note.ref || "";
       if (actEl) actEl.value = note.act || "";
-      if (statusEl) statusEl.textContent = note.updatedAt ? "Đã lưu tự động" : "Sẵn sàng ghi chép";
+      if (statusEl) statusEl.textContent = note.completed ? "Đã hoàn thành ✓" : (note.updatedAt ? "Đã lưu tự động" : "Sẵn sàng ghi chép");
       updateJournalReviewBadges();
+      updateCompleteReflectionUI();
     }
 
     function scheduleJournalSave() {
@@ -3372,6 +3528,7 @@
       }
       saveState();
       updateJournalReviewBadges();
+      updateCompleteReflectionUI();
       const statusEl = document.getElementById("saveStatusText");
       if (statusEl) statusEl.textContent = "Đã lưu tự động ✓";
     }
@@ -5758,8 +5915,46 @@
         openModal("bookModal");
       });
       document.getElementById("openPlanModalBtn")?.addEventListener("click", openPlanModal);
-      document.getElementById("toggleJournalBtn")?.addEventListener("click", toggleJournalPanel);
-      document.getElementById("closeJournalBtn")?.addEventListener("click", toggleJournalPanel);
+      document.getElementById("toggleJournalBtn")?.addEventListener("click", () => toggleJournalPanel());
+      document.getElementById("closeJournalBtn")?.addEventListener("click", () => toggleJournalPanel(false));
+      document.getElementById("journalBackdrop")?.addEventListener("click", () => toggleJournalPanel(false));
+      document.getElementById("completeReflectionBtn")?.addEventListener("click", completeCurrentReflection);
+      document.getElementById("mobilePrevBtn")?.addEventListener("click", goPrevChapter);
+      document.getElementById("mobileNextBtn")?.addEventListener("click", goNextChapter);
+      document.getElementById("mobileOpenJournalBtn")?.addEventListener("click", () => toggleJournalPanel(true));
+
+      // Auto-hide secondary reading toolbar when scrolling down on mobile/tablet
+      let lastBibleScrollY = 0;
+      window.addEventListener("scroll", () => {
+        const tb = document.getElementById("readingToolbar");
+        if (!tb) return;
+        if (window.innerWidth >= 1024) {
+          tb.classList.remove("toolbar-collapsed");
+          return;
+        }
+        const curY = window.scrollY || 0;
+        if (curY > 90 && curY > lastBibleScrollY + 12) {
+          tb.classList.add("toolbar-collapsed");
+        } else if (curY < lastBibleScrollY - 12 || curY <= 50) {
+          tb.classList.remove("toolbar-collapsed");
+        }
+        lastBibleScrollY = curY;
+      }, { passive: true });
+
+      // Re-render responsive layout on viewport orientation/width change
+      let lastWasCompact = window.innerWidth < 1024;
+      window.addEventListener("resize", () => {
+        const nowCompact = window.innerWidth < 1024;
+        if (nowCompact !== lastWasCompact) {
+          lastWasCompact = nowCompact;
+          if (!nowCompact) {
+            document.getElementById("journalPanel")?.classList.remove("mobile-sheet-open");
+            document.getElementById("journalBackdrop")?.classList.add("hidden");
+            document.getElementById("readingToolbar")?.classList.remove("toolbar-collapsed");
+          }
+          renderVerses();
+        }
+      });
       document.getElementById("openHistoryBtn")?.addEventListener("click", openHistoryModal);
       document.getElementById("openSettingsBtn")?.addEventListener("click", () => {
         renderPinSettingsUI();
