@@ -913,30 +913,41 @@
         </div>
       </div>
 
-      <!-- 2. Thanh lọc Lĩnh vực & Chế độ xem -->
-      <div class="surface-card rounded-3xl p-4 sm:p-5 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2.5">
-          <div class="flex flex-wrap items-center gap-1.5 rounded-2xl p-1 surface-soft">
-            <button type="button" data-vision-section="all" class="vision-section-btn nav-tab-active rounded-xl px-3 py-1.5 text-xs transition">✨ Tất cả</button>
-            <button type="button" data-vision-section="annual" class="vision-section-btn rounded-xl px-3 py-1.5 text-xs text-muted transition">🌟 Mục tiêu năm</button>
-            <button type="button" data-vision-section="monthly" class="vision-section-btn rounded-xl px-3 py-1.5 text-xs text-muted transition">📅 Theo tháng</button>
-            <button type="button" data-vision-section="achievements" class="vision-section-btn rounded-xl px-3 py-1.5 text-xs text-muted transition">🏆 Thành tựu</button>
+      <!-- 2. Thanh lọc gọn 1 hàng dạng Dropdown + Chuyển kiểu xem Gọn / Thẻ -->
+      <div class="surface-card rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2 flex-1 min-w-0">
+          <div class="flex items-center gap-1.5">
+            <label for="visionSectionSelect" class="text-[11px] font-medium text-muted hidden sm:inline">Hiển thị:</label>
+            <select id="visionSectionSelect" class="journal-input rounded-xl px-2.5 py-1.5 text-xs font-medium cursor-pointer">
+              <option value="all">✨ Tất cả</option>
+              <option value="annual">🌟 Mục tiêu năm</option>
+              <option value="monthly">📅 Theo tháng</option>
+              <option value="achievements">🏆 Thành tựu</option>
+            </select>
           </div>
-          <div class="text-[11px] text-muted">Mỗi bước nhỏ hoàn thành đều đáng được ghi nhận 💛</div>
+          <div class="flex items-center gap-1.5">
+            <label for="visionPillarSelect" class="text-[11px] font-medium text-muted hidden sm:inline">Lĩnh vực:</label>
+            <select id="visionPillarSelect" class="journal-input rounded-xl px-2.5 py-1.5 text-xs font-medium cursor-pointer max-w-[200px] sm:max-w-none"></select>
+          </div>
         </div>
-        <div id="visionPillarFilterBar" class="flex flex-wrap items-center gap-1.5"></div>
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="inline-flex rounded-xl p-0.5 surface-soft text-[11px] gap-0.5">
+            <button type="button" data-vision-annual-view="compact" class="vision-annual-view-btn nav-tab-active rounded-lg px-2.5 py-1 font-medium transition">📋 Gọn</button>
+            <button type="button" data-vision-annual-view="cards" class="vision-annual-view-btn rounded-lg px-2.5 py-1 text-muted transition">🃏 Thẻ</button>
+          </div>
+        </div>
       </div>
 
       <!-- 3. Khối Mục tiêu Năm -->
-      <div id="visionAnnualBlock" class="space-y-3.5">
+      <div id="visionAnnualBlock" class="space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2 px-1">
           <div>
             <h3 class="font-serif-soft text-base sm:text-lg font-semibold">🌟 Mục tiêu Năm <span class="vision-year-inline">2026</span></h3>
-            <p class="text-xs text-muted">Những định hướng lớn dẫn lối cả năm — bạn có thể chia nhỏ thành các mục tiêu theo từng tháng.</p>
+            <p class="text-xs text-muted">Nhìn tổng quan theo từng lĩnh vực — bấm vào từng dòng để xem mục tiêu tháng con &amp; chỉnh sửa.</p>
           </div>
           <button type="button" data-open-goal-modal="year" class="btn-soft rounded-xl px-3 py-1.5 text-xs font-medium">+ Thêm mục tiêu năm</button>
         </div>
-        <div id="visionYearGoalsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        <div id="visionYearGoalsGrid" class="space-y-3"></div>
       </div>
 
       <!-- 4. Khối Mục tiêu nhỏ theo 12 Tháng -->
@@ -1884,6 +1895,8 @@
       let visionSelectedMonth = new Date().getMonth() + 1;
       let visionSectionFilter = 'all';
       let visionPillarFilter = 'all';
+      let visionAnnualViewMode = 'compact'; // 'compact' (gom theo lĩnh vực) | 'cards' (dạng thẻ lớn)
+      const expandedAnnualGoalIds = new Set();
       let editingVisionGoalId = null;
       let selectedGoalEmoji = '🎯';
       let editingAchievementId = null;
@@ -3370,16 +3383,18 @@
       }
 
       function renderVisionPillarFilters() {
-        const bar = document.getElementById('visionPillarFilterBar');
-        if (!bar) return;
+        const sel = document.getElementById('visionPillarSelect');
+        if (!sel) return;
+        const yearGoalsAll = state.visionGoals.filter(g => g.scope === 'year' && Number(g.year) === visionYear);
         const filters = [
-          { code: 'all', label: 'Tất cả lĩnh vực' },
-          ...VISION_PILLARS.map(p => ({ code: p.code, label: `${p.emoji} ${p.label}` }))
+          { code: 'all', label: `Tất cả lĩnh vực (${yearGoalsAll.length})` },
+          ...VISION_PILLARS.map(p => {
+            const cnt = yearGoalsAll.filter(g => g.pillar === p.code).length;
+            return { code: p.code, label: `${p.emoji} ${p.label}${cnt ? ` (${cnt})` : ''}` };
+          })
         ];
-        bar.innerHTML = filters.map(f => {
-          const active = visionPillarFilter === f.code;
-          return `<button type="button" data-vision-pillar-filter="${f.code}" class="${active ? 'badge-accent font-semibold' : 'btn-soft'} rounded-xl px-3 py-1.5 text-xs transition">${escapeHtml(f.label)}</button>`;
-        }).join('');
+        sel.innerHTML = filters.map(f => `<option value="${f.code}">${escapeHtml(f.label)}</option>`).join('');
+        sel.value = visionPillarFilter;
       }
 
       function renderTodayRhythmStrip() {
@@ -3748,8 +3763,10 @@
         document.getElementById('visionAnnualBlock').classList.toggle('hidden', visionSectionFilter !== 'all' && visionSectionFilter !== 'annual');
         document.getElementById('visionMonthlyBlock').classList.toggle('hidden', visionSectionFilter !== 'all' && visionSectionFilter !== 'monthly');
         document.getElementById('visionAchievementsBlock').classList.toggle('hidden', visionSectionFilter !== 'all' && visionSectionFilter !== 'achievements');
-        document.querySelectorAll('.vision-section-btn').forEach(btn => {
-          const act = btn.dataset.visionSection === visionSectionFilter;
+        const secSel = document.getElementById('visionSectionSelect');
+        if (secSel) secSel.value = visionSectionFilter;
+        document.querySelectorAll('.vision-annual-view-btn').forEach(btn => {
+          const act = btn.dataset.visionAnnualView === visionAnnualViewMode;
           btn.classList.toggle('nav-tab-active', act);
           btn.classList.toggle('text-muted', !act);
         });
@@ -3778,15 +3795,117 @@
 
         const yearGrid = document.getElementById('visionYearGoalsGrid');
         if (!filteredYearGoals.length) {
+          yearGrid.className = 'space-y-3';
           yearGrid.innerHTML = `
-            <div class="col-span-full surface-card rounded-3xl p-7 text-center space-y-2.5">
+            <div class="surface-card rounded-3xl p-7 text-center space-y-2.5">
               <div class="text-3xl">🌟</div>
               <p class="font-serif-soft text-base font-semibold">Chưa có mục tiêu năm ${visionYear} nào${visionPillarFilter !== 'all' ? ' trong lĩnh vực này' : ''}</p>
               <p class="text-xs text-muted max-w-md mx-auto">Hãy đặt 3–5 định hướng dịu dàng và thực tế nhất mà bạn muốn nuôi dưỡng trong năm ${visionYear} nhé.</p>
               <button type="button" data-open-goal-modal="year" class="btn-accent rounded-xl px-4 py-2 text-xs font-medium">+ Thêm mục tiêu năm</button>
             </div>
           `;
+        } else if (visionAnnualViewMode === 'compact') {
+          yearGrid.className = 'space-y-3';
+          // Gom nhóm gọn theo từng Lĩnh vực (Pillar)
+          const pillarOrder = VISION_PILLARS.map(p => p.code);
+          const grouped = new Map();
+          filteredYearGoals.forEach(g => {
+            const code = g.pillar || 'personal';
+            if (!grouped.has(code)) grouped.set(code, []);
+            grouped.get(code).push(g);
+          });
+          const sortedCodes = Array.from(grouped.keys()).sort((a, b) => {
+            const ia = pillarOrder.indexOf(a);
+            const ib = pillarOrder.indexOf(b);
+            return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+          });
+
+          yearGrid.innerHTML = sortedCodes.map(code => {
+            const pillar = getVisionPillarObj(code);
+            const items = grouped.get(code) || [];
+            const doneCount = items.filter(g => isYearGoalCompleted(g)).length;
+            const rowsHtml = items.map(g => {
+              const children = monthGoalsYearAll
+                .filter(m => m.parentId === g.id)
+                .sort((a, b) => (Number(a.month) || 0) - (Number(b.month) || 0));
+              const childrenDone = children.filter(m => m.status === 'done').length;
+              const pct = getVisionGoalEffectiveProgress(g);
+              const isDone = isYearGoalCompleted(g);
+              const isOpen = expandedAnnualGoalIds.has(g.id);
+
+              const childrenListHtml = children.length ? `
+                <div class="space-y-1">
+                  ${children.map(c => {
+                    const cDone = c.status === 'done';
+                    const cPct = cDone ? 100 : (c.dailyTarget > 0 ? Math.min(100, Math.round((parseDaysList(c.completedDays).length / c.dailyTarget) * 100)) : (Number(c.progress) || 0));
+                    return `
+                      <button type="button" data-select-vision-month="${c.month}" class="w-full flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-[11px] text-left surface-card border border-soft hover:opacity-90 transition">
+                        <span class="truncate ${cDone ? 'line-through opacity-65' : ''}">
+                          <span>${cDone ? '✅' : '○'}</span>
+                          <strong class="text-muted">T${c.month}:</strong> ${escapeHtml(c.title)}
+                        </span>
+                        <span class="shrink-0 font-semibold ${cDone ? 'text-gold' : 'text-accent'}">${cPct}%</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              ` : '';
+
+              return `
+                <div class="rounded-2xl border border-soft ${isDone ? 'is-done' : ''} overflow-hidden transition" style="background-color: var(--bg-soft);">
+                  <button type="button" data-toggle-annual-expand="${g.id}" class="w-full px-3 py-2.5 sm:px-4 flex items-center justify-between gap-2.5 text-left hover:opacity-90 transition">
+                    <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                      <span class="text-base sm:text-lg shrink-0">${escapeHtml(g.emoji || '🎯')}</span>
+                      <span class="text-xs sm:text-sm font-semibold leading-snug truncate ${isDone ? 'line-through opacity-70' : ''}">${escapeHtml(g.title)}</span>
+                      ${children.length ? `<span class="hidden sm:inline-block shrink-0 rounded-lg px-2 py-0.5 text-[10px] font-medium surface-card text-muted">${childrenDone}/${children.length} tháng</span>` : ''}
+                    </div>
+                    <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+                      <div class="w-14 sm:w-24 h-1.5 rounded-full overflow-hidden surface-card">
+                        <div class="h-full rounded-full transition-all duration-300" style="width: ${pct}%; background-color: ${isDone ? 'var(--gold)' : 'var(--accent)'};"></div>
+                      </div>
+                      <span class="text-[11px] font-semibold w-8 text-right ${isDone ? 'text-gold' : 'text-accent'}">${pct}%</span>
+                      <span class="text-[11px] text-muted">${isOpen ? '▴' : '▾'}</span>
+                    </div>
+                  </button>
+                  ${isOpen ? `
+                    <div class="px-3 pb-3 sm:px-4 sm:pb-3.5 pt-2 border-t border-soft space-y-2.5 animate-fade-up">
+                      ${g.why ? `<p class="text-xs text-muted leading-relaxed">💭 ${escapeHtml(g.why)}</p>` : ''}
+                      ${childrenListHtml}
+                      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          <button type="button" data-add-subgoal="${g.id}" class="btn-soft surface-card rounded-xl px-2.5 py-1 text-[11px] font-medium">+ Mục tiêu tháng</button>
+                          ${children.length
+                            ? `<span class="${isDone ? 'badge-gold' : 'surface-card text-muted'} rounded-xl px-2.5 py-1 text-[11px] font-medium">${isDone ? '✓ Đủ mục tiêu tháng' : `⏳ Còn ${children.length - childrenDone} mục tiêu`}</span>`
+                            : `<button type="button" data-toggle-vgoal-done="${g.id}" class="${isDone ? 'badge-gold' : 'btn-soft surface-card'} rounded-xl px-2.5 py-1 text-[11px] font-medium">${isDone ? '✓ Đã xong' : '✓ Hoàn thành'}</button>`
+                          }
+                          <button type="button" data-promote-achievement="${g.id}" class="badge-gold rounded-xl px-2.5 py-1 text-[11px] font-semibold" title="Lưu thành tựu">🏆 Thành tựu</button>
+                        </div>
+                        <div class="flex items-center gap-1">
+                          <button type="button" data-edit-vgoal="${g.id}" class="btn-soft surface-card h-7 w-7 rounded-lg text-xs" title="Sửa mục tiêu">✏️</button>
+                          <button type="button" data-delete-vgoal="${g.id}" class="btn-danger-soft h-7 w-7 rounded-lg text-xs" title="Xóa mục tiêu">🗑️</button>
+                        </div>
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('');
+
+            return `
+              <div class="surface-card rounded-3xl p-3.5 sm:p-4 space-y-2">
+                <div class="flex items-center justify-between gap-2 px-1 pb-1">
+                  <div class="flex items-center gap-2">
+                    <span class="badge-accent rounded-lg px-2.5 py-0.5 text-xs font-semibold">${pillar.emoji} ${escapeHtml(pillar.label)}</span>
+                    <span class="text-[11px] text-muted">${items.length} mục tiêu</span>
+                  </div>
+                  <span class="text-[11px] font-semibold ${doneCount === items.length ? 'text-gold' : 'text-muted'}">${doneCount}/${items.length} xong</span>
+                </div>
+                <div class="space-y-1.5">${rowsHtml}</div>
+              </div>
+            `;
+          }).join('');
         } else {
+          yearGrid.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4';
           yearGrid.innerHTML = filteredYearGoals.map(g => {
             const pillar = getVisionPillarObj(g.pillar);
             const children = monthGoalsYearAll
@@ -6059,10 +6178,16 @@
           var quoteToJournalBtn = e.target.closest('[data-quote-to-journal]');
           if (quoteToJournalBtn) { sendQuoteToJournalAnchor(quoteToJournalBtn.dataset.quoteToJournal); return; }
 
-          var vSectionBtn = e.target.closest('[data-vision-section]');
-          if (vSectionBtn) { visionSectionFilter = vSectionBtn.dataset.visionSection; renderVisionTab(); return; }
-          var vPillarBtn = e.target.closest('[data-vision-pillar-filter]');
-          if (vPillarBtn) { visionPillarFilter = vPillarBtn.dataset.visionPillarFilter; renderVisionTab(); return; }
+          var vAnnualViewBtn = e.target.closest('[data-vision-annual-view]');
+          if (vAnnualViewBtn) { visionAnnualViewMode = vAnnualViewBtn.dataset.visionAnnualView; renderVisionTab(); return; }
+          var vExpandBtn = e.target.closest('[data-toggle-annual-expand]');
+          if (vExpandBtn) {
+            var expId = vExpandBtn.dataset.toggleAnnualExpand;
+            if (expandedAnnualGoalIds.has(expId)) expandedAnnualGoalIds.delete(expId);
+            else expandedAnnualGoalIds.add(expId);
+            renderVisionTab();
+            return;
+          }
           var vMonthBtn = e.target.closest('[data-select-vision-month]');
           if (vMonthBtn) { visionSelectedMonth = Number(vMonthBtn.dataset.selectVisionMonth) || 1; renderVisionTab(); return; }
           var openGoalBtn = e.target.closest('[data-open-goal-modal]');
@@ -6314,6 +6439,14 @@
 
         document.getElementById('visionPrevYearBtn').addEventListener('click', function () { visionYear -= 1; renderVisionTab(); });
         document.getElementById('visionNextYearBtn').addEventListener('click', function () { visionYear += 1; renderVisionTab(); });
+        document.getElementById('visionSectionSelect')?.addEventListener('change', function (e) {
+          visionSectionFilter = e.target.value || 'all';
+          renderVisionTab();
+        });
+        document.getElementById('visionPillarSelect')?.addEventListener('change', function (e) {
+          visionPillarFilter = e.target.value || 'all';
+          renderVisionTab();
+        });
         var handleVisionMetaChange = function () {
           var yrKey = String(visionYear);
           if (!state.visionMeta || typeof state.visionMeta !== 'object') state.visionMeta = {};
