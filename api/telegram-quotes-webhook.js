@@ -1,12 +1,19 @@
 /**
- * Vercel Serverless Webhook cho Telegram Quotes Bot -> Quotes of Life (Google Sheet "Log")
+ * Vercel Serverless Webhook cho Telegram Quotes Bot -> Quotes of Life (Supabase / Google Sheet)
  *
  * Biến môi trường cần cấu hình trên Vercel:
- *   GAS_WEBAPP_URL            = https://script.google.com/macros/s/.../exec (đã có sẵn)
+ *   SUPABASE_URL              = https://ftqjldbbdjmfxhgmatjn.supabase.co
+ *   SUPABASE_SERVICE_ROLE_KEY = Secret / service_role key của Supabase
  *   TELEGRAM_QUOTES_BOT_TOKEN = Token của con Bot Quotes lấy từ @BotFather
  *   TELEGRAM_ALLOWED_CHAT_ID  = Chat ID của bạn (dùng chung với Bot To-Do)
- *   GEMINI_API_KEY            = (Tùy chọn) AI tự tách nội dung quote, tác giả, chủ đề & thẻ
+ *   GEMINI_API_KEY            = (Tùy chọn) AI tự phân loại chủ đề, tác giả & thẻ (luôn giữ nguyên văn)
  */
+
+const {
+  isSupabaseConfigured,
+  sbPatchPrimaryRow,
+  ensureJournalRowSeeded
+} = require('./_supabase');
 
 const CATEGORY_LABELS = {
   lesson: '🧭 Bài học cuộc sống',
@@ -146,6 +153,7 @@ module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store, max-age=0');
 
   const botToken = (process.env.TELEGRAM_QUOTES_BOT_TOKEN || '').trim();
+  const useSupabase = isSupabaseConfigured();
   const gasUrl = (process.env.GAS_WEBAPP_URL || '').trim();
   const allowedRaw = (process.env.TELEGRAM_ALLOWED_CHAT_ID || '').trim();
   const geminiKey = (process.env.GEMINI_API_KEY || '').trim();
@@ -154,8 +162,10 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({
       ok: true,
       service: 'Telegram -> Quotes of Life Webhook',
+      storage: useSupabase ? 'supabase' : (gasUrl ? 'google_sheet' : 'none'),
       configured: {
         botToken: Boolean(botToken),
+        supabase: useSupabase,
         gasUrl: Boolean(gasUrl),
         allowedChatId: Boolean(allowedRaw),
         geminiAi: Boolean(geminiKey)
@@ -167,8 +177,8 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ ok: false, error: 'Method not allowed' });
   }
 
-  if (!botToken || !gasUrl) {
-    return res.status(200).json({ ok: false, error: 'Missing TELEGRAM_QUOTES_BOT_TOKEN or GAS_WEBAPP_URL' });
+  if (!botToken || (!useSupabase && !gasUrl)) {
+    return res.status(200).json({ ok: false, error: 'Missing TELEGRAM_QUOTES_BOT_TOKEN or storage config' });
   }
 
   try {
@@ -227,24 +237,36 @@ module.exports = async function handler(req, res) {
       updatedAt: nowTs
     };
 
-    const gasResp = await fetch(gasUrl, {
-      method: 'POST',
-      redirect: 'follow',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'add_quotes', quotes: [quotePayload] })
-    });
+    if (useSupabase) {
+      const currentRow = await ensureJournalRowSeeded();
+      const existingQuotes = Array.isArray(currentRow.quotes) ? currentRow.quotes : [];
+      const quoteMap = Object.create(null);
+      existingQuotes.forEach(item => { if (item && item.id) quoteMap[String(item.id)] = item; });
+      quoteMap[String(quotePayload.id)] = quotePayload;
+      const mergedQuotes = Object.values(quoteMap).sort(
+        (a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0)
+      );
+      await sbPatchPrimaryRow('journal_state', { initialized: true, quotes: mergedQuotes });
+    } else {
+      const gasResp = await fetch(gasUrl, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'add_quotes', quotes: [quotePayload] })
+      });
 
-    const gasRaw = await gasResp.text();
-    let gasJson;
-    try {
-      gasJson = JSON.parse(gasRaw);
-    } catch (e) {
-      gasJson = { ok: false, error: 'Google Apps Script chưa cập nhật bản mới (add_quotes).' };
-    }
+      const gasRaw = await gasResp.text();
+      let gasJson;
+      try {
+        gasJson = JSON.parse(gasRaw);
+      } catch (e) {
+        gasJson = { ok: false, error: 'Google Apps Script chưa cập nhật bản mới (add_quotes).' };
+      }
 
-    if (!gasJson || !gasJson.ok) {
-      await sendTelegramReply(botToken, chatId, `⚠️ Chưa lưu được Quote: ${gasJson?.error || 'Lỗi không rõ'}`);
-      return res.status(200).json({ ok: false });
+      if (!gasJson || !gasJson.ok) {
+        await sendTelegramReply(botToken, chatId, `⚠️ Chưa lưu được Quote: ${gasJson?.error || 'Lỗi không rõ'}`);
+        return res.status(200).json({ ok: false });
+      }
     }
 
     const preview = quotePayload.text.length > 160 ? quotePayload.text.slice(0, 160) + '…' : quotePayload.text;

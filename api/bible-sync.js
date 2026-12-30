@@ -1,11 +1,16 @@
 /**
- * Vercel Serverless API Proxy cho Kinh Thánh & Mana (Holy Bible Reading)
- * Kết nối bible.html trên Vercel với Google Sheet ("Holy Bible Reading - Sync Data")
- * thông qua Google Apps Script Web App riêng biệt.
- *
- * Biến môi trường cần cấu hình trên Vercel:
- *   BIBLE_GAS_WEBAPP_URL = https://script.google.com/macros/s/.../exec
+ * Vercel Serverless API cho Kinh Thánh & Mana (Holy Bible Reading)
+ * Ưu tiên dùng Supabase (bảng riêng bible_reading_state, bật RLS + Service Role Key).
+ * Tự động nhập dữ liệu cũ từ Google Sheet Kinh Thánh ở lần đồng bộ đầu tiên nếu còn BIBLE_GAS_WEBAPP_URL.
+ * Dự phòng (fallback) về BIBLE_GAS_WEBAPP_URL nếu chưa cấu hình biến Supabase.
  */
+
+const {
+  isSupabaseConfigured,
+  sbUpsertPrimaryRow,
+  mergeBibleState,
+  ensureBibleRowSeeded
+} = require('./_supabase');
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store, max-age=0');
@@ -14,43 +19,81 @@ module.exports = async function handler(req, res) {
     return res.status(204).end();
   }
 
+  const useSupabase = isSupabaseConfigured();
   const gasUrl = (process.env.BIBLE_GAS_WEBAPP_URL || '').trim();
   const action = String((req.query && req.query.action) || '').toLowerCase();
 
   if (req.method === 'GET' && action === 'status') {
     return res.status(200).json({
       ok: true,
-      configured: Boolean(gasUrl)
+      configured: Boolean(useSupabase || gasUrl),
+      storage: useSupabase ? 'supabase' : (gasUrl ? 'google_sheet' : 'none')
     });
   }
 
+  // ==================== CHẾ ĐỘ SUPABASE ====================
+  if (useSupabase) {
+    try {
+      if (req.method === 'GET') {
+        const row = await ensureBibleRowSeeded();
+        return res.status(200).json({
+          ok: true,
+          storage: 'supabase',
+          data: (row && row.data && typeof row.data === 'object') ? row.data : {},
+          syncedAt: (row && row.updated_at) || new Date().toISOString()
+        });
+      }
+
+      if (req.method === 'POST') {
+        const payload = typeof req.body === 'string'
+          ? JSON.parse(req.body || '{}')
+          : (req.body || {});
+        const clientData = (payload && payload.data && typeof payload.data === 'object')
+          ? payload.data
+          : payload;
+        const currentRow = await ensureBibleRowSeeded();
+        const mergedData = mergeBibleState(currentRow.data, clientData);
+        const savedRow = await sbUpsertPrimaryRow('bible_reading_state', {
+          initialized: true,
+          data: mergedData
+        });
+        return res.status(200).json({
+          ok: true,
+          storage: 'supabase',
+          data: savedRow.data || mergedData,
+          syncedAt: savedRow.updated_at || new Date().toISOString()
+        });
+      }
+
+      return res.status(405).json({ ok: false, error: 'Method not allowed' });
+    } catch (err) {
+      return res.status(500).json({
+        ok: false,
+        error: 'Lỗi đồng bộ Kinh Thánh trên Supabase: ' + (err && err.message ? err.message : String(err))
+      });
+    }
+  }
+
+  // ==================== CHẾ ĐỘ DỰ PHÒNG GOOGLE SHEET ====================
   if (!gasUrl) {
     return res.status(503).json({
       ok: false,
-      error: 'Chưa cấu hình biến môi trường BIBLE_GAS_WEBAPP_URL trên Vercel.'
+      error: 'Chưa cấu hình SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY (hoặc BIBLE_GAS_WEBAPP_URL) trên Vercel.'
     });
   }
 
   try {
     let response;
-
     if (req.method === 'GET') {
       const sep = gasUrl.includes('?') ? '&' : '?';
       const targetUrl = `${gasUrl}${sep}action=pull&_ts=${Date.now()}`;
-      response = await fetch(targetUrl, {
-        method: 'GET',
-        redirect: 'follow'
-      });
+      response = await fetch(targetUrl, { method: 'GET', redirect: 'follow' });
     } else if (req.method === 'POST') {
-      const bodyStr = typeof req.body === 'string'
-        ? req.body
-        : JSON.stringify(req.body || {});
+      const bodyStr = typeof req.body === 'string' ? req.body : JSON.stringify(req.body || {});
       response = await fetch(gasUrl, {
         method: 'POST',
         redirect: 'follow',
-        headers: {
-          'Content-Type': 'text/plain;charset=utf-8'
-        },
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: bodyStr
       });
     } else {
@@ -64,7 +107,7 @@ module.exports = async function handler(req, res) {
     } catch (parseErr) {
       return res.status(502).json({
         ok: false,
-        error: 'Google Apps Script Kinh Thánh không trả về JSON hợp lệ. Hãy kiểm tra lại URL /exec và quyền truy cập "Bất kỳ ai (Anyone)".'
+        error: 'Google Apps Script Kinh Thánh không trả về JSON hợp lệ.'
       });
     }
 

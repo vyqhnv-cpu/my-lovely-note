@@ -1,12 +1,19 @@
 /**
- * Vercel Serverless Webhook cho Telegram Bot -> To-Do List (Google Sheet "Log")
+ * Vercel Serverless Webhook cho Telegram Bot -> To-Do List (Supabase / Google Sheet)
  *
  * Biến môi trường cần cấu hình trên Vercel:
- *   GAS_WEBAPP_URL            = https://script.google.com/macros/s/.../exec (đã có sẵn)
+ *   SUPABASE_URL              = https://ftqjldbbdjmfxhgmatjn.supabase.co
+ *   SUPABASE_SERVICE_ROLE_KEY = Secret / service_role key của Supabase
  *   TELEGRAM_BOT_TOKEN        = Token lấy từ @BotFather
  *   TELEGRAM_ALLOWED_CHAT_ID  = Chat ID của riêng bạn (nhắn /id cho bot để lấy, bảo mật tuyệt đối)
  *   GEMINI_API_KEY            = (Tùy chọn) AI tự bóc tách nhiều đầu việc & ngày hạn từ tin nhắn forward dài
  */
+
+const {
+  isSupabaseConfigured,
+  sbPatchPrimaryRow,
+  ensureJournalRowSeeded
+} = require('./_supabase');
 
 function getVietnamTodayIso() {
   const now = new Date(Date.now() + 7 * 60 * 60 * 1000);
@@ -130,6 +137,7 @@ module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store, max-age=0');
 
   const botToken = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
+  const useSupabase = isSupabaseConfigured();
   const gasUrl = (process.env.GAS_WEBAPP_URL || '').trim();
   const allowedRaw = (process.env.TELEGRAM_ALLOWED_CHAT_ID || '').trim();
   const geminiKey = (process.env.GEMINI_API_KEY || '').trim();
@@ -138,8 +146,10 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({
       ok: true,
       service: 'Telegram -> To-Do List Webhook',
+      storage: useSupabase ? 'supabase' : (gasUrl ? 'google_sheet' : 'none'),
       configured: {
         botToken: Boolean(botToken),
+        supabase: useSupabase,
         gasUrl: Boolean(gasUrl),
         allowedChatId: Boolean(allowedRaw),
         geminiAi: Boolean(geminiKey)
@@ -151,8 +161,8 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ ok: false, error: 'Method not allowed' });
   }
 
-  if (!botToken || !gasUrl) {
-    return res.status(200).json({ ok: false, error: 'Missing TELEGRAM_BOT_TOKEN or GAS_WEBAPP_URL' });
+  if (!botToken || (!useSupabase && !gasUrl)) {
+    return res.status(200).json({ ok: false, error: 'Missing TELEGRAM_BOT_TOKEN or storage config' });
   }
 
   try {
@@ -218,24 +228,39 @@ module.exports = async function handler(req, res) {
       updatedAt: nowTs
     }));
 
-    const gasResp = await fetch(gasUrl, {
-      method: 'POST',
-      redirect: 'follow',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'add_todos', todos: todosPayload })
-    });
+    if (useSupabase) {
+      const currentRow = await ensureJournalRowSeeded();
+      const existingTodos = Array.isArray(currentRow.todos) ? currentRow.todos : [];
+      const todoMap = Object.create(null);
+      existingTodos.forEach(item => { if (item && item.id) todoMap[String(item.id)] = item; });
+      todosPayload.forEach(item => { todoMap[String(item.id)] = item; });
+      const mergedTodos = Object.values(todoMap).sort((a, b) => {
+        if (Boolean(a.done) !== Boolean(b.done)) return a.done ? 1 : -1;
+        const cmp = String(a.dueDate || '').localeCompare(String(b.dueDate || ''));
+        if (cmp !== 0) return cmp;
+        return (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0);
+      });
+      await sbPatchPrimaryRow('journal_state', { initialized: true, todos: mergedTodos });
+    } else {
+      const gasResp = await fetch(gasUrl, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'add_todos', todos: todosPayload })
+      });
 
-    const gasRaw = await gasResp.text();
-    let gasJson;
-    try {
-      gasJson = JSON.parse(gasRaw);
-    } catch (e) {
-      gasJson = { ok: false, error: 'Google Apps Script chưa cập nhật bản mới (add_todos).' };
-    }
+      const gasRaw = await gasResp.text();
+      let gasJson;
+      try {
+        gasJson = JSON.parse(gasRaw);
+      } catch (e) {
+        gasJson = { ok: false, error: 'Google Apps Script chưa cập nhật bản mới (add_todos).' };
+      }
 
-    if (!gasJson || !gasJson.ok) {
-      await sendTelegramReply(botToken, chatId, `⚠️ Chưa lưu được vào Google Sheet: ${gasJson?.error || 'Lỗi không rõ'}`);
-      return res.status(200).json({ ok: false });
+      if (!gasJson || !gasJson.ok) {
+        await sendTelegramReply(botToken, chatId, `⚠️ Chưa lưu được vào cơ sở dữ liệu: ${gasJson?.error || 'Lỗi không rõ'}`);
+        return res.status(200).json({ ok: false });
+      }
     }
 
     const summaryLines = todosPayload.map(t => {
