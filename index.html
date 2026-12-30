@@ -587,14 +587,15 @@
             <input id="entryTitleInput" type="text" placeholder="Đặt một tiêu đề dịu dàng cho hôm nay (không bắt buộc)..." class="w-full bg-transparent font-serif-soft text-xl sm:text-2xl font-semibold focus:outline-none placeholder:opacity-50" />
           </div>
 
-          <!-- Trạng thái lòng -->
-          <div class="mt-5">
-            <label class="block text-xs font-semibold text-muted mb-2">Trạng thái lòng hôm nay (cứ thành thật, không cần cố gắng tỏ ra ổn)</label>
-            <div id="moodSelector" class="flex flex-wrap gap-2"></div>
+          <!-- Trạng thái lòng (Dropdown gọn 1 hàng) -->
+          <div class="mt-4 flex flex-wrap items-center gap-2.5">
+            <label for="moodSelect" class="text-xs font-semibold text-muted shrink-0">Trạng thái lòng hôm nay:</label>
+            <select id="moodSelect" class="journal-input rounded-xl px-3 py-1.5 text-xs font-medium cursor-pointer"></select>
+            <span class="text-[11px] text-muted hidden sm:inline">(cứ thành thật, không cần cố gắng tỏ ra ổn)</span>
           </div>
 
           <!-- Lời neo giữ lòng -->
-          <div class="mt-5 rounded-2xl p-4 surface-soft">
+          <div class="mt-4 rounded-2xl p-4 surface-soft">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
               <span class="text-xs font-semibold text-accent">📖 Lời neo giữ lòng (Kinh Thánh hoặc câu suy ngẫm)</span>
               <button type="button" id="suggestVerseBtn" class="btn-soft rounded-lg px-2.5 py-1 text-[11px] font-medium">✨ Gợi ý theo tâm trạng</button>
@@ -606,16 +607,29 @@
           </div>
 
           <!-- 1. Tâm sự & Suy ngẫm -->
-          <div class="mt-6">
+          <div class="mt-5">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
               <div class="flex items-center gap-2">
                 <label for="reflectionInput" class="text-sm font-semibold">1. Tâm sự &amp; Suy ngẫm</label>
                 <button type="button" data-voice-target="reflectionInput" data-voice-label="1. Tâm sự &amp; Suy ngẫm" class="voice-btn btn-soft inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-medium">🎙️ Nói</button>
               </div>
-              <span class="text-[11px] text-muted">Chọn gợi ý mở lời nếu bạn đang bí từ:</span>
+              <select id="promptSelect" class="journal-input rounded-xl px-2.5 py-1 text-[11px] max-w-[240px] sm:max-w-[280px] cursor-pointer text-muted">
+                <option value="">✨ Gợi ý mở lời nếu đang bí từ...</option>
+              </select>
             </div>
-            <div id="promptChips" class="flex flex-wrap gap-1.5 mb-2.5"></div>
             <textarea id="reflectionInput" rows="6" placeholder="Hôm nay trong lòng mình đang có điều gì muốn thưa chuyện thật chậm rãi..." class="journal-input journal-content-text w-full rounded-2xl p-4 resize-y"></textarea>
+          </div>
+
+          <!-- Bài học hôm nay -->
+          <div class="mt-5">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <label for="lessonInput" class="text-sm font-semibold">💡 Bài học hôm nay mình học được</label>
+                <button type="button" data-voice-target="lessonInput" data-voice-label="Bài học hôm nay" class="voice-btn btn-soft inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-medium">🎙️ Nói</button>
+              </div>
+              <span class="text-[11px] text-muted hidden sm:inline">Đúc kết 1–2 điều giá trị cho bản thân</span>
+            </div>
+            <textarea id="lessonInput" rows="3" placeholder="Hôm nay Chúa hoặc trải nghiệm trong ngày đã dạy mình bài học gì quý giá?" class="journal-input journal-content-text w-full rounded-2xl p-3.5 resize-y"></textarea>
           </div>
 
           <!-- 2. Lời cầu nguyện -->
@@ -715,10 +729,17 @@
           <div id="waitingPrayerList" class="space-y-3 max-h-[52vh] overflow-y-auto pr-1"></div>
         </div>
       </div>
-      <div class="surface-card rounded-3xl p-5 sm:p-6">
-        <div class="flex items-center justify-between mb-4">
+      <div class="surface-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between">
           <h3 class="font-serif-soft text-base sm:text-lg font-semibold">💛 Vườn Biết Ơn</h3>
           <span id="gratitudeTotalBadge" class="badge-accent rounded-full px-2.5 py-0.5 text-xs font-semibold">0 điều</span>
+        </div>
+        <!-- Ghi nhanh lời biết ơn ngay tại Vườn Biết Ơn -->
+        <div class="flex flex-wrap items-center gap-2 rounded-2xl p-3 surface-soft">
+          <input id="quickGratitudeInput" type="text" placeholder="Có điều biết ơn nào vừa chợt nảy ra? Gõ nhanh vào đây (Enter để lưu)..." class="journal-input flex-1 min-w-[200px] rounded-xl px-3 py-2 text-xs" />
+          <button type="button" data-voice-target="quickGratitudeInput" data-voice-label="Ghi nhanh lời biết ơn" class="voice-btn btn-soft flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs" title="Nói lời biết ơn">🎙️</button>
+          <input id="quickGratitudeDate" type="date" class="journal-input rounded-xl px-2.5 py-1.5 text-xs" />
+          <button type="button" id="quickGratitudeAddBtn" class="btn-accent rounded-xl px-3.5 py-2 text-xs font-semibold shrink-0">+ Ghi biết ơn</button>
         </div>
         <div id="gratitudeGardenGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </div>
@@ -2113,6 +2134,7 @@
           verseRef: String(e.verseRef || ''),
           verseText: String(e.verseText || ''),
           reflection: String(e.reflection || ''),
+          lesson: String(e.lesson || ''),
           prayer: String(e.prayer || ''),
           prayerCategory: String(e.prayerCategory || 'Bản thân'),
           prayerAnswered: Boolean(e.prayerAnswered),
@@ -2483,42 +2505,38 @@
           moodFilter.appendChild(opt);
         });
 
-        const moodSel = document.getElementById('moodSelector');
-        moodSel.innerHTML = '';
-        MOODS.forEach(m => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.dataset.moodCode = m.code;
-          btn.className = 'mood-chip rounded-xl px-3 py-1.5 text-xs flex items-center gap-1.5';
-          btn.innerHTML = `<span>${m.emoji}</span><span>${m.label}</span>`;
-          btn.addEventListener('click', () => {
+        const moodSel = document.getElementById('moodSelect');
+        if (moodSel) {
+          moodSel.innerHTML = MOODS.map(m => `<option value="${m.code}">${m.emoji} ${escapeHtml(m.label)}</option>`).join('');
+          moodSel.addEventListener('change', () => {
             const entry = getActiveEntry();
-            if (isEntryLocked(entry)) return;
-            entry.mood = m.code;
+            if (isEntryLocked(entry)) {
+              moodSel.value = entry.mood || 'peaceful';
+              return;
+            }
+            entry.mood = moodSel.value || 'peaceful';
             markEntryModified(entry);
-            renderMoodSelection(m.code);
             renderEntryList();
           });
-          moodSel.appendChild(btn);
-        });
+        }
 
-        const promptWrap = document.getElementById('promptChips');
-        promptWrap.innerHTML = '';
-        REFLECTION_PROMPTS.forEach(text => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'btn-soft rounded-xl px-2.5 py-1 text-[11px] text-left';
-          btn.textContent = `“${text}”`;
-          btn.addEventListener('click', () => {
-            if (isEntryLocked(getActiveEntry())) return;
+        const promptSel = document.getElementById('promptSelect');
+        if (promptSel) {
+          promptSel.innerHTML = '<option value="">✨ Gợi ý mở lời nếu đang bí từ...</option>' +
+            REFLECTION_PROMPTS.map((text, idx) => `<option value="${idx}">“${escapeHtml(text)}”</option>`).join('');
+          promptSel.addEventListener('change', () => {
+            const idx = promptSel.value;
+            if (idx === '') return;
+            const text = REFLECTION_PROMPTS[Number(idx)];
+            promptSel.value = '';
+            if (!text || isEntryLocked(getActiveEntry())) return;
             const input = document.getElementById('reflectionInput');
             const prefix = input.value.trim() ? input.value.trim() + '\n\n' : '';
             input.value = prefix + text + '\n';
             input.focus();
             syncEditorToState();
           });
-          promptWrap.appendChild(btn);
-        });
+        }
 
         const quickTagsWrap = document.getElementById('quickTagsContainer');
         quickTagsWrap.innerHTML = '';
@@ -2627,7 +2645,7 @@
 
         const readonlyIds = [
           'entryDateInput', 'entryTitleInput', 'verseRefInput', 'verseTextInput',
-          'reflectionInput', 'prayerInput', 'answeredDateInput', 'answeredNoteInput',
+          'reflectionInput', 'lessonInput', 'prayerInput', 'answeredDateInput', 'answeredNoteInput',
           'actionTextInput', 'tagInput'
         ];
         readonlyIds.forEach(id => {
@@ -2638,7 +2656,7 @@
         card.querySelectorAll('#gratitudeList input').forEach(inp => { inp.readOnly = locked; });
 
         const disableIds = [
-          'prayerCategorySelect', 'actionDoneCheck', 'suggestVerseBtn',
+          'moodSelect', 'promptSelect', 'prayerCategorySelect', 'actionDoneCheck', 'suggestVerseBtn',
           'toggleAnsweredBtn', 'addGratitudeBtn', 'addTagBtn', 'deleteEntryBtn', 'voiceGratitudeBtn'
         ];
         disableIds.forEach(id => {
@@ -2646,7 +2664,7 @@
           if (el) el.disabled = locked;
         });
 
-        card.querySelectorAll('#moodSelector button, #promptChips button, #quickTagsContainer button, #gratitudeList button, #entryTagsContainer button, [data-voice-target]').forEach(btn => {
+        card.querySelectorAll('#quickTagsContainer button, #gratitudeList button, #entryTagsContainer button, [data-voice-target]').forEach(btn => {
           btn.disabled = locked;
         });
 
@@ -2681,9 +2699,8 @@
       }
 
       function renderMoodSelection(activeCode) {
-        document.querySelectorAll('#moodSelector [data-mood-code]').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.moodCode === activeCode);
-        });
+        const sel = document.getElementById('moodSelect');
+        if (sel) sel.value = activeCode || 'peaceful';
       }
 
       function getFilteredEntries() {
@@ -2695,7 +2712,7 @@
           if (currentMoodFilter !== 'all' && e.mood !== currentMoodFilter) return false;
           if (q) {
             const hay = [
-              e.title, e.reflection, e.prayer, e.answeredNote, e.verseRef, e.verseText,
+              e.title, e.reflection, e.lesson, e.prayer, e.answeredNote, e.verseRef, e.verseText,
               (e.gratitudes || []).join(' '), (e.tags || []).join(' '), formatDisplayDate(e.date)
             ].join(' ').toLowerCase();
             if (!hay.includes(q)) return false;
@@ -2843,6 +2860,7 @@
         document.getElementById('verseRefInput').value = entry.verseRef || '';
         document.getElementById('verseTextInput').value = entry.verseText || '';
         document.getElementById('reflectionInput').value = entry.reflection || '';
+        document.getElementById('lessonInput').value = entry.lesson || '';
         document.getElementById('prayerInput').value = entry.prayer || '';
         document.getElementById('prayerCategorySelect').value = entry.prayerCategory || 'Bản thân';
         document.getElementById('answeredDateInput').value = entry.answeredDate || '';
@@ -2878,6 +2896,7 @@
         entry.verseRef = document.getElementById('verseRefInput').value;
         entry.verseText = document.getElementById('verseTextInput').value;
         entry.reflection = document.getElementById('reflectionInput').value;
+        entry.lesson = document.getElementById('lessonInput').value;
         entry.prayer = document.getElementById('prayerInput').value;
         entry.prayerCategory = document.getElementById('prayerCategorySelect').value || 'Bản thân';
         entry.answeredDate = document.getElementById('answeredDateInput').value;
@@ -2891,7 +2910,46 @@
       /* ---------------------------------------------------------------------
          7. TAB 2: LỜI ĐÁP & BIẾT ƠN (Ê-BÊN-Ê-XE)
          --------------------------------------------------------------------- */
+      function addQuickGratitude() {
+        const input = document.getElementById('quickGratitudeInput');
+        const dateEl = document.getElementById('quickGratitudeDate');
+        if (!input) return;
+        const text = String(input.value || '').trim();
+        if (!text) {
+          input.focus();
+          return;
+        }
+        const dateStr = (dateEl && dateEl.value) ? dateEl.value : getTodayStr();
+        let target = state.entries.find(e => !e.isSample && e.date === dateStr);
+        if (target) {
+          const clean = (target.gratitudes || []).filter(g => g && g.trim());
+          clean.push(text);
+          target.gratitudes = clean;
+          target.updatedAt = Date.now();
+        } else {
+          target = normalizeEntry({
+            id: generateId('entry'),
+            date: dateStr,
+            title: '💛 Vườn Biết Ơn',
+            mood: 'grateful',
+            gratitudes: [text],
+            updatedAt: Date.now(),
+            isSample: false
+          });
+          state.entries.unshift(target);
+        }
+        input.value = '';
+        saveState();
+        renderEbenezerTab();
+        renderEntryList();
+        if (activeEntryId === target.id) renderEditor();
+        scheduleCloudSync();
+        showToast('💛 Đã gieo thêm 1 điều biết ơn vào Vườn!');
+      }
+
       function renderEbenezerTab() {
+        const qDateEl = document.getElementById('quickGratitudeDate');
+        if (qDateEl && !qDateEl.value) qDateEl.value = getTodayStr();
         const answered = state.entries.filter(e => e.prayerAnswered && (e.prayer || e.answeredNote));
         const waiting = state.entries.filter(e => !e.prayerAnswered && e.prayer && e.prayer.trim());
         const gratitudes = [];
@@ -5520,6 +5578,7 @@
         if (entry.verseRef || entry.verseText) lines.push(`LỜI NEO GIỮ: ${entry.verseRef || ''}${entry.verseText ? ' — ' + entry.verseText : ''}`.trim());
         lines.push('--------------------------------------------------');
         if (entry.reflection) { lines.push('1. TÂM SỰ & SUY NGẪM:'); lines.push(entry.reflection); lines.push(''); }
+        if (entry.lesson) { lines.push('💡 BÀI HỌC HÔM NAY:'); lines.push(entry.lesson); lines.push(''); }
         if (entry.prayer) {
           lines.push(`2. LỜI CẦU NGUYỆN (${entry.prayerCategory || 'Bản thân'}):`);
           lines.push(entry.prayer);
@@ -5968,7 +6027,7 @@
         });
         document.getElementById('moodFilterSelect').addEventListener('change', function (e) { currentMoodFilter = e.target.value; renderEntryList(); });
 
-        ['entryDateInput', 'entryTitleInput', 'verseRefInput', 'verseTextInput', 'reflectionInput', 'prayerInput', 'prayerCategorySelect', 'answeredDateInput', 'answeredNoteInput', 'actionTextInput'].forEach(function (id) {
+        ['entryDateInput', 'entryTitleInput', 'verseRefInput', 'verseTextInput', 'reflectionInput', 'lessonInput', 'prayerInput', 'prayerCategorySelect', 'answeredDateInput', 'answeredNoteInput', 'actionTextInput'].forEach(function (id) {
           var el = document.getElementById(id);
           el.addEventListener('input', syncEditorToState);
           el.addEventListener('change', syncEditorToState);
@@ -6051,6 +6110,13 @@
           copyTextToClipboard(formatEntryAsText(getActiveEntry()))
             .then(function () { showToast('📋 Đã sao chép trang nhật ký'); })
             .catch(function () { showToast('⚠️ Không thể sao chép tự động'); });
+        });
+        document.getElementById('quickGratitudeAddBtn')?.addEventListener('click', addQuickGratitude);
+        document.getElementById('quickGratitudeInput')?.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            addQuickGratitude();
+          }
         });
         document.getElementById('exportEntryTxtBtn').addEventListener('click', function () {
           var entry = getActiveEntry();
