@@ -214,27 +214,36 @@
       transition: transform 4s ease-in-out, opacity 1s ease;
     }
 
-    /* Cây Biết Ơn — hiệu ứng đung đưa dịu & lấp lánh 12 sắc ngọc Khải Huyền */
+    /* Khu Vườn Biết Ơn — hiệu ứng gió nhẹ, tia nắng & đom đóm lấp lánh */
     @keyframes fruitSway {
-      0%, 100% { transform: rotate(-2.2deg); }
-      50% { transform: rotate(2.2deg); }
+      0%, 100% { transform: rotate(-2deg); }
+      50% { transform: rotate(2deg); }
     }
     @keyframes fruitGlow {
-      0%, 100% { opacity: 0.35; }
-      50% { opacity: 0.85; }
+      0%, 100% { opacity: 0.28; transform: translateY(0px); }
+      50% { opacity: 0.92; transform: translateY(-5px); }
+    }
+    @keyframes leafBreathe {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.015); }
     }
     .gratitude-fruit-node {
       cursor: pointer;
       transform-box: fill-box;
       transform-origin: center top;
-      animation: fruitSway 4.2s ease-in-out infinite;
-      transition: filter 0.2s ease;
+      animation: fruitSway 4.6s ease-in-out infinite;
+      transition: filter 0.22s ease;
     }
     .gratitude-fruit-node:hover {
-      filter: drop-shadow(0 0 8px rgba(231, 194, 115, 0.9)) brightness(1.1);
+      filter: drop-shadow(0 0 10px rgba(246, 213, 142, 0.95)) brightness(1.14);
     }
     .tree-firefly {
-      animation: fruitGlow 3.2s ease-in-out infinite;
+      animation: fruitGlow 3.6s ease-in-out infinite;
+    }
+    .garden-canopy {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: leafBreathe 7s ease-in-out infinite;
     }
     .breath-orb.inhale { transform: scale(1.14); opacity: 1; transition-duration: 4s; }
     .breath-orb.hold { transform: scale(1.14); opacity: 0.96; transition-duration: 0.5s; }
@@ -3109,36 +3118,37 @@
       ];
 
       const GRATITUDE_TREE_STAGES = [
-        { stage: 1, min: 0,   next: 10,  emoji: '🌱', title: 'Hạt mầm biết ơn',       desc: 'Những mầm xanh đầu tiên đang đón nắng ân điển' },
-        { stage: 2, min: 10,  next: 30,  emoji: '🌿', title: 'Cây non vươn cành',     desc: 'Thân cây đã cứng cáp, bắt đầu xòe tán xanh' },
-        { stage: 3, min: 30,  next: 70,  emoji: '🌳', title: 'Cây trưởng thành',      desc: 'Tán lá sum suê và kết những trái ngọc ngọt lành' },
-        { stage: 4, min: 70,  next: 150, emoji: '✨', title: 'Cây sum suê kết trái',  desc: 'Cây đại thụ rợp bóng mát, sai trĩu 12 sắc ngọc' },
-        { stage: 5, min: 150, next: null, emoji: '👑', title: 'Cây Sự Sống rực sáng', desc: 'Vầng hào quang ân điển tỏa sáng giữa khu vườn' }
+        { stage: 1, min: 0,   next: 10,  emoji: '🌱', title: 'Hạt mầm biết ơn',       itemName: 'giọt sương ngọc', desc: 'Mầm xanh nhỏ đang đón nắng sớm cùng những giọt sương biết ơn' },
+        { stage: 2, min: 10,  next: 30,  emoji: '🌸', title: 'Cây non trổ hoa',       itemName: 'đóa hoa ngọc',    desc: 'Cây non vươn cành thanh mảnh, nở hoa 12 sắc ngọc chuẩn bị kết trái' },
+        { stage: 3, min: 30,  next: 70,  emoji: '🌳', title: 'Cây trưởng thành',      itemName: 'trái ngọc',       desc: 'Tán lá sum suê xanh mát, bắt đầu kết những trái ngọc Khải Huyền' },
+        { stage: 4, min: 70,  next: 150, emoji: '✨', title: 'Đại thụ sum suê',       itemName: 'trái ngọc',       desc: 'Cây đại thụ rợp bóng cả khu vườn, sai trĩu 24 trái 12 sắc ngọc' },
+        { stage: 5, min: 150, next: null, emoji: '👑', title: 'Cây Sự Sống rực sáng', itemName: 'trái Sự Sống',    desc: 'Bên dòng suối ánh sáng, vầng hào quang ân điển tỏa rạng khắp vườn' }
       ];
 
-      // 24 tọa độ trái phân bố hài hòa trên tán cây (stage 1–2 dùng nhóm trung tâm, stage 3–5 xòe rộng toàn tán)
-      const TREE_FRUIT_SPOTS_FULL = [
-        { x: 300, y: 118 }, { x: 256, y: 132 }, { x: 344, y: 132 }, { x: 215, y: 158 },
-        { x: 385, y: 158 }, { x: 280, y: 162 }, { x: 325, y: 162 }, { x: 182, y: 196 },
-        { x: 418, y: 196 }, { x: 238, y: 194 }, { x: 362, y: 194 }, { x: 300, y: 198 },
-        { x: 164, y: 236 }, { x: 436, y: 236 }, { x: 212, y: 232 }, { x: 388, y: 232 },
-        { x: 264, y: 228 }, { x: 336, y: 228 }, { x: 192, y: 268 }, { x: 408, y: 268 },
-        { x: 245, y: 264 }, { x: 355, y: 264 }, { x: 298, y: 254 }, { x: 300, y: 88 }
+      // 24 tọa độ phân bố hữu cơ cho viewBox 800x460
+      // Stage 1: Giọt sương & hoa nhỏ quanh gốc mầm (chưa có trái!)
+      const TREE_SPOTS_STAGE1 = [
+        { x: 356, y: 368 }, { x: 444, y: 368 }, { x: 318, y: 382 }, { x: 482, y: 382 },
+        { x: 374, y: 342 }, { x: 426, y: 342 }, { x: 280, y: 392 }, { x: 520, y: 392 },
+        { x: 398, y: 384 }, { x: 342, y: 354 }
       ];
-
-      const TREE_FRUIT_SPOTS_SPROUT = [
-        { x: 300, y: 262 }, { x: 268, y: 278 }, { x: 332, y: 278 }, { x: 284, y: 244 },
-        { x: 318, y: 244 }, { x: 250, y: 295 }, { x: 350, y: 295 }, { x: 298, y: 292 },
-        { x: 274, y: 260 }, { x: 326, y: 260 }
+      // Stage 2: Nụ & đóa hoa 12 sắc ngọc trên tán cây non (chưa có trái!)
+      const TREE_SPOTS_STAGE2 = [
+        { x: 400, y: 196 }, { x: 352, y: 214 }, { x: 448, y: 214 }, { x: 320, y: 244 },
+        { x: 480, y: 244 }, { x: 376, y: 238 }, { x: 426, y: 238 }, { x: 300, y: 274 },
+        { x: 500, y: 274 }, { x: 348, y: 270 }, { x: 452, y: 270 }, { x: 400, y: 266 },
+        { x: 332, y: 294 }, { x: 468, y: 294 }, { x: 372, y: 292 }, { x: 428, y: 292 },
+        { x: 368, y: 178 }, { x: 432, y: 178 }, { x: 330, y: 202 }, { x: 470, y: 202 },
+        { x: 304, y: 230 }, { x: 496, y: 230 }, { x: 400, y: 168 }, { x: 400, y: 294 }
       ];
-
-      const TREE_FRUIT_SPOTS_SAPLING = [
-        { x: 300, y: 174 }, { x: 262, y: 192 }, { x: 338, y: 192 }, { x: 234, y: 220 },
-        { x: 366, y: 220 }, { x: 282, y: 218 }, { x: 318, y: 218 }, { x: 214, y: 252 },
-        { x: 386, y: 252 }, { x: 256, y: 248 }, { x: 344, y: 248 }, { x: 300, y: 246 },
-        { x: 236, y: 276 }, { x: 364, y: 276 }, { x: 278, y: 274 }, { x: 322, y: 274 },
-        { x: 276, y: 158 }, { x: 324, y: 158 }, { x: 244, y: 178 }, { x: 356, y: 178 },
-        { x: 218, y: 204 }, { x: 382, y: 204 }, { x: 298, y: 146 }, { x: 300, y: 278 }
+      // Stage 3-5: 24 trái ngọc Khải Huyền trên tán đại thụ rộng lớn
+      const TREE_SPOTS_FULL = [
+        { x: 400, y: 112 }, { x: 344, y: 128 }, { x: 456, y: 128 }, { x: 294, y: 154 },
+        { x: 506, y: 154 }, { x: 372, y: 156 }, { x: 430, y: 156 }, { x: 248, y: 192 },
+        { x: 552, y: 192 }, { x: 318, y: 190 }, { x: 482, y: 190 }, { x: 400, y: 194 },
+        { x: 222, y: 236 }, { x: 578, y: 236 }, { x: 282, y: 230 }, { x: 518, y: 230 },
+        { x: 350, y: 226 }, { x: 450, y: 226 }, { x: 256, y: 268 }, { x: 544, y: 268 },
+        { x: 326, y: 264 }, { x: 474, y: 264 }, { x: 398, y: 252 }, { x: 400, y: 84 }
       ];
 
       function getGratitudeTreeStage(total) {
@@ -3146,6 +3156,24 @@
           if (total >= GRATITUDE_TREE_STAGES[i].min) return GRATITUDE_TREE_STAGES[i];
         }
         return GRATITUDE_TREE_STAGES[0];
+      }
+
+      // Tạo cụm lá hữu cơ mềm mại (layered watercolor foliage)
+      function buildFoliageClusterSvg(cx, cy, rx, ry, baseColor, highlightColor) {
+        return `
+          <g>
+            <path d="M${cx - rx} ${cy + ry * 0.25}
+              C${cx - rx * 1.05} ${cy - ry * 0.55}, ${cx - rx * 0.45} ${cy - ry * 1.05}, ${cx} ${cy - ry * 0.92}
+              C${cx + rx * 0.48} ${cy - ry * 1.08}, ${cx + rx * 1.08} ${cy - ry * 0.52}, ${cx + rx} ${cy + ry * 0.25}
+              C${cx + rx * 0.92} ${cy + ry * 0.88}, ${cx + rx * 0.35} ${cy + ry * 1.02}, ${cx} ${cy + ry * 0.88}
+              C${cx - rx * 0.38} ${cy + ry * 1.02}, ${cx - rx * 0.92} ${cy + ry * 0.85}, ${cx - rx} ${cy + ry * 0.25} Z"
+              fill="${baseColor}" />
+            <path d="M${cx - rx * 0.72} ${cy - ry * 0.15}
+              C${cx - rx * 0.55} ${cy - ry * 0.82}, ${cx + rx * 0.25} ${cy - ry * 0.88}, ${cx + rx * 0.65} ${cy - ry * 0.22}
+              C${cx + rx * 0.25} ${cy - ry * 0.45}, ${cx - rx * 0.32} ${cy - ry * 0.42}, ${cx - rx * 0.72} ${cy - ry * 0.15} Z"
+              fill="${highlightColor}" opacity="0.45" />
+          </g>
+        `;
       }
 
       function renderGratitudeTree(gratitudes) {
@@ -3170,119 +3198,239 @@
 
         const startIdx = gratitudeTreePage * GRATITUDE_TREE_MAX_FRUITS;
         const visibleItems = gratitudes.slice(startIdx, startIdx + GRATITUDE_TREE_MAX_FRUITS);
-        const spots = st.stage === 1 ? TREE_FRUIT_SPOTS_SPROUT
-          : (st.stage === 2 ? TREE_FRUIT_SPOTS_SAPLING : TREE_FRUIT_SPOTS_FULL);
+        const spots = st.stage === 1 ? TREE_SPOTS_STAGE1
+          : (st.stage === 2 ? TREE_SPOTS_STAGE2 : TREE_SPOTS_FULL);
 
-        // Vẽ thân & tán cây theo từng giai đoạn (1 -> 5)
+        // Vẽ cây nghệ thuật theo 5 giai đoạn thật sự khác biệt
         let treeArtwork = '';
         if (st.stage === 1) {
-          // Giai đoạn 1: Hạt mầm biết ơn (0-9)
-          const growthLift = Math.min(28, total * 3);
-          const stemTop = 315 - growthLift;
+          // GIAI ĐOẠN 1 (0-9): Hạt mầm bé xinh vươn lên từ mô đất ấm trong khu vườn đầy nắng
+          const lift = Math.min(34, total * 3.8);
+          const tipY = 352 - lift;
           treeArtwork = `
-            <path d="M300 370 Q296 ${345 - growthLift * 0.5} 300 ${stemTop}" fill="none" stroke="#6B5344" stroke-width="8" stroke-linecap="round" />
-            <path d="M300 ${stemTop + 8} C268 ${stemTop - 22} 234 ${stemTop - 4} 248 ${stemTop + 18} C264 ${stemTop + 30} 290 ${stemTop + 20} 300 ${stemTop + 8} Z" fill="#5C7D6B" />
-            <path d="M300 ${stemTop + 6} C334 ${stemTop - 26} 366 ${stemTop - 8} 352 ${stemTop + 16} C336 ${stemTop + 28} 310 ${stemTop + 18} 300 ${stemTop + 6} Z" fill="#739883" />
-            <ellipse cx="300" cy="${stemTop - 16}" rx="${38 + total * 4}" ry="${26 + total * 2.5}" fill="#5C7D6B" opacity="0.22" />
+            <!-- Mô đất mềm & cỏ non quanh mầm -->
+            <ellipse cx="400" cy="396" rx="58" ry="14" fill="#6D5849" opacity="0.55" />
+            <ellipse cx="400" cy="393" rx="42" ry="9" fill="#826958" opacity="0.6" />
+            <!-- Thân mầm uốn mềm mại -->
+            <path d="M400 392 C397 ${374 - lift * 0.4}, 403 ${362 - lift * 0.7}, 400 ${tipY}" fill="none" stroke="url(#sproutStemGrad)" stroke-width="5.5" stroke-linecap="round" />
+            <!-- Cặp lá mầm non có gân lá tinh tế -->
+            <g class="garden-canopy">
+              <path d="M400 ${tipY + 6} C376 ${tipY - 24}, 344 ${tipY - 12}, 354 ${tipY + 10} C364 ${tipY + 26}, 390 ${tipY + 18}, 400 ${tipY + 6} Z" fill="url(#leafMainGrad)" />
+              <path d="M398 ${tipY + 6} Q376 ${tipY - 2} 358 ${tipY + 6}" fill="none" stroke="#EAF4EC" stroke-width="1.2" opacity="0.6" />
+              <path d="M400 ${tipY + 4} C424 ${tipY - 28}, 456 ${tipY - 14}, 446 ${tipY + 8} C436 ${tipY + 24}, 410 ${tipY + 16}, 400 ${tipY + 4} Z" fill="url(#leafLightGrad)" />
+              <path d="M402 ${tipY + 4} Q424 ${tipY - 4} 442 ${tipY + 4}" fill="none" stroke="#FFFDF5" stroke-width="1.2" opacity="0.6" />
+              ${total >= 4 ? `
+                <!-- Chồi lá thứ 3 & 4 nhú lên khi đã gieo >= 4 điều biết ơn -->
+                <path d="M400 ${tipY + 2} C388 ${tipY - 30}, 406 ${tipY - 40}, 402 ${tipY - 6} Z" fill="#8CC49E" />
+              ` : ''}
+            </g>
+            <!-- Hào quang nắng sớm dịu nhẹ ôm lấy hạt mầm -->
+            <circle cx="400" cy="${tipY + 8}" r="${44 + total * 3}" fill="url(#sunHaloGrad)" opacity="0.38" />
           `;
         } else if (st.stage === 2) {
-          // Giai đoạn 2: Cây non vươn cành (10-29)
+          // GIAI ĐOẠN 2 (10-29): Cây non thanh mảnh vươn cành, tán lá mềm & nở hoa ngọc (chưa kết trái)
           treeArtwork = `
-            <path d="M292 372 Q294 315 298 250 L306 250 Q310 315 314 372 Z" fill="#6E5240" />
-            <path d="M300 284 Q266 256 246 238" fill="none" stroke="#6E5240" stroke-width="7" stroke-linecap="round" />
-            <path d="M302 276 Q338 250 358 232" fill="none" stroke="#6E5240" stroke-width="7" stroke-linecap="round" />
-            <g opacity="0.95">
-              <ellipse cx="300" cy="212" rx="94" ry="74" fill="#4B6A59" />
-              <ellipse cx="250" cy="238" rx="64" ry="50" fill="#5C7D6B" />
-              <ellipse cx="352" cy="238" rx="64" ry="50" fill="#5C7D6B" />
-              <ellipse cx="300" cy="184" rx="74" ry="52" fill="#6E927E" />
+            <circle cx="400" cy="235" r="145" fill="url(#sunHaloGrad)" opacity="0.32" />
+            <!-- Thân cây non uyển chuyển & rễ bám đất -->
+            <path d="M388 398 C392 356, 395 314, 396 266 L405 266 C407 314, 410 356, 416 398 Q402 390 388 398 Z" fill="url(#trunkGrad)" />
+            <path d="M398 308 C372 288, 344 274, 326 258" fill="none" stroke="#6E513F" stroke-width="6" stroke-linecap="round" />
+            <path d="M403 300 C430 280, 456 268, 474 252" fill="none" stroke="#6E513F" stroke-width="6" stroke-linecap="round" />
+            <path d="M400 284 C386 252, 376 234, 368 214" fill="none" stroke="#6E513F" stroke-width="4.5" stroke-linecap="round" />
+            <path d="M402 280 C418 250, 430 232, 438 212" fill="none" stroke="#6E513F" stroke-width="4.5" stroke-linecap="round" />
+            <!-- Tán lá cây non xếp lớp watercolor -->
+            <g class="garden-canopy">
+              ${buildFoliageClusterSvg(334, 260, 58, 40, '#466857', '#75A38A')}
+              ${buildFoliageClusterSvg(466, 260, 58, 40, '#466857', '#75A38A')}
+              ${buildFoliageClusterSvg(400, 236, 78, 56, '#557B67', '#89B89E')}
+              ${buildFoliageClusterSvg(364, 206, 54, 38, '#628B74', '#9BC9AF')}
+              ${buildFoliageClusterSvg(438, 206, 54, 38, '#628B74', '#9BC9AF')}
+              ${buildFoliageClusterSvg(400, 184, 58, 38, '#74A188', '#BCE0CA')}
             </g>
           `;
         } else {
-          // Giai đoạn 3, 4, 5: Cây trưởng thành -> Đại thụ -> Cây Sự Sống rực sáng
-          const haloOpacity = st.stage === 5 ? 0.52 : (st.stage === 4 ? 0.3 : 0.16);
-          const canopyScale = st.stage >= 4 ? 1.06 : 1.0;
+          // GIAI ĐOẠN 3, 4, 5 (30+): Cây trưởng thành -> Đại thụ -> Cây Sự Sống rực sáng
+          const haloOp = st.stage === 5 ? 0.62 : (st.stage === 4 ? 0.42 : 0.25);
+          const sc = st.stage === 5 ? 1.07 : (st.stage === 4 ? 1.03 : 0.96);
           treeArtwork = `
-            <circle cx="300" cy="185" r="168" fill="url(#treeHaloGrad)" opacity="${haloOpacity}" />
-            <g transform="translate(300, 210) scale(${canopyScale}) translate(-300, -210)">
-              <!-- Thân và rễ cây cổ thụ -->
-              <path d="M276 374 Q288 334 288 262 L314 262 Q314 334 332 374 Q306 364 276 374 Z" fill="url(#trunkGrad)" />
-              <path d="M294 286 Q248 252 212 232" fill="none" stroke="#6B4E3D" stroke-width="11" stroke-linecap="round" />
-              <path d="M308 282 Q356 248 392 228" fill="none" stroke="#6B4E3D" stroke-width="11" stroke-linecap="round" />
-              <path d="M300 268 Q284 224 274 196" fill="none" stroke="#6B4E3D" stroke-width="8" stroke-linecap="round" />
-              <path d="M304 268 Q322 220 336 196" fill="none" stroke="#6B4E3D" stroke-width="8" stroke-linecap="round" />
-              <!-- Tán lá nhiều lớp chiều sâu -->
-              <ellipse cx="300" cy="206" rx="154" ry="104" fill="#3D5A4B" />
-              <ellipse cx="216" cy="222" rx="92" ry="68" fill="#4B6A59" />
-              <ellipse cx="384" cy="222" rx="92" ry="68" fill="#4B6A59" />
-              <ellipse cx="258" cy="156" rx="94" ry="66" fill="#5C7D6B" />
-              <ellipse cx="344" cy="156" rx="94" ry="66" fill="#5C7D6B" />
-              <ellipse cx="300" cy="130" rx="88" ry="56" fill="#6F947F" />
-              <ellipse cx="300" cy="198" rx="116" ry="64" fill="#648974" opacity="0.55" />
+            <circle cx="400" cy="192" r="215" fill="url(#sunHaloGrad)" opacity="${haloOp}" />
+            <g transform="translate(400, 396) scale(${sc}) translate(-400, -396)">
+              <!-- Thân cây đại thụ có vân vỏ sáng tối & rễ ôm đồi cỏ -->
+              <path d="M362 398 C378 366, 382 326, 384 260 L416 260 C418 326, 424 366, 444 398 C422 388, 410 394, 400 390 C388 394, 378 388, 362 398 Z" fill="url(#trunkGrad)" />
+              <path d="M394 378 C394 342, 395 304, 396 268" fill="none" stroke="#9B7960" stroke-width="2.5" opacity="0.45" stroke-linecap="round" />
+              <!-- Cành nhánh vươn rộng mềm mại -->
+              <path d="M390 288 C342 260, 294 242, 246 224" fill="none" stroke="#5E4333" stroke-width="11" stroke-linecap="round" />
+              <path d="M410 284 C458 256, 506 240, 554 222" fill="none" stroke="#5E4333" stroke-width="11" stroke-linecap="round" />
+              <path d="M395 270 C364 224, 336 196, 304 166" fill="none" stroke="#664938" stroke-width="8" stroke-linecap="round" />
+              <path d="M406 270 C436 224, 464 196, 496 166" fill="none" stroke="#664938" stroke-width="8" stroke-linecap="round" />
+              <path d="M400 264 C396 214, 398 176, 400 132" fill="none" stroke="#664938" stroke-width="7" stroke-linecap="round" />
+              <!-- Tán lá đại thụ nhiều tầng màu xanh sage sâu -> sáng nắng -->
+              <g class="garden-canopy">
+                ${buildFoliageClusterSvg(254, 232, 92, 62, '#355344', '#5A806C')}
+                ${buildFoliageClusterSvg(546, 232, 92, 62, '#355344', '#5A806C')}
+                ${buildFoliageClusterSvg(400, 212, 146, 86, '#3D5F4E', '#678F79')}
+                ${buildFoliageClusterSvg(302, 184, 96, 66, '#4A705C', '#7CA68F')}
+                ${buildFoliageClusterSvg(498, 184, 96, 66, '#4A705C', '#7CA68F')}
+                ${buildFoliageClusterSvg(356, 134, 88, 58, '#5C856F', '#95C1A8')}
+                ${buildFoliageClusterSvg(446, 134, 88, 58, '#5C856F', '#95C1A8')}
+                ${buildFoliageClusterSvg(400, 108, 86, 52, '#6E9A82', '#B7DFC7')}
+              </g>
             </g>
           `;
         }
 
-        // Hiệu ứng đom đóm ánh sáng cho giai đoạn 4 & 5
-        let firefliesSvg = '';
-        if (st.stage >= 4) {
-          const ffCoords = [
-            { x: 138, y: 150, d: '0s' }, { x: 462, y: 146, d: '0.8s' },
-            { x: 118, y: 245, d: '1.5s' }, { x: 484, y: 240, d: '2.1s' },
-            { x: 222, y: 84, d: '1.1s' }, { x: 382, y: 82, d: '0.4s' }
-          ];
-          firefliesSvg = ffCoords.map(f =>
-            `<circle cx="${f.x}" cy="${f.y}" r="${st.stage === 5 ? 4.5 : 3}" fill="#F6D58E" class="tree-firefly" style="animation-delay:${f.d}" />`
-          ).join('');
-        }
-
-        // Vẽ tối đa 24 trái ngọc Khải Huyền lên tán cây
-        const fruitsSvg = visibleItems.map((item, idx) => {
+        // Các vật phẩm tương tác theo đúng giai đoạn:
+        // Stage 1 -> Giọt sương ngọc lấp lánh quanh gốc mầm (KHÔNG có trái)
+        // Stage 2 -> Đóa hoa 5 cánh 12 sắc ngọc trên cành (KHÔNG có trái)
+        // Stage 3-5 -> Trái ngọc Khải Huyền chín mọng lấp lánh (tối đa 24 trái)
+        const nodesSvg = visibleItems.map((item, idx) => {
           const pt = spots[idx % spots.length];
           const stoneIdx = (startIdx + idx) % REVELATION_12_STONES.length;
           const stone = REVELATION_12_STONES[stoneIdx];
-          const r = st.stage === 1 ? 10.5 : (st.stage === 2 ? 11.5 : 12.5);
-          const delay = ((idx % 6) * 0.45).toFixed(2);
-          return `
-            <g class="gratitude-fruit-node" data-fruit-idx="${startIdx + idx}" data-stone-idx="${stoneIdx}" style="animation-delay:${delay}s;">
-              <title>${escapeHtml(stone.name)}: ${escapeHtml(item.text.slice(0, 70))}</title>
-              <!-- Cuống & lá nhỏ -->
-              <path d="M${pt.x} ${pt.y - r - 4} Q${pt.x + 2} ${pt.y - r} ${pt.x} ${pt.y - r + 2}" stroke="#4A382C" stroke-width="1.8" fill="none" stroke-linecap="round" />
-              <ellipse cx="${pt.x + 5}" cy="${pt.y - r - 1}" rx="4.5" ry="2.2" transform="rotate(-24 ${pt.x + 5} ${pt.y - r - 1})" fill="#87B398" />
-              <!-- Thân trái mang màu 1 trong 12 viên ngọc Khải Huyền -->
-              <circle cx="${pt.x}" cy="${pt.y}" r="${r}" fill="${stone.color}" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1.4" />
-              <!-- Điểm sáng phản chiếu ngọc -->
-              <ellipse cx="${pt.x - r * 0.32}" cy="${pt.y - r * 0.32}" rx="${r * 0.34}" ry="${r * 0.22}" transform="rotate(-32 ${pt.x - r * 0.32} ${pt.y - r * 0.32})" fill="${stone.light}" opacity="0.88" />
-            </g>
-          `;
+          const delay = ((idx % 7) * 0.45).toFixed(2);
+
+          if (st.stage === 1) {
+            // Giọt sương ngọc lấp lánh trên cỏ quanh hạt mầm
+            return `
+              <g class="gratitude-fruit-node" data-fruit-idx="${startIdx + idx}" data-stone-idx="${stoneIdx}" style="animation-delay:${delay}s;">
+                <title>💧 ${escapeHtml(stone.name)}: ${escapeHtml(item.text.slice(0, 70))}</title>
+                <circle cx="${pt.x}" cy="${pt.y}" r="13" fill="${stone.light}" opacity="0.28" />
+                <path d="M${pt.x} ${pt.y - 10} C${pt.x + 7} ${pt.y - 2}, ${pt.x + 8} ${pt.y + 8}, ${pt.x} ${pt.y + 9} C${pt.x - 8} ${pt.y + 8}, ${pt.x - 7} ${pt.y - 2}, ${pt.x} ${pt.y - 10} Z" fill="${stone.color}" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="1.2" />
+                <circle cx="${pt.x - 2.5}" cy="${pt.y + 1}" r="2.2" fill="#FFFFFF" opacity="0.85" />
+              </g>
+            `;
+          } else if (st.stage === 2) {
+            // Đóa hoa 5 cánh mang sắc ngọc Khải Huyền
+            return `
+              <g class="gratitude-fruit-node" data-fruit-idx="${startIdx + idx}" data-stone-idx="${stoneIdx}" style="animation-delay:${delay}s;">
+                <title>🌸 ${escapeHtml(stone.name)}: ${escapeHtml(item.text.slice(0, 70))}</title>
+                <circle cx="${pt.x}" cy="${pt.y}" r="14" fill="${stone.light}" opacity="0.22" />
+                <circle cx="${pt.x}" cy="${pt.y - 6}" r="5" fill="${stone.light}" stroke="${stone.color}" stroke-width="1" />
+                <circle cx="${pt.x + 5.7}" cy="${pt.y - 1.8}" r="5" fill="${stone.light}" stroke="${stone.color}" stroke-width="1" />
+                <circle cx="${pt.x + 3.5}" cy="${pt.y + 4.8}" r="5" fill="${stone.light}" stroke="${stone.color}" stroke-width="1" />
+                <circle cx="${pt.x - 3.5}" cy="${pt.y + 4.8}" r="5" fill="${stone.light}" stroke="${stone.color}" stroke-width="1" />
+                <circle cx="${pt.x - 5.7}" cy="${pt.y - 1.8}" r="5" fill="${stone.light}" stroke="${stone.color}" stroke-width="1" />
+                <circle cx="${pt.x}" cy="${pt.y}" r="3.4" fill="#F8E19E" stroke="${stone.color}" stroke-width="0.9" />
+              </g>
+            `;
+          } else {
+            // Trái ngọc Khải Huyền lung linh có vầng sáng & phản chiếu pha lê
+            const r = 11.5;
+            return `
+              <g class="gratitude-fruit-node" data-fruit-idx="${startIdx + idx}" data-stone-idx="${stoneIdx}" style="animation-delay:${delay}s;">
+                <title>💎 ${escapeHtml(stone.name)}: ${escapeHtml(item.text.slice(0, 70))}</title>
+                <circle cx="${pt.x}" cy="${pt.y}" r="${r + 5}" fill="${stone.light}" opacity="0.26" />
+                <path d="M${pt.x} ${pt.y - r - 4} Q${pt.x + 2} ${pt.y - r} ${pt.x} ${pt.y - r + 2}" stroke="#4A382C" stroke-width="1.6" fill="none" stroke-linecap="round" />
+                <ellipse cx="${pt.x + 4.8}" cy="${pt.y - r - 1}" rx="4.2" ry="2" transform="rotate(-24 ${pt.x + 4.8} ${pt.y - r - 1})" fill="#A7D4B8" />
+                <circle cx="${pt.x}" cy="${pt.y}" r="${r}" fill="${stone.color}" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="1.3" />
+                <ellipse cx="${pt.x - 3.6}" cy="${pt.y - 3.6}" rx="3.8" ry="2.3" transform="rotate(-32 ${pt.x - 3.6} ${pt.y - 3.6})" fill="${stone.light}" opacity="0.9" />
+                <circle cx="${pt.x + 3.5}" cy="${pt.y + 4}" r="1.4" fill="#FFFFFF" opacity="0.65" />
+              </g>
+            `;
+          }
         }).join('');
 
+        // Đom đóm ánh sáng lung linh khắp khu vườn
+        const ffList = [
+          { x: 146, y: 162, d: '0s', r: 3 }, { x: 656, y: 150, d: '0.9s', r: 3.2 },
+          { x: 210, y: 298, d: '1.7s', r: 2.6 }, { x: 598, y: 292, d: '2.3s', r: 2.8 },
+          { x: 310, y: 92, d: '1.2s', r: 2.5 }, { x: 495, y: 88, d: '0.5s', r: 2.8 },
+          { x: 112, y: 332, d: '2.0s', r: 2.2 }, { x: 688, y: 326, d: '1.4s', r: 2.4 }
+        ];
+        const firefliesSvg = ffList.map(f =>
+          `<circle cx="${f.x}" cy="${f.y}" r="${st.stage >= 4 ? f.r + 1 : f.r}" fill="#FBE5A2" class="tree-firefly" style="animation-delay:${f.d}" />`
+        ).join('');
+
         wrap.innerHTML = `
-          <svg viewBox="0 0 600 410" class="w-full h-auto max-h-[410px] block select-none" role="img" aria-label="Cây Biết Ơn">
+          <svg viewBox="0 0 800 460" class="w-full h-auto max-h-[450px] block select-none" role="img" aria-label="Khu Vườn Biết Ơn">
             <defs>
-              <radialGradient id="treeHaloGrad" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#F6D58E" stop-opacity="0.95" />
-                <stop offset="100%" stop-color="#F6D58E" stop-opacity="0" />
-              </radialGradient>
-              <linearGradient id="trunkGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#5B4233" />
-                <stop offset="50%" stop-color="#7B5B47" />
-                <stop offset="100%" stop-color="#543C2E" />
+              <linearGradient id="gardenSkyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#FDF8EC" />
+                <stop offset="55%" stop-color="#F1EFE2" />
+                <stop offset="100%" stop-color="#D7E6DC" />
               </linearGradient>
-              <linearGradient id="hillGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#7C9E89" stop-opacity="0.32" />
-                <stop offset="100%" stop-color="#5C7D6B" stop-opacity="0.12" />
+              <radialGradient id="sunHaloGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#FDE7A8" stop-opacity="0.95" />
+                <stop offset="55%" stop-color="#F7D689" stop-opacity="0.35" />
+                <stop offset="100%" stop-color="#F7D689" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="sunBeamGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#FFF4D2" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#FFF4D2" stop-opacity="0" />
+              </linearGradient>
+              <linearGradient id="trunkGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#4F382B" />
+                <stop offset="45%" stop-color="#7A5B47" />
+                <stop offset="100%" stop-color="#4D3628" />
+              </linearGradient>
+              <linearGradient id="sproutStemGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+                <stop offset="0%" stop-color="#5B7E68" />
+                <stop offset="100%" stop-color="#87B898" />
+              </linearGradient>
+              <linearGradient id="leafMainGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#79A98D" />
+                <stop offset="100%" stop-color="#486B58" />
+              </linearGradient>
+              <linearGradient id="leafLightGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#96C7A9" />
+                <stop offset="100%" stop-color="#58806A" />
+              </linearGradient>
+              <linearGradient id="streamGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#E8F6F5" stop-opacity="0.85" />
+                <stop offset="50%" stop-color="#B6DFDC" stop-opacity="0.65" />
+                <stop offset="100%" stop-color="#8EC7C5" stop-opacity="0.45" />
               </linearGradient>
             </defs>
-            <!-- Đồi cỏ dịu nhẹ -->
-            <path d="M0 366 Q160 338 300 356 Q450 374 600 348 L600 410 L0 410 Z" fill="url(#hillGrad)" />
-            <ellipse cx="300" cy="374" rx="86" ry="12" fill="#3D5A4B" opacity="0.16" />
+
+            <!-- 1. Bầu trời bình minh ấm áp + Mặt trời dịu + Tia nắng xuyên vườn -->
+            <rect width="800" height="460" fill="url(#gardenSkyGrad)" />
+            <circle cx="640" cy="86" r="78" fill="url(#sunHaloGrad)" opacity="0.85" />
+            <circle cx="640" cy="86" r="24" fill="#FFF7DF" opacity="0.92" />
+            <polygon points="585,0 685,0 490,460 350,460" fill="url(#sunBeamGrad)" opacity="0.55" />
+            <polygon points="660,0 745,0 620,460 515,460" fill="url(#sunBeamGrad)" opacity="0.35" />
+
+            <!-- Mây mềm trôi nhẹ -->
+            <g fill="#FFFFFF" opacity="0.58">
+              <ellipse cx="165" cy="84" rx="54" ry="16" />
+              <ellipse cx="195" cy="76" rx="36" ry="14" />
+              <ellipse cx="510" cy="64" rx="44" ry="12" />
+              <ellipse cx="536" cy="58" rx="28" ry="11" />
+            </g>
+
+            <!-- 2. Đồi núi xa 3 tầng tạo chiều sâu khu vườn -->
+            <path d="M0 318 Q180 258 370 296 T800 282 L800 460 L0 460 Z" fill="#C4DACB" opacity="0.72" />
+            <path d="M0 348 Q220 302 430 338 T800 324 L800 460 L0 460 Z" fill="#9BBBA7" opacity="0.75" />
+            <!-- Dòng suối ánh sáng uốn lượn trong khu vườn -->
+            <path d="M560 326 C530 348, 576 376, 520 404 C478 424, 512 444, 488 460 L548 460 C568 440, 540 422, 578 400 C618 376, 570 350, 588 326 Z" fill="url(#streamGrad)" />
+            <!-- Thảm cỏ tiền cảnh mềm mại -->
+            <path d="M0 384 Q200 352 400 374 Q610 396 800 366 L800 460 L0 460 Z" fill="#779B85" opacity="0.65" />
+            <path d="M0 416 Q260 394 520 418 Q680 432 800 408 L800 460 L0 460 Z" fill="#5C7D6B" opacity="0.45" />
+
+            <!-- Bụi cây & hoa nhỏ ven lối vườn 2 bên -->
+            <g opacity="0.88">
+              <circle cx="72" cy="408" r="32" fill="#5E826E" />
+              <circle cx="106" cy="418" r="24" fill="#6F957F" />
+              <circle cx="732" cy="404" r="34" fill="#5E826E" />
+              <circle cx="696" cy="418" r="24" fill="#6F957F" />
+              <circle cx="90" cy="404" r="3.5" fill="#FCE5A2" />
+              <circle cx="116" cy="414" r="3" fill="#F4B6B3" />
+              <circle cx="718" cy="398" r="3.5" fill="#FCE5A2" />
+              <circle cx="688" cy="414" r="3" fill="#C4B5E6" />
+              <circle cx="218" cy="420" r="3" fill="#FFF4C8" />
+              <circle cx="614" cy="424" r="3" fill="#FFF4C8" />
+            </g>
+
+            <!-- Bóng cây dịu trên thảm cỏ -->
+            <ellipse cx="400" cy="400" rx="${st.stage === 1 ? 52 : (st.stage === 2 ? 84 : 132)}" ry="14" fill="#324B3E" opacity="0.18" />
+
+            <!-- 3. Cây Biết Ơn theo đúng giai đoạn -->
             ${treeArtwork}
+
+            <!-- 4. Đom đóm ánh sáng & Các giọt sương / đóa hoa / trái ngọc Khải Huyền -->
             ${firefliesSvg}
-            ${fruitsSvg}
-            ${total === 0 ? `<text x="300" y="210" text-anchor="middle" font-size="14" fill="#786E64">Hãy gieo điều biết ơn đầu tiên ở ô trên để cây bắt đầu nảy mầm nhé 🌱</text>` : ''}
+            ${nodesSvg}
+            ${total === 0 ? `<text x="400" y="210" text-anchor="middle" font-size="16" fill="#5C7D6B" font-weight="600">Khu vườn đang đón nắng sớm — hãy gieo điều biết ơn đầu tiên nhé 🌱</text>` : ''}
           </svg>
-          ${total > 0 ? `<div class="absolute top-3 left-3 rounded-xl px-2.5 py-1 text-[11px] font-medium surface-card/90 border border-soft shadow-sm">✨ Bấm vào bất kỳ trái ngọc nào để đọc lời biết ơn</div>` : ''}
+          ${total > 0 ? `<div class="absolute top-3 left-3 rounded-xl px-2.5 py-1 text-[11px] font-medium surface-card/90 border border-soft shadow-sm">✨ Bấm vào bất kỳ ${st.itemName} nào để đọc lời biết ơn</div>` : ''}
         `;
 
         // Thanh tiến độ giai đoạn + nút lật lứa trái (nếu > 24 trái)
@@ -3290,7 +3438,7 @@
           ? Math.min(100, Math.round(((total - st.min) / (st.next - st.min)) * 100))
           : 100;
         const nextHint = st.next
-          ? `Còn <strong>${st.next - total}</strong> điều nữa để lên giai đoạn tiếp theo`
+          ? `Còn <strong>${st.next - total}</strong> điều nữa để lên <strong>${GRATITUDE_TREE_STAGES[st.stage].title}</strong>`
           : 'Đã đạt độ rực sáng trọn vẹn 👑';
 
         footer.innerHTML = `
@@ -3304,8 +3452,8 @@
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            ${total > 0 ? `<button type="button" id="treePickRandomFruitBtn" class="btn-soft rounded-xl px-3 py-1.5 text-[11px] font-medium">🎲 Hái trái ngẫu nhiên</button>` : ''}
-            ${totalPages > 1 ? `<button type="button" id="treeNextBatchBtn" class="badge-gold rounded-xl px-3 py-1.5 text-[11px] font-semibold">🔄 Lứa trái ${gratitudeTreePage + 1}/${totalPages}</button>` : ''}
+            ${total > 0 ? `<button type="button" id="treePickRandomFruitBtn" class="btn-soft rounded-xl px-3 py-1.5 text-[11px] font-medium">🎲 Mở ngẫu nhiên</button>` : ''}
+            ${totalPages > 1 ? `<button type="button" id="treeNextBatchBtn" class="badge-gold rounded-xl px-3 py-1.5 text-[11px] font-semibold">🔄 Lứa ${gratitudeTreePage + 1}/${totalPages}</button>` : ''}
           </div>
         `;
 
