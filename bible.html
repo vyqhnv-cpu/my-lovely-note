@@ -282,6 +282,99 @@
       display: inline-block;
       animation: lampFlameFlicker 2.4s ease-in-out infinite;
     }
+
+    /* Quyển Sổ Cảm Nhận Mở Đôi 3D + Hiệu ứng lật trang giấy thật (0 KB CSS thuần) */
+    .flipbook-stage {
+      perspective: 1600px;
+    }
+    .flipbook-cover {
+      background: linear-gradient(135deg, #4B6A59 0%, #375143 55%, #2B4035 100%);
+      padding: 10px 12px 14px;
+      border-radius: 1.5rem;
+      box-shadow: 0 18px 40px rgba(34, 49, 41, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      position: relative;
+    }
+    .flipbook-ribbon {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 18px;
+      height: 36px;
+      background: linear-gradient(180deg, #E7C273, #B98B38);
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+      z-index: 20;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.22);
+      pointer-events: none;
+    }
+    .flipbook-spread {
+      position: relative;
+      transform-style: preserve-3d;
+      border-radius: 1rem;
+      overflow: hidden;
+      background: #FCF8EF;
+      box-shadow: 0 4px 0 #E7DEC8, 0 8px 0 #D8CCB2, 0 12px 18px rgba(0, 0, 0, 0.16);
+    }
+    body[data-theme="dark"] .flipbook-spread {
+      background: #232A27;
+      box-shadow: 0 4px 0 #1B211E, 0 8px 0 #141917, 0 12px 18px rgba(0, 0, 0, 0.4);
+    }
+    .flipbook-page {
+      position: relative;
+      min-height: 370px;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 27px,
+        rgba(92, 125, 107, 0.08) 28px
+      );
+      background-position: 0 14px;
+    }
+    .flipbook-page-left {
+      box-shadow: inset -18px 0 24px -18px rgba(60, 48, 32, 0.22);
+    }
+    .flipbook-page-right {
+      box-shadow: inset 18px 0 24px -18px rgba(60, 48, 32, 0.22);
+    }
+    @keyframes pageFlipNext {
+      0%   { transform: rotateY(0deg); }
+      45%  { transform: rotateY(-16deg) scale(0.985); filter: brightness(0.95); }
+      100% { transform: rotateY(0deg); filter: brightness(1); }
+    }
+    @keyframes pageFlipPrev {
+      0%   { transform: rotateY(0deg); }
+      45%  { transform: rotateY(16deg) scale(0.985); filter: brightness(0.95); }
+      100% { transform: rotateY(0deg); filter: brightness(1); }
+    }
+    .flip-anim-next {
+      transform-origin: center center;
+      animation: pageFlipNext 0.48s cubic-bezier(0.22, 0.8, 0.28, 1);
+    }
+    .flip-anim-prev {
+      transform-origin: center center;
+      animation: pageFlipPrev 0.48s cubic-bezier(0.22, 0.8, 0.28, 1);
+    }
+    .page-corner-btn {
+      position: absolute;
+      bottom: 0;
+      width: 44px;
+      height: 44px;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .page-corner-right {
+      right: 0;
+      background: linear-gradient(135deg, transparent 50%, rgba(185, 139, 56, 0.22) 51%, rgba(231, 194, 115, 0.55) 100%);
+      border-top-left-radius: 10px;
+    }
+    .page-corner-left {
+      left: 0;
+      background: linear-gradient(225deg, transparent 50%, rgba(185, 139, 56, 0.22) 51%, rgba(231, 194, 115, 0.55) 100%);
+      border-top-right-radius: 10px;
+    }
+    .page-corner-btn:hover {
+      transform: scale(1.16);
+    }
     @media (max-width: 1023px) {
       #readingToolbar.toolbar-collapsed {
         max-height: 0 !important;
@@ -838,23 +931,34 @@
       </div>
     </div>
 
-    <!-- All Saved Reflections (Bible O-I-A + Mana) -->
-    <div id="savedReflectionsSection" class="surface-card border rounded-2xl p-5 shadow-sm flex flex-col gap-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
+    <!-- All Saved Reflections (Bible O-I-A + Mana) — Dạng Quyển Sổ Lật Trang 3D & Danh sách -->
+    <div id="savedReflectionsSection" class="surface-card border rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
         <div>
           <h3 class="text-base font-semibold flex items-center gap-2">
-            <span>✍️</span>
-            <span>Tất cả bài cảm nhận đã lưu</span>
+            <span>📖</span>
+            <span>Quyển Sổ Cảm Nhận Đã Lưu</span>
           </h3>
-          <p class="text-xs text-muted-theme mt-0.5">Bấm vào bất kỳ bài nào để mở xem lại đầy đủ nội dung ngay</p>
+          <p class="text-xs text-muted-theme mt-0.5">Bấm vào góc trang sách hoặc nút lật trang để đọc lại từng bài cảm nhận Kinh Thánh &amp; Mana</p>
         </div>
-        <div class="inline-flex rounded-xl surface-subtle border p-0.5 text-xs">
-          <button data-ref-filter="all" class="ref-filter-btn px-2.5 py-1 rounded-lg font-medium transition bg-indigo-600 text-white">Tất cả</button>
-          <button data-ref-filter="bible" class="ref-filter-btn px-2.5 py-1 rounded-lg font-medium transition">📖 Kinh Thánh</button>
-          <button data-ref-filter="mana" class="ref-filter-btn px-2.5 py-1 rounded-lg font-medium transition">✨ Mana</button>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-xl surface-subtle border p-0.5 text-xs">
+            <button data-ref-view="book" class="ref-view-btn px-2.5 py-1 rounded-lg font-medium transition bg-indigo-600 text-white">📖 Quyển sổ</button>
+            <button data-ref-view="list" class="ref-view-btn px-2.5 py-1 rounded-lg font-medium transition">📋 Danh sách</button>
+          </div>
+          <div class="inline-flex rounded-xl surface-subtle border p-0.5 text-xs">
+            <button data-ref-filter="all" class="ref-filter-btn px-2.5 py-1 rounded-lg font-medium transition bg-indigo-600 text-white">Tất cả</button>
+            <button data-ref-filter="bible" class="ref-filter-btn px-2.5 py-1 rounded-lg font-medium transition">📖 Kinh Thánh</button>
+            <button data-ref-filter="mana" class="ref-filter-btn px-2.5 py-1 rounded-lg font-medium transition">✨ Mana</button>
+          </div>
         </div>
       </div>
-      <div id="summaryReflectionsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+      <!-- Khung Quyển Sổ Lật Trang 3D -->
+      <div id="reflectionFlipbookWrap" class="space-y-3"></div>
+
+      <!-- Khung Danh sách (khi người dùng chuyển sang Danh sách) -->
+      <div id="summaryReflectionsList" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3"></div>
     </div>
   </section>
 
@@ -4249,6 +4353,9 @@
           chapter: Number(ch),
           title: `${book.vi} ${ch}`,
           subtitle: `${book.en} ${ch}`,
+          obj: (n.obj || "").trim(),
+          ref: (n.ref || "").trim(),
+          act: (n.act || "").trim(),
           preview: (n.ref || n.obj || n.revision?.critique || n.revision?.sample || n.act || "").trim(),
           hasRevision: hasRev,
           updatedAt: n.updatedAt || ""
@@ -4272,6 +4379,9 @@
           id: m.id,
           title: m.title || `Mana (${m.date || ""})`,
           subtitle: m.date || "",
+          obj: (m.obj || "").trim(),
+          ref: (m.ref || "").trim(),
+          act: (m.act || "").trim(),
           preview: (m.ref || m.obj || m.revision?.critique || m.content || m.act || "").trim(),
           hasRevision: hasRev,
           updatedAt: m.updatedAt || ""
@@ -4281,8 +4391,151 @@
       return items.sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
     }
 
+    let summaryRefViewMode = "book"; // "book" (quyển sổ lật trang) | "list"
+    let reflectionBookPageIdx = 0;
+
+    function openReflectionItemForEdit(item) {
+      if (!item) return;
+      if (item.type === "bible") {
+        switchMainTab("read");
+        loadChapter(item.bookId, item.chapter);
+        const panel = document.getElementById("journalPanel");
+        if (panel && panel.classList.contains("hidden")) {
+          toggleJournalPanel(true);
+        }
+      } else {
+        state.currentManaId = item.id;
+        saveState(false);
+        switchMainTab("mana");
+      }
+    }
+
+    function renderReflectionFlipbook(filtered, flipDir) {
+      const wrap = document.getElementById("reflectionFlipbookWrap");
+      if (!wrap) return;
+
+      if (!filtered.length) {
+        wrap.innerHTML = `
+          <div class="py-8 text-center text-xs sm:text-sm text-muted-theme rounded-2xl surface-subtle border border-theme">
+            Chưa có bài cảm nhận nào trong mục này. Hãy viết bài đầu tiên ở tab <strong>📖 Đọc KT</strong> hoặc <strong>✨ Mana</strong> để mở trang đầu cho quyển sổ nhé!
+          </div>
+        `;
+        return;
+      }
+
+      const isSpread = window.innerWidth >= 768;
+      const step = isSpread ? 2 : 1;
+      const maxStart = Math.max(0, Math.floor((filtered.length - 1) / step) * step);
+      if (reflectionBookPageIdx > maxStart) reflectionBookPageIdx = maxStart;
+      if (reflectionBookPageIdx < 0) reflectionBookPageIdx = 0;
+
+      const leftItem = filtered[reflectionBookPageIdx];
+      const rightItem = isSpread ? filtered[reflectionBookPageIdx + 1] : null;
+      const hasPrev = reflectionBookPageIdx > 0;
+      const hasNext = reflectionBookPageIdx + step < filtered.length;
+
+      const renderSinglePageHtml = (item, pageNum, side) => {
+        if (!item) {
+          return `
+            <div class="flipbook-page flipbook-page-right p-5 sm:p-7 flex flex-col items-center justify-center text-center gap-2 text-muted-theme">
+              <div class="text-3xl opacity-45">🌿</div>
+              <p class="font-serif text-sm italic">Trang giấy mới đang chờ những lời cảm nhận tiếp theo của bạn…</p>
+            </div>
+          `;
+        }
+        const isBible = item.type === "bible";
+        const badgeCls = isBible ? "bg-indigo-500/10 text-indigo-600" : "bg-teal-500/10 text-teal-600";
+        const badgeText = isBible ? "📖 Kinh Thánh" : "✨ Mana";
+        const dateStr = item.updatedAt ? new Date(item.updatedAt).toLocaleDateString("vi-VN") : item.subtitle;
+
+        const sectionsHtml = [
+          item.obj ? `<div><div class="text-[10px] font-bold uppercase tracking-wider text-indigo-600/80 mb-0.5">1. Tóm tắt ý chính</div><p class="text-xs sm:text-[13px] leading-relaxed whitespace-pre-line">${escapeHtml(item.obj)}</p></div>` : "",
+          item.ref ? `<div><div class="text-[10px] font-bold uppercase tracking-wider text-violet-600/80 mb-0.5">2. Cảm nhận &amp; Điểm chạm</div><p class="text-xs sm:text-[13px] leading-relaxed whitespace-pre-line">${escapeHtml(item.ref)}</p></div>` : "",
+          item.act ? `<div><div class="text-[10px] font-bold uppercase tracking-wider text-emerald-600/80 mb-0.5">3. Hành động nhỏ</div><p class="text-xs sm:text-[13px] leading-relaxed whitespace-pre-line">${escapeHtml(item.act)}</p></div>` : ""
+        ].filter(Boolean).join("") || `<p class="text-xs sm:text-[13px] leading-relaxed whitespace-pre-line text-muted-theme">${escapeHtml(item.preview || "(Đã lưu nội dung)")}</p>`;
+
+        const cornerHtml = (side === "right" || (!isSpread && hasNext)) && hasNext
+          ? `<button type="button" data-flip-dir="next" title="Lật sang trang sau" class="page-corner-btn page-corner-right"></button>`
+          : ((side === "left" && hasPrev)
+            ? `<button type="button" data-flip-dir="prev" title="Lật về trang trước" class="page-corner-btn page-corner-left"></button>`
+            : "");
+
+        return `
+          <div class="flipbook-page ${side === "left" ? "flipbook-page-left border-b md:border-b-0 md:border-r border-amber-900/10" : "flipbook-page-right"} p-5 sm:p-7 flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2 pb-2 border-b border-amber-900/10">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${badgeCls}">${badgeText}</span>
+                  ${item.hasRevision ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-700">🪄 Có bản sửa</span>` : ""}
+                </div>
+                <span class="text-[11px] font-medium text-muted-theme">${escapeHtml(dateStr)}</span>
+              </div>
+              <h4 class="font-serif text-base sm:text-lg font-semibold leading-snug">${escapeHtml(item.title)}</h4>
+              <div class="space-y-2.5 max-h-[290px] overflow-y-auto pr-1">${sectionsHtml}</div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-amber-900/10 text-[11px]">
+              <button type="button" data-book-open-idx="${pageNum - 1}" class="text-indigo-600 font-semibold hover:underline">✏️ Mở sửa bài này</button>
+              <span class="text-muted-theme font-serif italic pr-6">Trang ${pageNum}</span>
+            </div>
+            ${cornerHtml}
+          </div>
+        `;
+      };
+
+      const animCls = flipDir === "next" ? "flip-anim-next" : (flipDir === "prev" ? "flip-anim-prev" : "");
+      const pageRangeLabel = isSpread && rightItem
+        ? `Trang ${reflectionBookPageIdx + 1}–${reflectionBookPageIdx + 2} / ${filtered.length}`
+        : `Trang ${reflectionBookPageIdx + 1} / ${filtered.length}`;
+
+      wrap.innerHTML = `
+        <div class="flipbook-stage">
+          <div class="flipbook-cover">
+            <div class="flipbook-ribbon" aria-hidden="true"></div>
+            <div class="flipbook-spread ${animCls} grid grid-cols-1 ${isSpread ? "md:grid-cols-2" : ""}">
+              ${renderSinglePageHtml(leftItem, reflectionBookPageIdx + 1, "left")}
+              ${isSpread ? renderSinglePageHtml(rightItem, reflectionBookPageIdx + 2, "right") : ""}
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2 px-1">
+          <button type="button" id="flipBookPrevBtn" ${hasPrev ? "" : "disabled"} class="px-3.5 py-2 rounded-xl surface-subtle border text-xs font-semibold transition flex items-center gap-1.5 ${hasPrev ? "hover:border-indigo-400 active:scale-95" : "opacity-40 cursor-not-allowed"}">
+            <span>←</span>
+            <span>Lật trang trước</span>
+          </button>
+          <span class="text-xs font-serif font-semibold text-muted-theme">${pageRangeLabel}</span>
+          <button type="button" id="flipBookNextBtn" ${hasNext ? "" : "disabled"} class="px-3.5 py-2 rounded-xl surface-subtle border text-xs font-semibold transition flex items-center gap-1.5 ${hasNext ? "hover:border-indigo-400 active:scale-95" : "opacity-40 cursor-not-allowed"}">
+            <span>Lật trang sau</span>
+            <span>→</span>
+          </button>
+        </div>
+      `;
+
+      const goFlip = (dir) => {
+        if (dir === "next" && hasNext) {
+          reflectionBookPageIdx += step;
+          renderReflectionFlipbook(filtered, "next");
+        } else if (dir === "prev" && hasPrev) {
+          reflectionBookPageIdx = Math.max(0, reflectionBookPageIdx - step);
+          renderReflectionFlipbook(filtered, "prev");
+        }
+      };
+
+      document.getElementById("flipBookPrevBtn")?.addEventListener("click", () => goFlip("prev"));
+      document.getElementById("flipBookNextBtn")?.addEventListener("click", () => goFlip("next"));
+      wrap.querySelectorAll("[data-flip-dir]").forEach(btn => {
+        btn.addEventListener("click", () => goFlip(btn.getAttribute("data-flip-dir")));
+      });
+      wrap.querySelectorAll("[data-book-open-idx]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.getAttribute("data-book-open-idx"));
+          if (filtered[idx]) openReflectionItemForEdit(filtered[idx]);
+        });
+      });
+    }
+
     function renderSummaryReflectionsList() {
       const container = document.getElementById("summaryReflectionsList");
+      const bookWrap = document.getElementById("reflectionFlipbookWrap");
       if (!container) return;
 
       document.querySelectorAll(".ref-filter-btn").forEach(btn => {
@@ -4291,11 +4544,25 @@
           ? "ref-filter-btn px-2.5 py-1 rounded-lg font-medium transition bg-indigo-600 text-white"
           : "ref-filter-btn px-2.5 py-1 rounded-lg font-medium transition hover:opacity-80";
       });
+      document.querySelectorAll(".ref-view-btn").forEach(btn => {
+        const active = btn.getAttribute("data-ref-view") === summaryRefViewMode;
+        btn.className = active
+          ? "ref-view-btn px-2.5 py-1 rounded-lg font-medium transition bg-indigo-600 text-white"
+          : "ref-view-btn px-2.5 py-1 rounded-lg font-medium transition hover:opacity-80";
+      });
 
       const allItems = getFilledReflectionsList();
       const filtered = summaryRefFilter === "all"
         ? allItems
         : allItems.filter(item => item.type === summaryRefFilter);
+
+      if (bookWrap) bookWrap.classList.toggle("hidden", summaryRefViewMode !== "book");
+      container.classList.toggle("hidden", summaryRefViewMode !== "list");
+
+      if (summaryRefViewMode === "book") {
+        renderReflectionFlipbook(filtered, "");
+        return;
+      }
 
       if (filtered.length === 0) {
         container.innerHTML = `
@@ -6573,6 +6840,13 @@
       document.querySelectorAll(".ref-filter-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           summaryRefFilter = btn.getAttribute("data-ref-filter");
+          reflectionBookPageIdx = 0;
+          renderSummaryReflectionsList();
+        });
+      });
+      document.querySelectorAll(".ref-view-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          summaryRefViewMode = btn.getAttribute("data-ref-view") || "book";
           renderSummaryReflectionsList();
         });
       });
