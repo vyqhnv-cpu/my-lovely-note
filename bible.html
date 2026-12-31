@@ -321,14 +321,19 @@
     }
     .flipbook-page {
       position: relative;
-      min-height: 370px;
+      min-height: 440px;
       background-image: repeating-linear-gradient(
         to bottom,
         transparent 0px,
-        transparent 27px,
-        rgba(92, 125, 107, 0.08) 28px
+        transparent 29px,
+        rgba(92, 125, 107, 0.08) 30px
       );
       background-position: 0 14px;
+    }
+    @media (min-width: 1024px) {
+      .flipbook-page {
+        min-height: 540px;
+      }
     }
     .flipbook-page-left {
       box-shadow: inset -18px 0 24px -18px rgba(60, 48, 32, 0.22);
@@ -898,7 +903,7 @@
             <p class="text-xs text-muted-theme mt-0.5">Xếp hạng theo số lần bạn hoàn thành / mở đọc lại — bấm để mở đọc ngay</p>
           </div>
         </div>
-        <div id="mostRereadList" class="flex flex-col gap-2.5"></div>
+        <div id="mostRereadList" class="flex flex-col gap-1.5"></div>
       </div>
 
       <div class="lg:col-span-5 flex flex-col gap-5">
@@ -4275,17 +4280,15 @@
             const [bId, ch] = item.key.split(":");
             const b = getBookById(Number(bId));
             return `
-              <button data-sum-book="${bId}" data-sum-ch="${ch}" class="sum-jump-btn w-full text-left p-3 rounded-xl surface-subtle border border-theme hover:border-indigo-400 transition flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
-                  <span class="w-6 h-6 rounded-lg bg-indigo-500/10 text-indigo-600 text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
-                  <div class="truncate">
-                    <div class="text-sm font-semibold truncate">${escapeHtml(b.vi)} ${ch}</div>
-                    <div class="text-[11px] text-muted-theme">${escapeHtml(b.en)} ${ch} • ${escapeHtml(b.g)}</div>
-                  </div>
+              <button data-sum-book="${bId}" data-sum-ch="${ch}" class="sum-jump-btn w-full text-left py-1.5 px-2.5 rounded-xl surface-subtle border border-theme hover:border-indigo-400 transition flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-5 h-5 rounded-md bg-indigo-500/10 text-indigo-600 text-[11px] font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+                  <span class="text-xs sm:text-[13px] font-semibold truncate">${escapeHtml(b.vi)} ${ch}</span>
+                  <span class="hidden sm:inline text-[11px] text-muted-theme truncate">· ${escapeHtml(b.en)} ${ch}</span>
                 </div>
-                <div class="text-right shrink-0">
-                  <div class="text-xs font-bold text-indigo-600">${item.reads} lần hoàn thành</div>
-                  <div class="text-[10px] text-muted-theme">${item.opens} lượt mở</div>
+                <div class="flex items-center gap-1.5 shrink-0 text-[11px] whitespace-nowrap">
+                  <span class="font-semibold text-indigo-600">${item.reads} xong</span>
+                  <span class="text-muted-theme opacity-75">· ${item.opens} mở</span>
                 </div>
               </button>
             `;
@@ -4423,7 +4426,8 @@
         return;
       }
 
-      const isSpread = window.innerWidth >= 768;
+      // Trên điện thoại & tablet dọc (< 1024px) hiển thị 1 trang sổ lớn rộng thoáng; Desktop (>= 1024px) mở đôi 2 trang lớn
+      const isSpread = window.innerWidth >= 1024;
       const step = isSpread ? 2 : 1;
       const maxStart = Math.max(0, Math.floor((filtered.length - 1) / step) * step);
       if (reflectionBookPageIdx > maxStart) reflectionBookPageIdx = maxStart;
@@ -4437,9 +4441,9 @@
       const renderSinglePageHtml = (item, pageNum, side) => {
         if (!item) {
           return `
-            <div class="flipbook-page flipbook-page-right p-5 sm:p-7 flex flex-col items-center justify-center text-center gap-2 text-muted-theme">
-              <div class="text-3xl opacity-45">🌿</div>
-              <p class="font-serif text-sm italic">Trang giấy mới đang chờ những lời cảm nhận tiếp theo của bạn…</p>
+            <div class="flipbook-page flipbook-page-right p-6 sm:p-8 lg:p-9 flex flex-col items-center justify-center text-center gap-2 text-muted-theme">
+              <div class="text-4xl opacity-45">🌿</div>
+              <p class="font-serif text-base italic">Trang giấy mới đang chờ những lời cảm nhận tiếp theo của bạn…</p>
             </div>
           `;
         }
@@ -4449,10 +4453,10 @@
         const dateStr = item.updatedAt ? new Date(item.updatedAt).toLocaleDateString("vi-VN") : item.subtitle;
 
         const sectionsHtml = [
-          item.obj ? `<div><div class="text-[10px] font-bold uppercase tracking-wider text-indigo-600/80 mb-0.5">1. Tóm tắt ý chính</div><p class="text-xs sm:text-[13px] leading-relaxed whitespace-pre-line">${escapeHtml(item.obj)}</p></div>` : "",
-          item.ref ? `<div><div class="text-[10px] font-bold uppercase tracking-wider text-violet-600/80 mb-0.5">2. Cảm nhận &amp; Điểm chạm</div><p class="text-xs sm:text-[13px] leading-relaxed whitespace-pre-line">${escapeHtml(item.ref)}</p></div>` : "",
-          item.act ? `<div><div class="text-[10px] font-bold uppercase tracking-wider text-emerald-600/80 mb-0.5">3. Hành động nhỏ</div><p class="text-xs sm:text-[13px] leading-relaxed whitespace-pre-line">${escapeHtml(item.act)}</p></div>` : ""
-        ].filter(Boolean).join("") || `<p class="text-xs sm:text-[13px] leading-relaxed whitespace-pre-line text-muted-theme">${escapeHtml(item.preview || "(Đã lưu nội dung)")}</p>`;
+          item.obj ? `<div><div class="text-[11px] font-bold uppercase tracking-wider text-indigo-600/85 mb-1">1. Tóm tắt ý chính</div><p class="text-sm sm:text-[15px] leading-[1.82] whitespace-pre-line">${escapeHtml(item.obj)}</p></div>` : "",
+          item.ref ? `<div><div class="text-[11px] font-bold uppercase tracking-wider text-violet-600/85 mb-1">2. Cảm nhận &amp; Điểm chạm</div><p class="text-sm sm:text-[15px] leading-[1.82] whitespace-pre-line">${escapeHtml(item.ref)}</p></div>` : "",
+          item.act ? `<div><div class="text-[11px] font-bold uppercase tracking-wider text-emerald-600/85 mb-1">3. Hành động nhỏ</div><p class="text-sm sm:text-[15px] leading-[1.82] whitespace-pre-line">${escapeHtml(item.act)}</p></div>` : ""
+        ].filter(Boolean).join("") || `<p class="text-sm sm:text-[15px] leading-[1.82] whitespace-pre-line text-muted-theme">${escapeHtml(item.preview || "(Đã lưu nội dung)")}</p>`;
 
         const cornerHtml = (side === "right" || (!isSpread && hasNext)) && hasNext
           ? `<button type="button" data-flip-dir="next" title="Lật sang trang sau" class="page-corner-btn page-corner-right"></button>`
@@ -4461,21 +4465,21 @@
             : "");
 
         return `
-          <div class="flipbook-page ${side === "left" ? "flipbook-page-left border-b md:border-b-0 md:border-r border-amber-900/10" : "flipbook-page-right"} p-5 sm:p-7 flex flex-col justify-between gap-4">
-            <div class="space-y-3">
-              <div class="flex items-center justify-between gap-2 pb-2 border-b border-amber-900/10">
+          <div class="flipbook-page ${side === "left" ? "flipbook-page-left border-b lg:border-b-0 lg:border-r border-amber-900/10" : "flipbook-page-right"} p-5 sm:p-8 lg:p-9 flex flex-col justify-between gap-5">
+            <div class="space-y-3.5">
+              <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-amber-900/10">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${badgeCls}">${badgeText}</span>
-                  ${item.hasRevision ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-700">🪄 Có bản sửa</span>` : ""}
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${badgeCls}">${badgeText}</span>
+                  ${item.hasRevision ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-700">🪄 Có bản sửa</span>` : ""}
                 </div>
-                <span class="text-[11px] font-medium text-muted-theme">${escapeHtml(dateStr)}</span>
+                <span class="text-xs font-medium text-muted-theme">${escapeHtml(dateStr)}</span>
               </div>
-              <h4 class="font-serif text-base sm:text-lg font-semibold leading-snug">${escapeHtml(item.title)}</h4>
-              <div class="space-y-2.5 max-h-[290px] overflow-y-auto pr-1">${sectionsHtml}</div>
+              <h4 class="font-serif text-lg sm:text-xl font-semibold leading-snug">${escapeHtml(item.title)}</h4>
+              <div class="space-y-3.5 max-h-[430px] overflow-y-auto pr-1.5">${sectionsHtml}</div>
             </div>
-            <div class="flex items-center justify-between gap-2 pt-2 border-t border-amber-900/10 text-[11px]">
+            <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-amber-900/10 text-xs">
               <button type="button" data-book-open-idx="${pageNum - 1}" class="text-indigo-600 font-semibold hover:underline">✏️ Mở sửa bài này</button>
-              <span class="text-muted-theme font-serif italic pr-6">Trang ${pageNum}</span>
+              <span class="text-muted-theme font-serif italic pr-8">Trang ${pageNum}</span>
             </div>
             ${cornerHtml}
           </div>
@@ -4491,7 +4495,7 @@
         <div class="flipbook-stage">
           <div class="flipbook-cover">
             <div class="flipbook-ribbon" aria-hidden="true"></div>
-            <div class="flipbook-spread ${animCls} grid grid-cols-1 ${isSpread ? "md:grid-cols-2" : ""}">
+            <div class="flipbook-spread ${animCls} grid grid-cols-1 ${isSpread ? "lg:grid-cols-2" : ""}">
               ${renderSinglePageHtml(leftItem, reflectionBookPageIdx + 1, "left")}
               ${isSpread ? renderSinglePageHtml(rightItem, reflectionBookPageIdx + 2, "right") : ""}
             </div>
@@ -6691,6 +6695,9 @@
             document.getElementById("readingToolbar")?.classList.remove("toolbar-collapsed");
           }
           renderVerses();
+          if (activeMainTab === "summary" && summaryRefViewMode === "book") {
+            renderSummaryReflectionsList();
+          }
         }
       });
       document.getElementById("openHistoryBtn")?.addEventListener("click", openHistoryModal);
@@ -6811,6 +6818,9 @@
           saveState();
           applyAppearanceSettings();
           renderVerses();
+          if (activeMainTab === "summary" && summaryRefViewMode === "book") {
+            renderSummaryReflectionsList();
+          }
         });
       });
       document.getElementById("audioToggleBtn")?.addEventListener("click", toggleSpeakEnglish);
@@ -7203,6 +7213,9 @@
           saveState();
           applyAppearanceSettings();
           renderVerses();
+          if (activeMainTab === "summary" && summaryRefViewMode === "book") {
+            renderSummaryReflectionsList();
+          }
         });
       });
 
