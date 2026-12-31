@@ -220,7 +220,7 @@
       animation: blessingParticleFly 1.45s cubic-bezier(0.2, 0.8, 0.25, 1) forwards;
     }
 
-    /* Chế độ Đọc Tập Trung (Focus Reading Mode) */
+    /* Chế độ Đọc Tập Trung (Focus Reading Mode) — rộng thoáng cả khi mở lẫn khi đóng Sổ tay O-I-A */
     body.focus-reading-mode header,
     body.focus-reading-mode #chapterBannerCard,
     body.focus-reading-mode #relatedLinksBar,
@@ -229,11 +229,21 @@
       display: none !important;
     }
     body.focus-reading-mode #readingWorkspace {
-      max-width: 780px !important;
-      padding-top: 1.5rem !important;
+      max-width: 1240px !important;
+      padding-top: 3.25rem !important;
     }
-    body.focus-reading-mode #exitFocusModeBtn {
-      display: inline-flex !important;
+    body.focus-reading-mode #readingColumn {
+      max-width: 820px;
+      margin-left: auto;
+      margin-right: auto;
+      width: 100%;
+    }
+    body.focus-reading-mode #journalPanel > div {
+      top: 3.25rem !important;
+      max-height: calc(100vh - 4.5rem) !important;
+    }
+    body.focus-reading-mode #focusModeControls {
+      display: flex !important;
     }
 
     /* Giỏ Bánh Ma-na từ Trời (Xuất Ê-díp-tô 16) & 66 Ngọn Đèn Lời Chúa (Thi Thiên 119:105) */
@@ -306,11 +316,17 @@
 <body data-theme="sepia" class="font-sans antialiased min-h-screen flex flex-col selection:bg-emerald-200 selection:text-emerald-900">
   <!-- Thanh tiến độ đọc siêu mảnh 2.5px -->
   <div id="readingProgressBar" aria-hidden="true"></div>
-  <!-- Nút thoát Chế độ Đọc Tập Trung -->
-  <button id="exitFocusModeBtn" type="button" class="hidden fixed top-3 right-3 z-50 px-3 py-1.5 rounded-xl surface-card border shadow-md text-xs font-semibold items-center gap-1.5 backdrop-blur-md">
-    <span>✕</span>
-    <span>Thoát tập trung</span>
-  </button>
+  <!-- Thanh nút nổi gọn ở Chế độ Đọc Tập Trung (Ẩn/Hiện Sổ tay + Thoát) -->
+  <div id="focusModeControls" class="hidden fixed top-3 right-3 z-50 items-center gap-2">
+    <button id="focusToggleJournalBtn" type="button" class="px-3 py-1.5 rounded-xl surface-card border shadow-md text-xs font-semibold flex items-center gap-1.5 backdrop-blur-md hover:border-indigo-400 transition">
+      <span>✍️</span>
+      <span>Ẩn/Hiện Sổ tay</span>
+    </button>
+    <button id="exitFocusModeBtn" type="button" class="px-3 py-1.5 rounded-xl surface-card border shadow-md text-xs font-semibold flex items-center gap-1.5 backdrop-blur-md hover:border-rose-400 transition">
+      <span>✕</span>
+      <span>Thoát tập trung</span>
+    </button>
+  </div>
 
   <!-- Top Navigation Header (Gọn gàng: Menu trái + Chọn sách + 2 tab chính Đọc KT / Mana + Đồng bộ) -->
   <header class="sticky top-0 z-30 surface-card border-b backdrop-blur-md bg-opacity-90">
@@ -6363,7 +6379,10 @@
       // Focus Reading Mode (🧘 Tập trung) & 2.5px Reading Progress Bar
       document.getElementById("toggleFocusModeBtn")?.addEventListener("click", () => {
         document.body.classList.add("focus-reading-mode");
-        showToast("🧘 Chế độ đọc tập trung — bấm góc phải trên để thoát");
+        showToast("🧘 Chế độ đọc tập trung — bạn có thể ẩn/hiện Sổ tay ở góc phải trên");
+      });
+      document.getElementById("focusToggleJournalBtn")?.addEventListener("click", () => {
+        toggleJournalPanel();
       });
       document.getElementById("exitFocusModeBtn")?.addEventListener("click", () => {
         document.body.classList.remove("focus-reading-mode");
