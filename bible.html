@@ -6113,6 +6113,211 @@
       openModal("syncModal");
     }
 
+    // ==================== GIỎ BÁNH MA-NA TỪ TRỜI (XUẤT Ê-DÍP-TÔ 16) ====================
+    let manaBasketPage = 0;
+    const MANA_BASKET_SPOTS = [
+      { x: 785, y: 632 }, { x: 718, y: 638 }, { x: 854, y: 636 }, { x: 654, y: 626 },
+      { x: 918, y: 624 }, { x: 752, y: 604 }, { x: 822, y: 604 }, { x: 686, y: 600 },
+      { x: 888, y: 598 }, { x: 624, y: 594 }, { x: 948, y: 592 }, { x: 786, y: 576 },
+      { x: 718, y: 574 }, { x: 854, y: 574 }, { x: 660, y: 568 }, { x: 916, y: 566 },
+      { x: 752, y: 660 }, { x: 822, y: 660 }, { x: 686, y: 656 }, { x: 888, y: 654 },
+      { x: 786, y: 548 }, { x: 724, y: 548 }, { x: 848, y: 548 }, { x: 596, y: 616 },
+      { x: 974, y: 614 }, { x: 636, y: 648 }, { x: 936, y: 646 }, { x: 754, y: 546 },
+      { x: 818, y: 546 }, { x: 786, y: 664 }
+    ];
+
+    function renderManaBasketScene() {
+      const canvas = document.getElementById("manaBasketCanvas");
+      const footer = document.getElementById("manaBasketFooter");
+      const badge = document.getElementById("manaBasketCountBadge");
+      if (!canvas || !footer) return;
+
+      const allEntries = Object.values(state.manaEntries || {})
+        .filter(e => e && (e.done || (e.content || "").trim() || (e.obj || "").trim() || (e.ref || "").trim() || (e.title || "").trim()))
+        .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+
+      const doneCount = allEntries.filter(e => e.done).length;
+      if (badge) badge.textContent = `${doneCount} bánh hoàn thành · ${allEntries.length} bài`;
+
+      const perPage = MANA_BASKET_SPOTS.length;
+      const totalPages = Math.max(1, Math.ceil(allEntries.length / perPage));
+      if (manaBasketPage >= totalPages) manaBasketPage = 0;
+      const startIdx = manaBasketPage * perPage;
+      const visible = allEntries.slice(startIdx, startIdx + perPage);
+
+      const skyFlakes = [
+        { x: 880, y: 120, r: 5.5, d: "0s", dur: "6.8s" },
+        { x: 980, y: 80,  r: 4.5, d: "1.4s", dur: "7.4s" },
+        { x: 760, y: 150, r: 5,   d: "2.6s", dur: "6.5s" },
+        { x: 1080, y: 110, r: 4,  d: "3.8s", dur: "7.8s" },
+        { x: 820, y: 90,  r: 6,   d: "4.9s", dur: "6.9s" },
+        { x: 930, y: 160, r: 4.8, d: "5.7s", dur: "7.1s" },
+        { x: 700, y: 130, r: 4.2, d: "0.8s", dur: "8.0s" }
+      ].map(f => `
+        <g class="manna-sky-flake" style="animation-delay:${f.d}; animation-duration:${f.dur};">
+          <circle cx="${f.x}" cy="${f.y}" r="${f.r * 2.2}" fill="#FFF2B8" opacity="0.32" />
+          <circle cx="${f.x}" cy="${f.y}" r="${f.r}" fill="#FFFDF2" stroke="#F4D37A" stroke-width="1.2" />
+        </g>
+      `).join("");
+
+      const loavesSvg = visible.map((e, idx) => {
+        const pt = MANA_BASKET_SPOTS[idx];
+        const isCur = e.id === state.currentManaId;
+        const isDone = Boolean(e.done);
+        const label = `${e.title || "Mana"} (${e.date || ""})${isDone ? " ✓" : " (đang viết)"}`;
+        return `
+          <g class="manna-loaf-node ${isDone ? "is-done" : ""}" data-basket-mana-id="${e.id}">
+            <title>🍞 ${escapeHtml(label)}</title>
+            ${isDone ? `<ellipse cx="${pt.x}" cy="${pt.y + 2}" rx="34" ry="20" fill="url(#mannaAuraGrad)" opacity="0.72" />` : ""}
+            <ellipse cx="${pt.x}" cy="${pt.y}" rx="27" ry="15" fill="${isDone ? "url(#mannaBreadDoneGrad)" : "url(#mannaBreadDraftGrad)"}" stroke="${isCur ? "#FFFFFF" : "#A6732C"}" stroke-width="${isCur ? 2.6 : 1.4}" />
+            <path d="M${pt.x - 12} ${pt.y - 4} Q${pt.x} ${pt.y - 9} ${pt.x + 12} ${pt.y - 4}" stroke="#FFF7DC" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.82" />
+            <ellipse cx="${pt.x - 8}" cy="${pt.y - 5}" rx="8" ry="3.5" fill="#FFFFFF" opacity="0.45" />
+          </g>
+        `;
+      }).join("");
+
+      canvas.innerHTML = `
+        <div class="relative w-full aspect-video max-h-[340px] overflow-hidden">
+          <img src="/assets/mana-basket-meadow.jpg" alt="Đồng Cỏ Sương Mai và Giỏ Bánh Ma-na từ Trời" class="w-full h-full object-cover block select-none" loading="eager" />
+          <svg viewBox="0 0 1600 900" class="absolute inset-0 w-full h-full select-none" role="img" aria-label="Giỏ Bánh Ma-na tương tác">
+            <defs>
+              <radialGradient id="mannaAuraGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#FFE9A3" stop-opacity="0.95" />
+                <stop offset="100%" stop-color="#E5A93B" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="mannaBreadDoneGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#FFF2C2" />
+                <stop offset="55%" stop-color="#E8B858" />
+                <stop offset="100%" stop-color="#B87F2A" />
+              </linearGradient>
+              <linearGradient id="mannaBreadDraftGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#FDF9EC" />
+                <stop offset="100%" stop-color="#D9C8A6" />
+              </linearGradient>
+            </defs>
+            ${skyFlakes}
+            ${loavesSvg}
+          </svg>
+          <div class="absolute top-3 left-3 rounded-xl px-3 py-1 text-[11px] font-semibold bg-white/85 text-stone-800 backdrop-blur-md border border-white/60 shadow-sm">
+            ✨ Hạt Ma-na rơi từ trời hóa thành bánh trong giỏ — bấm vào từng chiếc bánh để mở bài ngày đó
+          </div>
+        </div>
+      `;
+
+      footer.innerHTML = `
+        <span>🍞 <strong>Bánh vàng tỏa sáng:</strong> Đã hoàn thành · 🥟 <strong>Bánh kem nhạt:</strong> Đang viết dở</span>
+        ${totalPages > 1 ? `<button type="button" id="manaBasketNextPageBtn" class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-700 font-semibold">🔄 Giỏ ${manaBasketPage + 1}/${totalPages}</button>` : ""}
+      `;
+
+      canvas.querySelectorAll(".manna-loaf-node").forEach(node => {
+        node.addEventListener("click", () => {
+          const id = node.getAttribute("data-basket-mana-id");
+          if (id && state.manaEntries[id]) {
+            state.currentManaId = id;
+            saveState(false);
+            renderManaWorkspace();
+            document.getElementById("manaTitleInput")?.scrollIntoView({ behavior: "smooth", block: "center" });
+            showToast(`🍞 Đã mở bài Mana: ${state.manaEntries[id].title || state.manaEntries[id].date}`);
+          }
+        });
+      });
+
+      document.getElementById("manaBasketNextPageBtn")?.addEventListener("click", () => {
+        manaBasketPage = (manaBasketPage + 1) % totalPages;
+        renderManaBasketScene();
+      });
+    }
+
+    // ==================== 66 NGỌN ĐÈN LỜI CHÚA (THI THIÊN 119:105) ====================
+    function renderBible66LampsMap() {
+      const container = document.getElementById("bible66LampsContainer");
+      const badge = document.getElementById("lampsLitSummaryBadge");
+      if (!container) return;
+
+      const readSet = new Set(state.readChapters || []);
+      let litBooks = 0;
+      let fullBooks = 0;
+
+      const renderTestamentGroup = (title, books) => {
+        const cells = books.map(b => {
+          let readInBook = 0;
+          for (let c = 1; c <= b.ch; c++) {
+            if (readSet.has(`${b.id}:${c}`)) readInBook++;
+          }
+          const isFull = readInBook >= b.ch;
+          const isPartial = readInBook > 0 && !isFull;
+          if (readInBook > 0) litBooks++;
+          if (isFull) fullBooks++;
+
+          const cls = isFull
+            ? "border-amber-400/70 bg-amber-500/15 text-amber-800 dark:text-amber-200 shadow-sm"
+            : (isPartial
+              ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200"
+              : "border-theme surface-subtle text-muted-theme opacity-75 hover:opacity-100");
+          const iconHtml = isFull
+            ? `<span class="lamp-flame-live text-sm">🕯️</span>`
+            : (isPartial ? `<span class="text-xs">✨</span>` : `<span class="text-[11px] opacity-45">○</span>`);
+
+          return `
+            <button type="button" data-lamp-book-id="${b.id}" title="${escapeHtml(b.vi)} (${readInBook}/${b.ch} chương)" class="px-2 py-1.5 rounded-xl border text-left transition hover:border-indigo-400 flex items-center justify-between gap-1 ${cls}">
+              <span class="text-[11px] font-medium truncate">${escapeHtml(b.vi)}</span>
+              <span class="shrink-0 flex items-center gap-0.5 text-[10px] font-semibold">
+                ${iconHtml}
+                ${isPartial ? `<span>${readInBook}/${b.ch}</span>` : ""}
+              </span>
+            </button>
+          `;
+        }).join("");
+
+        return `
+          <div class="space-y-2">
+            <div class="text-[11px] font-semibold uppercase tracking-wide text-muted-theme">${title}</div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-1.5">${cells}</div>
+          </div>
+        `;
+      };
+
+      const otBooks = BIBLE_BOOKS.filter(b => b.id <= 39);
+      const ntBooks = BIBLE_BOOKS.filter(b => b.id >= 40);
+      container.innerHTML =
+        renderTestamentGroup("📜 Cựu Ước (39 sách)", otBooks) +
+        renderTestamentGroup("🕊️ Tân Ước (27 sách)", ntBooks);
+
+      if (badge) {
+        badge.textContent = `${litBooks}/66 sách đã mở đèn · ${fullBooks} sách sáng trọn vẹn 🕯️`;
+      }
+
+      container.querySelectorAll("[data-lamp-book-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const bid = Number(btn.getAttribute("data-lamp-book-id"));
+          if (!bid) return;
+          switchMainTab("read");
+          loadChapter(bid, 1);
+        });
+      });
+    }
+
+    // Hiệu ứng ánh sáng chúc mừng siêu nhẹ (0 KB — CSS thuần)
+    function triggerBlessingBurst() {
+      const glyphs = ["✨", "⭐", "🌸", "💛", "🌿", "✨"];
+      const cx = Math.round(window.innerWidth * 0.5);
+      const cy = Math.round(window.innerHeight * 0.62);
+      for (let i = 0; i < 14; i++) {
+        const el = document.createElement("span");
+        el.className = "blessing-particle";
+        el.textContent = glyphs[i % glyphs.length];
+        const angle = (Math.PI * 2 * i) / 14 + (Math.random() * 0.35 - 0.17);
+        const dist = 75 + Math.random() * 115;
+        el.style.left = `${cx}px`;
+        el.style.top = `${cy}px`;
+        el.style.setProperty("--tx", `${Math.round(Math.cos(angle) * dist)}px`);
+        el.style.setProperty("--ty", `${Math.round(Math.sin(angle) * dist - 45)}px`);
+        el.style.setProperty("--rot", `${Math.round(Math.random() * 140 - 70)}deg`);
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1550);
+      }
+    }
+
     function bindEvents() {
       // Header & Navigation Controls
       document.getElementById("openBookModalBtn")?.addEventListener("click", () => {
@@ -6148,222 +6353,12 @@
       document.getElementById("mobilePrevBtn")?.addEventListener("click", goPrevChapter);
       document.getElementById("mobileNextBtn")?.addEventListener("click", goNextChapter);
       document.getElementById("mobileOpenJournalBtn")?.addEventListener("click", () => toggleJournalPanel(true));
-
-      // ==================== GIỎ BÁNH MA-NA TỪ TRỜI (XUẤT Ê-DÍP-TÔ 16) ====================
-      let manaBasketPage = 0;
-      const MANA_BASKET_SPOTS = [
-        { x: 785, y: 632 }, { x: 718, y: 638 }, { x: 854, y: 636 }, { x: 654, y: 626 },
-        { x: 918, y: 624 }, { x: 752, y: 604 }, { x: 822, y: 604 }, { x: 686, y: 600 },
-        { x: 888, y: 598 }, { x: 624, y: 594 }, { x: 948, y: 592 }, { x: 786, y: 576 },
-        { x: 718, y: 574 }, { x: 854, y: 574 }, { x: 660, y: 568 }, { x: 916, y: 566 },
-        { x: 752, y: 660 }, { x: 822, y: 660 }, { x: 686, y: 656 }, { x: 888, y: 654 },
-        { x: 786, y: 548 }, { x: 724, y: 548 }, { x: 848, y: 548 }, { x: 596, y: 616 },
-        { x: 974, y: 614 }, { x: 636, y: 648 }, { x: 936, y: 646 }, { x: 754, y: 546 },
-        { x: 818, y: 546 }, { x: 786, y: 664 }
-      ];
-
-      function renderManaBasketScene() {
-        const canvas = document.getElementById("manaBasketCanvas");
-        const footer = document.getElementById("manaBasketFooter");
-        const badge = document.getElementById("manaBasketCountBadge");
-        if (!canvas || !footer) return;
-
-        const allEntries = Object.values(state.manaEntries || {})
-          .filter(e => e && (e.done || (e.content || "").trim() || (e.obj || "").trim() || (e.ref || "").trim() || (e.title || "").trim()))
-          .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
-
-        const doneCount = allEntries.filter(e => e.done).length;
-        if (badge) badge.textContent = `${doneCount} bánh hoàn thành · ${allEntries.length} bài`;
-
-        const perPage = MANA_BASKET_SPOTS.length;
-        const totalPages = Math.max(1, Math.ceil(allEntries.length / perPage));
-        if (manaBasketPage >= totalPages) manaBasketPage = 0;
-        const startIdx = manaBasketPage * perPage;
-        const visible = allEntries.slice(startIdx, startIdx + perPage);
-
-        // Những hạt Ma-na từ trời rơi nhẹ theo tia nắng xuống thẳng chiếc giỏ
-        const skyFlakes = [
-          { x: 880, y: 120, r: 5.5, d: "0s", dur: "6.8s" },
-          { x: 980, y: 80,  r: 4.5, d: "1.4s", dur: "7.4s" },
-          { x: 760, y: 150, r: 5,   d: "2.6s", dur: "6.5s" },
-          { x: 1080, y: 110, r: 4,  d: "3.8s", dur: "7.8s" },
-          { x: 820, y: 90,  r: 6,   d: "4.9s", dur: "6.9s" },
-          { x: 930, y: 160, r: 4.8, d: "5.7s", dur: "7.1s" },
-          { x: 700, y: 130, r: 4.2, d: "0.8s", dur: "8.0s" }
-        ].map(f => `
-          <g class="manna-sky-flake" style="animation-delay:${f.d}; animation-duration:${f.dur};">
-            <circle cx="${f.x}" cy="${f.y}" r="${f.r * 2.2}" fill="#FFF2B8" opacity="0.32" />
-            <circle cx="${f.x}" cy="${f.y}" r="${f.r}" fill="#FFFDF2" stroke="#F4D37A" stroke-width="1.2" />
-          </g>
-        `).join("");
-
-        // Các chiếc bánh Ma-na vàng mật ong nằm gọn trên khăn vải trong giỏ
-        const loavesSvg = visible.map((e, idx) => {
-          const pt = MANA_BASKET_SPOTS[idx];
-          const isCur = e.id === state.currentManaId;
-          const isDone = Boolean(e.done);
-          const label = `${e.title || "Mana"} (${e.date || ""})${isDone ? " ✓" : " (đang viết)"}`;
-          return `
-            <g class="manna-loaf-node ${isDone ? "is-done" : ""}" data-basket-mana-id="${e.id}">
-              <title>🍞 ${escapeHtml(label)}</title>
-              ${isDone ? `<ellipse cx="${pt.x}" cy="${pt.y + 2}" rx="34" ry="20" fill="url(#mannaAuraGrad)" opacity="0.72" />` : ""}
-              <!-- Chiếc bánh Ma-na nướng vàng ấm mềm mại -->
-              <ellipse cx="${pt.x}" cy="${pt.y}" rx="27" ry="15" fill="${isDone ? "url(#mannaBreadDoneGrad)" : "url(#mannaBreadDraftGrad)"}" stroke="${isCur ? "#FFFFFF" : "#A6732C"}" stroke-width="${isCur ? 2.6 : 1.4}" />
-              <!-- Vệt rạch bánh & ánh mật ong -->
-              <path d="M${pt.x - 12} ${pt.y - 4} Q${pt.x} ${pt.y - 9} ${pt.x + 12} ${pt.y - 4}" stroke="#FFF7DC" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.82" />
-              <ellipse cx="${pt.x - 8}" cy="${pt.y - 5}" rx="8" ry="3.5" fill="#FFFFFF" opacity="0.45" />
-            </g>
-          `;
-        }).join("");
-
-        canvas.innerHTML = `
-          <div class="relative w-full aspect-video max-h-[340px] overflow-hidden">
-            <img src="/assets/mana-basket-meadow.jpg" alt="Đồng Cỏ Sương Mai và Giỏ Bánh Ma-na từ Trời" class="w-full h-full object-cover block select-none" loading="eager" />
-            <svg viewBox="0 0 1600 900" class="absolute inset-0 w-full h-full select-none" role="img" aria-label="Giỏ Bánh Ma-na tương tác">
-              <defs>
-                <radialGradient id="mannaAuraGrad" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#FFE9A3" stop-opacity="0.95" />
-                  <stop offset="100%" stop-color="#E5A93B" stop-opacity="0" />
-                </radialGradient>
-                <linearGradient id="mannaBreadDoneGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stop-color="#FFF2C2" />
-                  <stop offset="55%" stop-color="#E8B858" />
-                  <stop offset="100%" stop-color="#B87F2A" />
-                </linearGradient>
-                <linearGradient id="mannaBreadDraftGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stop-color="#FDF9EC" />
-                  <stop offset="100%" stop-color="#D9C8A6" />
-                </linearGradient>
-              </defs>
-              ${skyFlakes}
-              ${loavesSvg}
-            </svg>
-            <div class="absolute top-3 left-3 rounded-xl px-3 py-1 text-[11px] font-semibold bg-white/85 text-stone-800 backdrop-blur-md border border-white/60 shadow-sm">
-              ✨ Hạt Ma-na rơi từ trời hóa thành bánh trong giỏ — bấm vào từng chiếc bánh để mở bài ngày đó
-            </div>
-          </div>
-        `;
-
-        footer.innerHTML = `
-          <span>🍞 <strong>Bánh vàng tỏa sáng:</strong> Đã hoàn thành · 🥟 <strong>Bánh kem nhạt:</strong> Đang viết dở</span>
-          ${totalPages > 1 ? `<button type="button" id="manaBasketNextPageBtn" class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-700 font-semibold">🔄 Giỏ ${manaBasketPage + 1}/${totalPages}</button>` : ""}
-        `;
-
-        canvas.querySelectorAll(".manna-loaf-node").forEach(node => {
-          node.addEventListener("click", () => {
-            const id = node.getAttribute("data-basket-mana-id");
-            if (id && state.manaEntries[id]) {
-              state.currentManaId = id;
-              saveState(false);
-              renderManaWorkspace();
-              document.getElementById("manaTitleInput")?.scrollIntoView({ behavior: "smooth", block: "center" });
-              showToast(`🍞 Đã mở bài Mana: ${state.manaEntries[id].title || state.manaEntries[id].date}`);
-            }
-          });
-        });
-
-        document.getElementById("manaBasketNextPageBtn")?.addEventListener("click", () => {
-          manaBasketPage = (manaBasketPage + 1) % totalPages;
-          renderManaBasketScene();
-        });
-      }
-
-      // ==================== 66 NGỌN ĐÈN LỜI CHÚA (THI THIÊN 119:105) ====================
-      function renderBible66LampsMap() {
-        const container = document.getElementById("bible66LampsContainer");
-        const badge = document.getElementById("lampsLitSummaryBadge");
-        if (!container) return;
-
-        const readSet = new Set(state.readChapters || []);
-        let litBooks = 0;
-        let fullBooks = 0;
-
-        const renderTestamentGroup = (title, books) => {
-          const cells = books.map(b => {
-            let readInBook = 0;
-            for (let c = 1; c <= b.ch; c++) {
-              if (readSet.has(`${b.id}:${c}`)) readInBook++;
-            }
-            const isFull = readInBook >= b.ch;
-            const isPartial = readInBook > 0 && !isFull;
-            if (readInBook > 0) litBooks++;
-            if (isFull) fullBooks++;
-
-            const cls = isFull
-              ? "border-amber-400/70 bg-amber-500/15 text-amber-800 dark:text-amber-200 shadow-sm"
-              : (isPartial
-                ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200"
-                : "border-theme surface-subtle text-muted-theme opacity-75 hover:opacity-100");
-            const iconHtml = isFull
-              ? `<span class="lamp-flame-live text-sm">🕯️</span>`
-              : (isPartial ? `<span class="text-xs">✨</span>` : `<span class="text-[11px] opacity-45">○</span>`);
-
-            return `
-              <button type="button" data-lamp-book-id="${b.id}" title="${escapeHtml(b.vi)} (${readInBook}/${b.ch} chương)" class="px-2 py-1.5 rounded-xl border text-left transition hover:border-indigo-400 flex items-center justify-between gap-1 ${cls}">
-                <span class="text-[11px] font-medium truncate">${escapeHtml(b.vi)}</span>
-                <span class="shrink-0 flex items-center gap-0.5 text-[10px] font-semibold">
-                  ${iconHtml}
-                  ${isPartial ? `<span>${readInBook}/${b.ch}</span>` : ""}
-                </span>
-              </button>
-            `;
-          }).join("");
-
-          return `
-            <div class="space-y-2">
-              <div class="text-[11px] font-semibold uppercase tracking-wide text-muted-theme">${title}</div>
-              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-1.5">${cells}</div>
-            </div>
-          `;
-        };
-
-        const otBooks = BIBLE_BOOKS.filter(b => b.id <= 39);
-        const ntBooks = BIBLE_BOOKS.filter(b => b.id >= 40);
-        container.innerHTML =
-          renderTestamentGroup("📜 Cựu Ước (39 sách)", otBooks) +
-          renderTestamentGroup("🕊️ Tân Ước (27 sách)", ntBooks);
-
-        if (badge) {
-          badge.textContent = `${litBooks}/66 sách đã mở đèn · ${fullBooks} sách sáng trọn vẹn 🕯️`;
-        }
-
-        container.querySelectorAll("[data-lamp-book-id]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            const bid = Number(btn.getAttribute("data-lamp-book-id"));
-            if (!bid) return;
-            switchMainTab("read");
-            loadChapter(bid, 1);
-          });
-        });
-      }
-
       document.getElementById("toggleManaBasketBtn")?.addEventListener("click", function () {
         const wrap = document.getElementById("manaBasketSceneWrap");
         if (!wrap) return;
         const hidden = wrap.classList.toggle("hidden");
         this.textContent = hidden ? "Mở Giỏ Ma-na ▾" : "Thu gọn Giỏ ▴";
       });
-
-      // Hiệu ứng ánh sáng chúc mừng siêu nhẹ (0 KB — CSS thuần) khi hoàn thành cảm nhận / Mana / đọc chương
-      function triggerBlessingBurst() {
-        const glyphs = ["✨", "⭐", "🌸", "💛", "🌿", "✨"];
-        const cx = Math.round(window.innerWidth * 0.5);
-        const cy = Math.round(window.innerHeight * 0.62);
-        for (let i = 0; i < 14; i++) {
-          const el = document.createElement("span");
-          el.className = "blessing-particle";
-          el.textContent = glyphs[i % glyphs.length];
-          const angle = (Math.PI * 2 * i) / 14 + (Math.random() * 0.35 - 0.17);
-          const dist = 75 + Math.random() * 115;
-          el.style.left = `${cx}px`;
-          el.style.top = `${cy}px`;
-          el.style.setProperty("--tx", `${Math.round(Math.cos(angle) * dist)}px`);
-          el.style.setProperty("--ty", `${Math.round(Math.sin(angle) * dist - 45)}px`);
-          el.style.setProperty("--rot", `${Math.round(Math.random() * 140 - 70)}deg`);
-          document.body.appendChild(el);
-          setTimeout(() => el.remove(), 1550);
-        }
-      }
 
       // Focus Reading Mode (🧘 Tập trung) & 2.5px Reading Progress Bar
       document.getElementById("toggleFocusModeBtn")?.addEventListener("click", () => {
