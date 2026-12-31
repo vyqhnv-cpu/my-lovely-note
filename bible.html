@@ -148,6 +148,93 @@
       max-height: 120px;
       overflow: hidden;
     }
+
+    /* 2px Reading Progress Bar + Gentle Sunlight/Dew Banner Particles + Blessing Burst (0 KB CSS) */
+    #readingProgressBar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2.5px;
+      width: 0%;
+      z-index: 60;
+      background: linear-gradient(90deg, var(--accent), #E7C273);
+      transition: width 0.12s ease-out;
+      pointer-events: none;
+    }
+    .bible-art-banner {
+      position: relative;
+      overflow: hidden;
+    }
+    .bible-art-banner .banner-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      opacity: 0.92;
+    }
+    .bible-art-banner .banner-scrim {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(95deg, var(--bg-card) 30%, color-mix(in srgb, var(--bg-card) 78%, transparent) 66%, color-mix(in srgb, var(--bg-card) 34%, transparent) 100%);
+    }
+    @keyframes sunMoteDrift {
+      0%, 100% { transform: translate(0, 0) scale(0.85); opacity: 0.25; }
+      50%      { transform: translate(12px, -10px) scale(1.25); opacity: 0.9; }
+    }
+    @keyframes dewSparkleFall {
+      0%   { transform: translateY(-10px); opacity: 0; }
+      25%  { opacity: 0.85; }
+      85%  { opacity: 0.75; }
+      100% { transform: translateY(42px); opacity: 0; }
+    }
+    @keyframes blessingParticleFly {
+      0%   { transform: translate(0, 0) scale(0.5) rotate(0deg); opacity: 0; }
+      18%  { opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(1.1) rotate(var(--rot)); opacity: 0; }
+    }
+    .banner-mote {
+      position: absolute;
+      border-radius: 9999px;
+      pointer-events: none;
+      background: radial-gradient(circle, #FFF7D2 0%, rgba(231, 194, 115, 0) 72%);
+      animation: sunMoteDrift 4.8s ease-in-out infinite;
+    }
+    .banner-dew {
+      position: absolute;
+      width: 5px;
+      height: 7px;
+      border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+      pointer-events: none;
+      background: radial-gradient(circle at 35% 35%, #FFFFFF, #F4D88A);
+      box-shadow: 0 0 6px rgba(244, 216, 138, 0.8);
+      animation: dewSparkleFall 4.2s ease-in infinite;
+    }
+    .blessing-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 70;
+      font-size: 16px;
+      animation: blessingParticleFly 1.45s cubic-bezier(0.2, 0.8, 0.25, 1) forwards;
+    }
+
+    /* Chế độ Đọc Tập Trung (Focus Reading Mode) */
+    body.focus-reading-mode header,
+    body.focus-reading-mode #chapterBannerCard,
+    body.focus-reading-mode #relatedLinksBar,
+    body.focus-reading-mode #apiStatusBar,
+    body.focus-reading-mode #mobileReadingBar {
+      display: none !important;
+    }
+    body.focus-reading-mode #readingWorkspace {
+      max-width: 780px !important;
+      padding-top: 1.5rem !important;
+    }
+    body.focus-reading-mode #exitFocusModeBtn {
+      display: inline-flex !important;
+    }
     @media (max-width: 1023px) {
       #readingToolbar.toolbar-collapsed {
         max-height: 0 !important;
@@ -180,6 +267,13 @@
   </style>
 </head>
 <body data-theme="sepia" class="font-sans antialiased min-h-screen flex flex-col selection:bg-emerald-200 selection:text-emerald-900">
+  <!-- Thanh tiến độ đọc siêu mảnh 2.5px -->
+  <div id="readingProgressBar" aria-hidden="true"></div>
+  <!-- Nút thoát Chế độ Đọc Tập Trung -->
+  <button id="exitFocusModeBtn" type="button" class="hidden fixed top-3 right-3 z-50 px-3 py-1.5 rounded-xl surface-card border shadow-md text-xs font-semibold items-center gap-1.5 backdrop-blur-md">
+    <span>✕</span>
+    <span>Thoát tập trung</span>
+  </button>
 
   <!-- Top Navigation Header (Gọn gàng: Menu trái + Chọn sách + 2 tab chính Đọc KT / Mana + Đồng bộ) -->
   <header class="sticky top-0 z-30 surface-card border-b backdrop-blur-md bg-opacity-90">
@@ -316,9 +410,15 @@
 
     <!-- Left/Center: Scripture Reading Area -->
     <section id="readingColumn" class="flex-1 min-w-0 flex flex-col gap-4">
-      <!-- Gentle Daily Greeting & Chapter Context Banner -->
-      <div class="surface-card border rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
+      <!-- Gentle Daily Greeting & Chapter Context Banner (kèm ảnh Bàn Đọc Nắng Sớm + hạt nắng nhẹ) -->
+      <div id="chapterBannerCard" class="bible-art-banner surface-card border rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <img src="/assets/bible-morning-banner.jpg" alt="" aria-hidden="true" class="banner-bg-img" loading="eager" />
+        <div class="banner-scrim"></div>
+        <span class="banner-mote w-3 h-3 top-4 right-[18%]" style="animation-delay:0s;"></span>
+        <span class="banner-mote w-2.5 h-2.5 top-10 right-[32%]" style="animation-delay:1.2s;"></span>
+        <span class="banner-mote w-3.5 h-3.5 bottom-5 right-[10%]" style="animation-delay:2.3s;"></span>
+        <span class="banner-mote w-2 h-2 bottom-8 right-[26%]" style="animation-delay:3.1s;"></span>
+        <div class="relative z-10">
           <div class="flex items-center gap-2 text-xs font-medium text-indigo-500 mb-1">
             <span id="todayDateLabel">Hôm nay</span>
             <span>•</span>
@@ -327,8 +427,12 @@
           <h1 id="chapterMainHeading" class="text-xl sm:text-2xl font-serif font-semibold">Thi Thiên 114 <span class="text-muted-theme font-normal text-base sm:text-lg">/ Psalms 114</span></h1>
           <p id="genreTipText" class="text-xs sm:text-sm text-muted-theme mt-1">Gợi ý đọc: Chú ý ngôn ngữ ẩn dụ, cấu trúc song song và tìm xem bản tính của Chúa được bày tỏ thế nào.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <button id="markReadBtn" class="px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
+        <div class="relative z-10 flex flex-wrap items-center gap-2 shrink-0">
+          <button id="toggleFocusModeBtn" type="button" title="Chế độ đọc tập trung không bị phân tâm" class="px-3 py-2 rounded-xl surface-card/90 border text-xs sm:text-sm font-medium hover:border-indigo-400 transition flex items-center gap-1.5 backdrop-blur-sm">
+            <span>🧘</span>
+            <span class="hidden sm:inline">Tập trung</span>
+          </button>
+          <button id="markReadBtn" class="px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-medium transition flex items-center gap-1.5 bg-white/70 dark:bg-slate-900/60 backdrop-blur-sm">
             <span id="markReadIcon">○</span>
             <span id="markReadText">Đánh dấu đã đọc</span>
           </button>
@@ -690,8 +794,14 @@
   <section id="manaView" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col lg:flex-row gap-6 animate-fade">
     <!-- Left Column: Mana Header + Image Paste/Drop Viewer -->
     <div class="flex-1 min-w-0 flex flex-col gap-4">
-      <div class="surface-card border rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col gap-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="bible-art-banner surface-card border rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col gap-3">
+        <img src="/assets/mana-dew-banner.jpg" alt="" aria-hidden="true" class="banner-bg-img" loading="lazy" />
+        <div class="banner-scrim"></div>
+        <span class="banner-dew top-2 right-[14%]" style="animation-delay:0s;"></span>
+        <span class="banner-dew top-3 right-[26%]" style="animation-delay:1.3s;"></span>
+        <span class="banner-dew top-1 right-[38%]" style="animation-delay:2.6s;"></span>
+        <span class="banner-dew top-4 right-[8%]" style="animation-delay:3.4s;"></span>
+        <div class="relative z-10 flex flex-wrap items-center justify-between gap-2">
           <div>
             <div class="text-xs font-semibold uppercase tracking-wide text-teal-600 flex items-center gap-1.5">
               <span>✨</span>
@@ -714,7 +824,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-1">
+        <div class="relative z-10 grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-1">
           <div class="sm:col-span-4">
             <label for="manaDateInput" class="block text-[11px] font-semibold text-muted-theme mb-1">Ngày Mana</label>
             <input id="manaDateInput" type="date" class="w-full px-3 py-2 rounded-xl surface-subtle border text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-teal-400" />
@@ -3268,7 +3378,8 @@
         state.readCounts[chKey] = (state.readCounts[chKey] || 0) + 1;
         state.readLogs.unshift({ key: chKey, date: getLocalDateKey(), ts: Date.now() });
         notifyParentJournal({ type: "bible:chapter-read", bookVi: book.vi, chapter: state.chapter, chKey, added: true });
-        showToast("Đã đánh dấu hoàn thành chương này ✓");
+        triggerBlessingBurst();
+        showToast("Đã đánh dấu hoàn thành chương này ✨");
       } else {
         state.readChapters.splice(idx, 1);
         notifyParentJournal({ type: "bible:chapter-read", bookVi: book.vi, chapter: state.chapter, chKey, added: false });
@@ -3482,7 +3593,8 @@
         syncWithCloud(false, false);
       }
 
-      showToast(`✅ Đã hoàn thành cảm nhận ${book.vi} ${state.chapter} ✓`);
+      triggerBlessingBurst();
+      showToast(`✅ Đã hoàn thành cảm nhận ${book.vi} ${state.chapter} — Lòng bạn vừa được nuôi dưỡng bởi Lời Chúa ✨`);
       if (window.innerWidth < 1024) {
         toggleJournalPanel(false);
       }
@@ -4354,7 +4466,8 @@
         title: entry.title || `Mana (${entry.date || getLocalDateKey()})`,
         added: nowDone
       });
-      showToast(nowDone ? "✅ Đã hoàn thành bài Mana! (+2 🪙 Pride Bank)" : "Đã bỏ đánh dấu hoàn thành Mana");
+      if (nowDone) triggerBlessingBurst();
+      showToast(nowDone ? "✅ Đã hoàn thành bài Mana! Lời Chúa nuôi dưỡng ngày mới ✨" : "Đã bỏ đánh dấu hoàn thành Mana");
     }
 
     function renderManaImages() {
@@ -5959,9 +6072,45 @@
       document.getElementById("mobileNextBtn")?.addEventListener("click", goNextChapter);
       document.getElementById("mobileOpenJournalBtn")?.addEventListener("click", () => toggleJournalPanel(true));
 
-      // Auto-hide secondary reading toolbar when scrolling down on mobile/tablet
+      // Hiệu ứng ánh sáng chúc mừng siêu nhẹ (0 KB — CSS thuần) khi hoàn thành cảm nhận / Mana / đọc chương
+      function triggerBlessingBurst() {
+        const glyphs = ["✨", "⭐", "🌸", "💛", "🌿", "✨"];
+        const cx = Math.round(window.innerWidth * 0.5);
+        const cy = Math.round(window.innerHeight * 0.62);
+        for (let i = 0; i < 14; i++) {
+          const el = document.createElement("span");
+          el.className = "blessing-particle";
+          el.textContent = glyphs[i % glyphs.length];
+          const angle = (Math.PI * 2 * i) / 14 + (Math.random() * 0.35 - 0.17);
+          const dist = 75 + Math.random() * 115;
+          el.style.left = `${cx}px`;
+          el.style.top = `${cy}px`;
+          el.style.setProperty("--tx", `${Math.round(Math.cos(angle) * dist)}px`);
+          el.style.setProperty("--ty", `${Math.round(Math.sin(angle) * dist - 45)}px`);
+          el.style.setProperty("--rot", `${Math.round(Math.random() * 140 - 70)}deg`);
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 1550);
+        }
+      }
+
+      // Focus Reading Mode (🧘 Tập trung) & 2.5px Reading Progress Bar
+      document.getElementById("toggleFocusModeBtn")?.addEventListener("click", () => {
+        document.body.classList.add("focus-reading-mode");
+        showToast("🧘 Chế độ đọc tập trung — bấm góc phải trên để thoát");
+      });
+      document.getElementById("exitFocusModeBtn")?.addEventListener("click", () => {
+        document.body.classList.remove("focus-reading-mode");
+      });
+
+      // Auto-hide secondary reading toolbar when scrolling down on mobile/tablet + update 2.5px progress bar
       let lastBibleScrollY = 0;
       window.addEventListener("scroll", () => {
+        const pBar = document.getElementById("readingProgressBar");
+        if (pBar) {
+          const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          const pct = activeMainTab === "read" ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
+          pBar.style.width = `${pct.toFixed(1)}%`;
+        }
         const tb = document.getElementById("readingToolbar");
         if (!tb) return;
         if (window.innerWidth >= 1024) {
