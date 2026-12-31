@@ -323,6 +323,60 @@
       transform: translateY(-9px);
       filter: drop-shadow(0 6px 10px rgba(45, 28, 12, 0.45)) brightness(1.12);
     }
+
+    /* Góc Bàn Viết Nhật Ký — đổi thời tiết ngoài ô cửa sổ theo tâm trạng + hiệu ứng Trao gửi lên Chúa (0 KB CSS) */
+    #journalMoodBanner {
+      position: relative;
+      overflow: hidden;
+    }
+    #journalMoodBanner .j-banner-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      transition: filter 0.7s ease;
+    }
+    #journalMoodBanner[data-weather="rainy"] .j-banner-img {
+      filter: saturate(0.76) brightness(0.86) hue-rotate(-10deg);
+    }
+    #journalMoodBanner[data-weather="twilight"] .j-banner-img {
+      filter: saturate(0.88) brightness(0.82) hue-rotate(-18deg);
+    }
+    #journalMoodBanner .j-banner-scrim {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(95deg, var(--bg-card) 26%, color-mix(in srgb, var(--bg-card) 74%, transparent) 62%, color-mix(in srgb, var(--bg-card) 24%, transparent) 100%);
+    }
+    @keyframes windowRainDrop {
+      0%   { transform: translate(10px, -25px); opacity: 0; }
+      20%  { opacity: 0.7; }
+      85%  { opacity: 0.65; }
+      100% { transform: translate(-22px, 145px); opacity: 0; }
+    }
+    @keyframes surrenderAscend {
+      0%   { transform: translate(0, 0) scale(0.75); opacity: 0; }
+      18%  { opacity: 1; }
+      100% { transform: translate(var(--sx), var(--sy)) scale(1.18); opacity: 0; }
+    }
+    .j-rain-streak {
+      position: absolute;
+      width: 1.5px;
+      height: 18px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, rgba(220, 238, 255, 0), rgba(220, 238, 255, 0.85));
+      pointer-events: none;
+      animation: windowRainDrop 1.5s linear infinite;
+    }
+    .surrender-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 80;
+      font-size: 18px;
+      animation: surrenderAscend 1.85s cubic-bezier(0.2, 0.75, 0.25, 1) forwards;
+    }
     .breath-orb.inhale { transform: scale(1.14); opacity: 1; transition-duration: 4s; }
     .breath-orb.hold { transform: scale(1.14); opacity: 0.96; transition-duration: 0.5s; }
     .breath-orb.exhale { transform: scale(0.72); opacity: 0.78; transition-duration: 6s; }
@@ -673,12 +727,24 @@
       <!-- Cột phải: Trình soạn thảo trang nhật ký -->
       <div class="lg:col-span-8 xl:col-span-9 space-y-4">
         <div id="journalEditorCard" class="surface-card rounded-3xl p-5 sm:p-7 animate-fade-up">
+          <!-- Banner Góc Bàn Viết Nhật Ký đổi sắc & thời tiết theo tâm trạng -->
+          <div id="journalMoodBanner" data-weather="sunny" class="rounded-2xl border border-soft mb-4 px-4 py-3.5 sm:px-5 sm:py-4 min-h-[108px] flex flex-col justify-center">
+            <img src="/assets/journal-window-banner.jpg" alt="" aria-hidden="true" class="j-banner-img" loading="eager" />
+            <div class="j-banner-scrim"></div>
+            <div id="journalWeatherParticles" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+            <div class="relative z-10 max-w-md space-y-1">
+              <div id="journalMoodWeatherTag" class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold badge-accent">☀️ Nắng sớm bình an</div>
+              <p id="journalMoodWhisper" class="font-serif-soft text-xs sm:text-sm leading-relaxed">Góc nhỏ tĩnh lặng luôn mở cửa — cứ thật lòng thưa chuyện với Chúa nhé.</p>
+            </div>
+          </div>
+
           <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-soft">
             <div class="flex flex-wrap items-center gap-2.5">
               <input id="entryDateInput" type="date" class="journal-input rounded-xl px-3 py-1.5 text-xs font-medium" />
               <span id="saveStatusText" class="text-[11px] text-muted">Đã lưu an toàn</span>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" id="surrenderEntryBtn" class="btn-accent rounded-xl px-3 py-1.5 text-xs font-semibold shadow-sm" title="Lưu, đồng bộ và trao gửi trang nhật ký này lên Chúa trong bình an">🕊️ Trao gửi</button>
               <button type="button" id="toggleEntryLockBtn" class="btn-soft rounded-xl px-2.5 py-1.5 text-xs font-medium" title="Khóa các ô chữ để tránh cấn phím xóa nhầm">🔓 Khóa chữ</button>
               <button type="button" id="copyEntryBtn" class="btn-soft rounded-xl px-2.5 py-1.5 text-xs">📋 Sao chép</button>
               <button type="button" id="exportEntryTxtBtn" class="btn-soft rounded-xl px-2.5 py-1.5 text-xs">⬇️ .txt</button>
@@ -2775,6 +2841,7 @@
             }
             entry.mood = moodSel.value || 'peaceful';
             markEntryModified(entry);
+            updateJournalMoodBanner(entry.mood);
             renderEntryList();
           });
         }
@@ -2957,9 +3024,95 @@
         }
       }
 
+      function updateJournalMoodBanner(moodCode) {
+        const banner = document.getElementById('journalMoodBanner');
+        const tag = document.getElementById('journalMoodWeatherTag');
+        const whisper = document.getElementById('journalMoodWhisper');
+        const particles = document.getElementById('journalWeatherParticles');
+        if (!banner || !particles) return;
+
+        const code = moodCode || 'peaceful';
+        let weather = 'sunny';
+        let tagText = '☀️ Nắng sớm bình an';
+        let whisperText = 'Góc nhỏ tĩnh lặng luôn mở cửa — cứ thật lòng thưa chuyện với Chúa nhé.';
+
+        if (code === 'grateful') {
+          weather = 'sunny';
+          tagText = '💛 Nắng ấm biết ơn';
+          whisperText = 'Từng điều nhỏ bé hôm nay đều là dấu ấn ân điển dịu dàng của Ngài.';
+        } else if (code === 'encouraged') {
+          weather = 'sunny';
+          tagText = '🌤️ Trời quang khích lệ';
+          whisperText = 'Lưu lại tia sáng hôm nay để sưởi ấm lòng mình vào những ngày giông gió.';
+        } else if (code === 'tired' || code === 'tender' || code === 'dry') {
+          weather = 'rainy';
+          tagText = code === 'tired' ? '🌧️ Mưa dịu ngoài hiên' : (code === 'tender' ? '🫂 Đèn ấm trong phòng' : '🌫️ Sương sớm tĩnh lặng');
+          whisperText = 'Ngoài cửa sổ có mưa nhẹ, nhưng góc bàn này luôn ấm áp để bạn trút hết nỗi lòng & ăn năn.';
+        } else if (code === 'wrestling') {
+          weather = 'twilight';
+          tagText = '🌆 Hoàng hôn chiêm nghiệm';
+          whisperText = 'Cứ đặt mọi câu hỏi và trăn trở xuống đây — Ngài lắng nghe trong sự dịu dàng.';
+        }
+
+        banner.setAttribute('data-weather', weather);
+        if (tag) tag.textContent = tagText;
+        if (whisper) whisper.textContent = whisperText;
+
+        if (weather === 'rainy') {
+          particles.innerHTML = Array.from({ length: 12 }, (_, i) => {
+            const left = 42 + ((i * 5.2) % 55);
+            const delay = ((i * 0.23) % 1.4).toFixed(2);
+            const dur = (1.2 + (i % 4) * 0.2).toFixed(2);
+            return `<span class="j-rain-streak" style="left:${left}%; top:0; animation-delay:${delay}s; animation-duration:${dur}s;"></span>`;
+          }).join('');
+        } else if (weather === 'twilight') {
+          particles.innerHTML = [52, 64, 73, 82, 90].map((left, i) =>
+            `<span class="tree-firefly absolute rounded-full" style="left:${left}%; top:${22 + (i * 15) % 56}%; width:6px; height:6px; background:#FDE69A; box-shadow:0 0 8px #FDE69A; animation-delay:${(i * 0.6).toFixed(1)}s;"></span>`
+          ).join('');
+        } else {
+          particles.innerHTML = [55, 68, 78, 88].map((left, i) =>
+            `<span class="tree-firefly absolute rounded-full" style="left:${left}%; top:${18 + (i * 17) % 58}%; width:7px; height:7px; background:radial-gradient(circle,#FFF8D6,transparent); animation-delay:${(i * 0.8).toFixed(1)}s;"></span>`
+          ).join('');
+        }
+      }
+
+      const SURRENDER_VERSES = [
+        '🕊️ “Nếu chúng ta xưng tội mình, thì Ngài là thành tín công bình để tha tội cho chúng ta.” — 1 Giăng 1:9',
+        '🕊️ “Phương đông xa cách phương tây bao nhiêu, thì Ngài đã đem sự vi phạm chúng ta khỏi xa chúng ta bấy nhiêu.” — Thi Thiên 103:12',
+        '🕊️ “Hỡi những kẻ mệt mỏi và gánh nặng, hãy đến cùng ta, ta sẽ cho các ngươi được yên nghỉ.” — Ma-thi-ơ 11:28',
+        '🕊️ “Sự bình an của Đức Chúa Trời vượt quá mọi sự hiểu biết, sẽ giữ gìn lòng và ý tưởng anh em.” — Phi-líp 4:7',
+        '🕊️ “Đừng sợ, vì ta ở với ngươi; chớ kinh khiếp, vì ta là Đức Chúa Trời ngươi!” — Ê-sai 41:10'
+      ];
+
+      function triggerSurrenderToGod() {
+        const entry = getActiveEntry();
+        if (entry) {
+          entry.updatedAt = Date.now();
+          saveState();
+          scheduleCloudSync();
+        }
+        const glyphs = ['🕊️', '✨', '💛', '✨', '🕊️', '🌿', '✨', '💛'];
+        const cx = Math.round(window.innerWidth * 0.52);
+        const cy = Math.round(window.innerHeight * 0.56);
+        for (let i = 0; i < 12; i++) {
+          const el = document.createElement('span');
+          el.className = 'surrender-particle';
+          el.textContent = glyphs[i % glyphs.length];
+          el.style.left = `${cx + Math.round((Math.random() - 0.5) * 140)}px`;
+          el.style.top = `${cy + Math.round((Math.random() - 0.5) * 40)}px`;
+          el.style.setProperty('--sx', `${Math.round((Math.random() - 0.5) * 120)}px`);
+          el.style.setProperty('--sy', `${-110 - Math.round(Math.random() * 110)}px`);
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 1950);
+        }
+        const verse = SURRENDER_VERSES[Math.floor(Math.random() * SURRENDER_VERSES.length)];
+        showToast(verse);
+      }
+
       function renderMoodSelection(activeCode) {
         const sel = document.getElementById('moodSelect');
         if (sel) sel.value = activeCode || 'peaceful';
+        updateJournalMoodBanner(activeCode || 'peaceful');
       }
 
       function getFilteredEntries() {
@@ -7048,6 +7201,7 @@
             .then(function () { showToast('📋 Đã sao chép trang nhật ký'); })
             .catch(function () { showToast('⚠️ Không thể sao chép tự động'); });
         });
+        document.getElementById('surrenderEntryBtn')?.addEventListener('click', triggerSurrenderToGod);
         document.getElementById('quickGratitudeAddBtn')?.addEventListener('click', addQuickGratitude);
         document.getElementById('quickGratitudeInput')?.addEventListener('keydown', function (e) {
           if (e.key === 'Enter') {
