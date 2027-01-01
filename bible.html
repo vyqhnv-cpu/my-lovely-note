@@ -282,6 +282,21 @@
       display: inline-block;
       animation: lampFlameFlicker 2.4s ease-in-out infinite;
     }
+    @keyframes skyLampFloat {
+      0%, 100% { transform: translateY(0px); }
+      50%      { transform: translateY(-7px); }
+    }
+    .sky-lamp-node {
+      cursor: pointer;
+      transition: filter 0.2s ease, opacity 0.2s ease;
+    }
+    .sky-lamp-node.is-lit {
+      animation: skyLampFloat 4.8s ease-in-out infinite;
+    }
+    .sky-lamp-node:hover {
+      filter: drop-shadow(0 0 12px rgba(255, 226, 138, 1)) brightness(1.18);
+      opacity: 1 !important;
+    }
 
     /* Quyển Sổ Cảm Nhận Mở Đôi 3D + Hiệu ứng lật trang giấy thật (0 KB CSS thuần) */
     .flipbook-stage {
@@ -751,19 +766,34 @@
       </div>
     </div>
 
-    <!-- 66 NGỌN ĐÈN LỜI CHÚA (Thi Thiên 119:105 — Thắp sáng 66 sách Kinh Thánh) -->
-    <div class="surface-card border rounded-2xl p-4 sm:p-6 shadow-sm space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
+    <!-- 66 NGỌN ĐÈN LỜI CHÚA (Thi Thiên 119:105 — Không gian đêm 66 đèn → Mở Thiên Đàng & Thiên Sứ khi sáng 66/66) -->
+    <div class="surface-card border rounded-2xl p-4 sm:p-6 shadow-sm space-y-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
         <div>
           <div class="text-xs font-semibold uppercase tracking-wide text-amber-600 flex items-center gap-1.5">
-            <span>🕯️</span>
+            <span>🏮</span>
             <span>66 Ngọn Đèn Lời Chúa (Thi Thiên 119:105)</span>
           </div>
-          <p class="text-xs text-muted-theme mt-0.5">Mỗi sách bạn đọc sẽ thắp sáng 1 ngọn đèn — bấm vào bất kỳ ngọn đèn nào để mở sách đó ngay.</p>
+          <p class="text-xs text-muted-theme mt-0.5">Mỗi sách đọc xong sẽ thắp sáng 1 ngọn đèn trong đêm — khi cả 66 ngọn đèn tỏa sáng, bầu trời Thiên Đàng &amp; Thiên Sứ sẽ mở ra!</p>
         </div>
-        <span id="lampsLitSummaryBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300">0/66 sách thắp sáng</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="lampsLitSummaryBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300">0/66 đèn sáng</span>
+          <button id="previewHeavenLampsBtn" type="button" class="px-2.5 py-1 rounded-xl surface-subtle border text-[11px] font-medium hover:border-amber-400 transition">👼 Xem trước Thiên Đàng</button>
+          <div class="inline-flex rounded-xl surface-subtle border p-0.5 text-[11px]">
+            <button data-lamps-view="sky" class="lamps-view-btn px-2.5 py-1 rounded-lg font-medium transition bg-indigo-600 text-white">🏮 Không gian</button>
+            <button data-lamps-view="list" class="lamps-view-btn px-2.5 py-1 rounded-lg font-medium transition">📋 Danh sách</button>
+          </div>
+        </div>
       </div>
-      <div id="bible66LampsContainer" class="space-y-4"></div>
+
+      <!-- Khung Không gian Đêm 66 Đèn -> Thiên Đàng & Thiên Sứ -->
+      <div id="bible66LampsSkyWrap" class="space-y-2">
+        <div id="bible66LampsSkyCanvas" class="relative rounded-2xl overflow-hidden border border-theme"></div>
+        <div id="bible66LampsSkyFooter" class="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-muted-theme"></div>
+      </div>
+
+      <!-- Khung Danh sách 66 sách (khi chuyển sang Danh sách) -->
+      <div id="bible66LampsContainer" class="hidden space-y-4"></div>
     </div>
 
     <!-- Collapsible Goal Editor -->
@@ -6485,14 +6515,11 @@
             ${skyFlakes}
             ${loavesSvg}
           </svg>
-          <div class="absolute top-3 left-3 rounded-xl px-3 py-1 text-[11px] font-semibold bg-white/85 text-stone-800 backdrop-blur-md border border-white/60 shadow-sm">
-            ✨ Hạt Ma-na rơi từ trời hóa thành bánh trong giỏ — bấm vào từng chiếc bánh để mở bài ngày đó
-          </div>
         </div>
       `;
 
       footer.innerHTML = `
-        <span>🍞 <strong>Bánh vàng tỏa sáng:</strong> Đã hoàn thành · 🥟 <strong>Bánh kem nhạt:</strong> Đang viết dở</span>
+        <span>✨ Bấm vào từng chiếc bánh trong giỏ để mở bài · 🍞 Vàng: Hoàn thành · 🥟 Kem: Đang viết</span>
         ${totalPages > 1 ? `<button type="button" id="manaBasketNextPageBtn" class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-700 font-semibold">🔄 Giỏ ${manaBasketPage + 1}/${totalPages}</button>` : ""}
       `;
 
@@ -6515,27 +6542,156 @@
       });
     }
 
-    // ==================== 66 NGỌN ĐÈN LỜI CHÚA (THI THIÊN 119:105) ====================
+    // ==================== 66 NGỌN ĐÈN LỜI CHÚA (KHÔNG GIAN ĐÊM -> THIÊN ĐÀNG & THIÊN SỨ) ====================
+    let lampsViewMode = "sky"; // "sky" | "list"
+    let previewHeavenMode = false;
+
     function renderBible66LampsMap() {
       const container = document.getElementById("bible66LampsContainer");
+      const skyWrap = document.getElementById("bible66LampsSkyWrap");
+      const skyCanvas = document.getElementById("bible66LampsSkyCanvas");
+      const skyFooter = document.getElementById("bible66LampsSkyFooter");
       const badge = document.getElementById("lampsLitSummaryBadge");
+      const previewBtn = document.getElementById("previewHeavenLampsBtn");
       if (!container) return;
+
+      document.querySelectorAll(".lamps-view-btn").forEach(btn => {
+        const act = btn.getAttribute("data-lamps-view") === lampsViewMode;
+        btn.className = act
+          ? "lamps-view-btn px-2.5 py-1 rounded-lg font-medium transition bg-indigo-600 text-white"
+          : "lamps-view-btn px-2.5 py-1 rounded-lg font-medium transition hover:opacity-80";
+      });
+      if (skyWrap) skyWrap.classList.toggle("hidden", lampsViewMode !== "sky");
+      container.classList.toggle("hidden", lampsViewMode !== "list");
 
       const readSet = new Set(state.readChapters || []);
       let litBooks = 0;
       let fullBooks = 0;
 
-      const renderTestamentGroup = (title, books) => {
-        const cells = books.map(b => {
-          let readInBook = 0;
-          for (let c = 1; c <= b.ch; c++) {
-            if (readSet.has(`${b.id}:${c}`)) readInBook++;
-          }
-          const isFull = readInBook >= b.ch;
-          const isPartial = readInBook > 0 && !isFull;
-          if (readInBook > 0) litBooks++;
-          if (isFull) fullBooks++;
+      const bookStatuses = BIBLE_BOOKS.map(b => {
+        let readInBook = 0;
+        for (let c = 1; c <= b.ch; c++) {
+          if (readSet.has(`${b.id}:${c}`)) readInBook++;
+        }
+        const isFull = readInBook >= b.ch;
+        const isPartial = readInBook > 0 && !isFull;
+        if (readInBook > 0) litBooks++;
+        if (isFull) fullBooks++;
+        return { book: b, readInBook, isFull, isPartial };
+      });
 
+      const isHeavenOpen = fullBooks >= 66 || previewHeavenMode;
+      if (previewBtn) {
+        previewBtn.textContent = previewHeavenMode ? "🌙 Về bầu trời hiện tại" : "👼 Xem trước Thiên Đàng";
+        previewBtn.classList.toggle("bg-amber-500/20", previewHeavenMode);
+        previewBtn.classList.toggle("border-amber-400", previewHeavenMode);
+      }
+      if (badge) {
+        badge.textContent = isHeavenOpen && fullBooks >= 66
+          ? "👼 66/66 Thiên Đàng đã mở!"
+          : `${litBooks}/66 đang mở · ${fullBooks}/66 sáng trọn vẹn 🏮`;
+      }
+
+      // 1. Vẽ Không gian Đêm 66 Đèn (6 hàng cong mềm mại x 11 đèn = 66 sách)
+      if (skyCanvas && skyFooter) {
+        const cols = 11;
+        const lampsSvg = bookStatuses.map((st, idx) => {
+          const row = Math.floor(idx / cols); // 0..5
+          const col = idx % cols;             // 0..10
+          const staggerX = (row % 2 === 1) ? 48 : 0;
+          const baseX = 155 + col * 124 + staggerX;
+          // Tạo độ cong nhẹ kiểu vòng cung bầu trời
+          const archOffset = Math.round(Math.sin((col / 10) * Math.PI) * -28);
+          const baseY = 118 + row * 94 + archOffset;
+          const delay = ((idx % 9) * 0.45).toFixed(2);
+
+          const showFull = st.isFull || previewHeavenMode;
+          const showPartial = !showFull && st.isPartial;
+          const statusTxt = showFull
+            ? "Đã thắp sáng trọn vẹn ✨"
+            : (showPartial ? `Đang hé sáng (${st.readInBook}/${st.book.ch} chương)` : `Chưa đọc (0/${st.book.ch} chương)`);
+
+          if (showFull) {
+            return `
+              <g class="sky-lamp-node is-lit" data-lamp-book-id="${st.book.id}" style="animation-delay:${delay}s;">
+                <title>🏮 ${escapeHtml(st.book.vi)} — ${statusTxt}</title>
+                <g transform="translate(${baseX}, ${baseY})">
+                  <circle cx="0" cy="0" r="32" fill="url(#skyLampBrightAura)" opacity="0.92" />
+                  <path d="M-12 -15 Q0 -21 12 -15 L14 9 Q0 15 -14 9 Z" fill="url(#skyLampBrightBody)" stroke="#FFF7D4" stroke-width="1.4" />
+                  <ellipse cx="0" cy="5" rx="5.5" ry="7" fill="#FFFFFF" opacity="0.92" />
+                </g>
+              </g>
+            `;
+          } else if (showPartial) {
+            return `
+              <g class="sky-lamp-node is-lit" data-lamp-book-id="${st.book.id}" style="animation-delay:${delay}s;">
+                <title>✨ ${escapeHtml(st.book.vi)} — ${statusTxt}</title>
+                <g transform="translate(${baseX}, ${baseY})">
+                  <circle cx="0" cy="0" r="24" fill="url(#skyLampSoftAura)" opacity="0.78" />
+                  <path d="M-11 -14 Q0 -19 11 -14 L13 8 Q0 13 -13 8 Z" fill="url(#skyLampSoftBody)" stroke="#F6D58E" stroke-width="1.2" />
+                  <ellipse cx="0" cy="4" rx="4" ry="5.5" fill="#FFF7D6" opacity="0.88" />
+                </g>
+              </g>
+            `;
+          } else {
+            return `
+              <g class="sky-lamp-node" data-lamp-book-id="${st.book.id}" opacity="0.34">
+                <title>○ ${escapeHtml(st.book.vi)} — ${statusTxt}</title>
+                <g transform="translate(${baseX}, ${baseY})">
+                  <path d="M-9 -12 Q0 -16 9 -12 L11 7 Q0 11 -11 7 Z" fill="#2A3A5E" stroke="#8FA8D6" stroke-width="1.1" />
+                  <circle cx="0" cy="2" r="2" fill="#9BB5E0" opacity="0.55" />
+                </g>
+              </g>
+            `;
+          }
+        }).join("");
+
+        skyCanvas.innerHTML = `
+          <div class="relative w-full aspect-video overflow-hidden">
+            <img src="/assets/${isHeavenOpen ? "bible-66-heaven.jpg" : "bible-66-dark.jpg"}" alt="${isHeavenOpen ? "Thiên Đàng và Thiên Sứ rạng ngời" : "Bầu trời đêm 66 Ngọn Đèn Lời Chúa"}" class="w-full h-full object-cover block select-none transition-opacity duration-700" loading="eager" />
+            <svg viewBox="0 0 1600 900" class="absolute inset-0 w-full h-full select-none" role="img" aria-label="66 Ngọn Đèn Lời Chúa">
+              <defs>
+                <radialGradient id="skyLampBrightAura" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#FFF2B2" stop-opacity="0.98" />
+                  <stop offset="55%" stop-color="#F5B841" stop-opacity="0.42" />
+                  <stop offset="100%" stop-color="#F5B841" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="skyLampBrightBody" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#F7A83B" />
+                  <stop offset="55%" stop-color="#FFD97D" />
+                  <stop offset="100%" stop-color="#FFF9DC" />
+                </linearGradient>
+                <radialGradient id="skyLampSoftAura" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#FCE4A6" stop-opacity="0.82" />
+                  <stop offset="100%" stop-color="#D9A443" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="skyLampSoftBody" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#B0894F" />
+                  <stop offset="100%" stop-color="#F2D28B" />
+                </linearGradient>
+              </defs>
+              ${lampsSvg}
+            </svg>
+          </div>
+        `;
+
+        skyFooter.innerHTML = isHeavenOpen
+          ? `<span class="text-amber-700 dark:text-amber-300 font-semibold">👼 ${fullBooks >= 66 ? "Chúc mừng! Cả 66 Ngọn Đèn Lời Chúa đã thắp sáng — Thiên Đàng & Thiên Sứ đang chung vui cùng bạn!" : "Đang xem trước khung cảnh Thiên Đàng & Thiên Sứ khi cả 66 ngọn đèn cùng tỏa sáng ✨"}</span>`
+          : `<span>🏮 <strong>Đèn sáng rực:</strong> Xong trọn sách · ✨ <strong>Đèn hé sáng:</strong> Đang đọc · ○ <strong>Đèn tối:</strong> Chưa đọc — bấm vào bất kỳ chiếc đèn nào để mở sách</span>`;
+
+        skyCanvas.querySelectorAll("[data-lamp-book-id]").forEach(node => {
+          node.addEventListener("click", () => {
+            const bid = Number(node.getAttribute("data-lamp-book-id"));
+            if (!bid) return;
+            switchMainTab("read");
+            loadChapter(bid, 1);
+          });
+        });
+      }
+
+      // 2. Vẽ Danh sách 66 sách (chế độ Danh sách)
+      const renderTestamentGroup = (title, items) => {
+        const cells = items.map(({ book: b, readInBook, isFull, isPartial }) => {
           const cls = isFull
             ? "border-amber-400/70 bg-amber-500/15 text-amber-800 dark:text-amber-200 shadow-sm"
             : (isPartial
@@ -6564,15 +6720,9 @@
         `;
       };
 
-      const otBooks = BIBLE_BOOKS.filter(b => b.id <= 39);
-      const ntBooks = BIBLE_BOOKS.filter(b => b.id >= 40);
       container.innerHTML =
-        renderTestamentGroup("📜 Cựu Ước (39 sách)", otBooks) +
-        renderTestamentGroup("🕊️ Tân Ước (27 sách)", ntBooks);
-
-      if (badge) {
-        badge.textContent = `${litBooks}/66 sách đã mở đèn · ${fullBooks} sách sáng trọn vẹn 🕯️`;
-      }
+        renderTestamentGroup("📜 Cựu Ước (39 sách)", bookStatuses.filter(s => s.book.id <= 39)) +
+        renderTestamentGroup("🕊️ Tân Ước (27 sách)", bookStatuses.filter(s => s.book.id >= 40));
 
       container.querySelectorAll("[data-lamp-book-id]").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -6645,6 +6795,17 @@
         if (!wrap) return;
         const hidden = wrap.classList.toggle("hidden");
         this.textContent = hidden ? "Mở Giỏ Ma-na ▾" : "Thu gọn Giỏ ▴";
+      });
+      document.querySelectorAll(".lamps-view-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          lampsViewMode = btn.getAttribute("data-lamps-view") || "sky";
+          renderBible66LampsMap();
+        });
+      });
+      document.getElementById("previewHeavenLampsBtn")?.addEventListener("click", () => {
+        previewHeavenMode = !previewHeavenMode;
+        if (previewHeavenMode) lampsViewMode = "sky";
+        renderBible66LampsMap();
       });
 
       // Focus Reading Mode (🧘 Tập trung) & 2.5px Reading Progress Bar
