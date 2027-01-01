@@ -377,6 +377,36 @@
       font-size: 18px;
       animation: surrenderAscend 1.85s cubic-bezier(0.2, 0.75, 0.25, 1) forwards;
     }
+
+    /* Vision Board Bento Pastel Botanical Cards (phong cách truyền cảm hứng dịu mắt) */
+    .vision-kpi-card {
+      position: relative;
+      overflow: hidden;
+      border-width: 1px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .vision-kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(47, 42, 37, 0.06);
+    }
+    .vision-kpi-peach    { background: linear-gradient(145deg, #FFF7F3, #FCECE4); border-color: #F2D8CB; }
+    .vision-kpi-sage     { background: linear-gradient(145deg, #F4FAF6, #E6F2EB); border-color: #CBE2D4; }
+    .vision-kpi-lavender { background: linear-gradient(145deg, #F7F5FD, #ECE8FA); border-color: #D8D1F0; }
+    .vision-kpi-honey    { background: linear-gradient(145deg, #FFFBF0, #FAF0D7); border-color: #EAD8AC; }
+    [data-theme="night"] .vision-kpi-peach,
+    [data-theme="night"] .vision-kpi-sage,
+    [data-theme="night"] .vision-kpi-lavender,
+    [data-theme="night"] .vision-kpi-honey {
+      background: var(--bg-card);
+      border-color: var(--border-soft);
+    }
+    .vision-trend-dot {
+      cursor: pointer;
+      transition: r 0.16s ease, filter 0.16s ease;
+    }
+    .vision-trend-dot:hover {
+      filter: drop-shadow(0 0 6px rgba(92, 125, 107, 0.65));
+    }
     .breath-orb.inhale { transform: scale(1.14); opacity: 1; transition-duration: 4s; }
     .breath-orb.hold { transform: scale(1.14); opacity: 0.96; transition-duration: 0.5s; }
     .breath-orb.exhale { transform: scale(0.72); opacity: 0.78; transition-duration: 6s; }
@@ -1240,26 +1270,53 @@
         </div>
 
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <div class="surface-card rounded-2xl p-3.5">
-            <div class="text-[11px] text-muted">🌟 Mục tiêu năm</div>
-            <div id="visionStatYearGoals" class="mt-0.5 font-serif-soft text-xl font-semibold">0 / 0</div>
+          <div class="vision-kpi-card vision-kpi-peach rounded-2xl p-3.5 sm:p-4">
+            <div class="text-[11px] font-medium text-muted">🌟 Mục tiêu năm</div>
+            <div id="visionStatYearGoals" class="mt-1 font-serif-soft text-2xl font-bold">0 / 0</div>
+            <span class="pointer-events-none select-none absolute -bottom-1 right-2 text-2xl opacity-20">🌿</span>
           </div>
-          <div class="surface-card rounded-2xl p-3.5">
-            <div class="text-[11px] text-muted">📅 Mục tiêu tháng <span id="visionStatMonthNum">12</span></div>
-            <div id="visionStatMonthGoals" class="mt-0.5 font-serif-soft text-xl font-semibold text-accent">0 / 0</div>
+          <div class="vision-kpi-card vision-kpi-sage rounded-2xl p-3.5 sm:p-4">
+            <div class="text-[11px] font-medium text-muted">📅 Mục tiêu tháng <span id="visionStatMonthNum">12</span></div>
+            <div id="visionStatMonthGoals" class="mt-1 font-serif-soft text-2xl font-bold text-accent">0 / 0</div>
+            <span class="pointer-events-none select-none absolute -bottom-1 right-2 text-2xl opacity-20">🌱</span>
           </div>
-          <div class="surface-card rounded-2xl p-3.5">
-            <div class="text-[11px] text-muted">📈 Tiến độ năm</div>
-            <div id="visionStatAvgProgress" class="mt-0.5 font-serif-soft text-xl font-semibold">0%</div>
+          <div class="vision-kpi-card vision-kpi-lavender rounded-2xl p-3.5 sm:p-4">
+            <div class="text-[11px] font-medium text-muted">📈 Tiến độ năm</div>
+            <div id="visionStatAvgProgress" class="mt-1 font-serif-soft text-2xl font-bold" style="color:#6D63A8;">0%</div>
+            <span class="pointer-events-none select-none absolute -bottom-1 right-2 text-2xl opacity-20">✨</span>
           </div>
-          <div class="surface-card rounded-2xl p-3.5">
-            <div class="text-[11px] text-muted">🏆 Thành tựu đã lưu</div>
-            <div id="visionStatAchievements" class="mt-0.5 font-serif-soft text-xl font-semibold text-gold">0</div>
+          <div class="vision-kpi-card vision-kpi-honey rounded-2xl p-3.5 sm:p-4">
+            <div class="text-[11px] font-medium text-muted">🏆 Thành tựu đã lưu</div>
+            <div id="visionStatAchievements" class="mt-1 font-serif-soft text-2xl font-bold text-gold">0</div>
+            <span class="pointer-events-none select-none absolute -bottom-1 right-2 text-2xl opacity-20">🌾</span>
           </div>
         </div>
       </div>
 
-      <!-- 2. Thanh lọc gọn 1 hàng dạng Dropdown + Chuyển kiểu xem Gọn / Thẻ -->
+      <!-- 2. BENTO BIỂU ĐỒ TRỰC QUAN: Đường tiến độ 12 Tháng + Vòng tròn Lĩnh vực (0 KB SVG) -->
+      <div id="visionChartsRow" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 surface-card rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="font-serif-soft text-sm sm:text-base font-semibold">📈 Nhịp tiến độ 12 Tháng <span class="vision-year-inline">2026</span></h3>
+              <p class="text-[11px] text-muted">Bấm vào chấm tròn từng tháng để mở nhanh tháng đó</p>
+            </div>
+            <span id="visionTrendPeakBadge" class="badge-accent rounded-full px-2.5 py-0.5 text-[11px] font-semibold">T1 → T12</span>
+          </div>
+          <div id="visionTrendChartWrap" class="w-full overflow-x-auto"></div>
+        </div>
+        <div class="lg:col-span-5 surface-card rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="font-serif-soft text-sm sm:text-base font-semibold">🍩 Phân bổ theo Lĩnh vực</h3>
+              <p class="text-[11px] text-muted">Cân bằng các khía cạnh cuộc sống năm <span class="vision-year-inline">2026</span></p>
+            </div>
+          </div>
+          <div id="visionDonutChartWrap" class="flex flex-col sm:flex-row items-center gap-4 py-1"></div>
+        </div>
+      </div>
+
+      <!-- 3. Thanh lọc gọn 1 hàng dạng Dropdown + Chuyển kiểu xem Gọn / Thẻ -->
       <div class="surface-card rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2 flex-1 min-w-0">
           <div class="flex items-center gap-1.5">
@@ -1284,44 +1341,47 @@
         </div>
       </div>
 
-      <!-- 3. Khối Mục tiêu Năm -->
-      <div id="visionAnnualBlock" class="space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-          <div>
-            <h3 class="font-serif-soft text-base sm:text-lg font-semibold">🌟 Mục tiêu Năm <span class="vision-year-inline">2026</span></h3>
-            <p class="text-xs text-muted">Nhìn tổng quan theo từng lĩnh vực — bấm vào từng dòng để xem mục tiêu tháng con &amp; chỉnh sửa.</p>
-          </div>
-          <button type="button" data-open-goal-modal="year" class="btn-soft rounded-xl px-3 py-1.5 text-xs font-medium">+ Thêm mục tiêu năm</button>
-        </div>
-        <div id="visionYearGoalsGrid" class="space-y-3"></div>
-      </div>
-
-      <!-- 4. Khối Mục tiêu nhỏ theo 12 Tháng -->
-      <div id="visionMonthlyBlock" class="surface-card rounded-3xl p-5 sm:p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 class="font-serif-soft text-base sm:text-lg font-semibold">📅 Mục tiêu nhỏ theo Tháng</h3>
-            <p class="text-xs text-muted">Chọn từng tháng để theo dõi các cột mốc vừa sức; hoàn thành mục tiêu tháng sẽ tự cộng tiến độ cho mục tiêu năm liên kết.</p>
-          </div>
-          <button type="button" id="addGoalForSelectedMonthBtn" class="btn-accent rounded-xl px-3.5 py-1.5 text-xs font-medium">+ Thêm cho Tháng 12</button>
-        </div>
-
-        <div id="visionMonthSelectorBar" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-12 gap-1.5"></div>
-
-        <div class="rounded-2xl p-3.5 surface-soft flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div class="text-xs font-medium">
-            <span id="visionSelectedMonthTitle">Tháng 12 / 2026</span>
-            <span id="visionSelectedMonthSubtitle" class="text-muted font-normal ml-1.5">· 0 / 0 mục tiêu hoàn thành</span>
-          </div>
-          <div class="flex items-center gap-2.5 sm:w-56">
-            <div class="h-2 flex-1 rounded-full overflow-hidden surface-card">
-              <div id="visionMonthProgressBar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background-color: var(--accent);"></div>
+      <!-- 4. BENTO 2 KHỐI CẠNH NHAU: Mục tiêu Năm (Trái) & Theo dõi Tháng (Phải) -->
+      <div id="visionMainBentoGrid" class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+        <!-- Khối Trái: Mục tiêu Năm -->
+        <div id="visionAnnualBlock" class="xl:col-span-6 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+            <div>
+              <h3 class="font-serif-soft text-base sm:text-lg font-semibold">🌟 Mục tiêu Năm <span class="vision-year-inline">2026</span></h3>
+              <p class="text-xs text-muted">Bấm vào từng dòng để xem mục tiêu tháng con &amp; chỉnh sửa.</p>
             </div>
-            <span id="visionMonthProgressPct" class="text-xs font-semibold text-accent min-w-[34px] text-right">0%</span>
+            <button type="button" data-open-goal-modal="year" class="btn-soft rounded-xl px-3 py-1.5 text-xs font-medium">+ Mục tiêu năm</button>
           </div>
+          <div id="visionYearGoalsGrid" class="space-y-3"></div>
         </div>
 
-        <div id="visionMonthGoalsList" class="space-y-2.5"></div>
+        <!-- Khối Phải: Mục tiêu nhỏ theo 12 Tháng -->
+        <div id="visionMonthlyBlock" class="xl:col-span-6 surface-card rounded-3xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div>
+              <h3 class="font-serif-soft text-base sm:text-lg font-semibold">📅 Theo dõi theo Tháng</h3>
+              <p class="text-xs text-muted">Hoàn thành mục tiêu tháng sẽ tự cộng tiến độ cho mục tiêu năm.</p>
+            </div>
+            <button type="button" id="addGoalForSelectedMonthBtn" class="btn-accent rounded-xl px-3 py-1.5 text-xs font-medium">+ Thêm T12</button>
+          </div>
+
+          <div id="visionMonthSelectorBar" class="grid grid-cols-4 sm:grid-cols-6 gap-1.5"></div>
+
+          <div class="rounded-2xl p-3.5 surface-soft flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="text-xs font-medium">
+              <span id="visionSelectedMonthTitle">Tháng 12 / 2026</span>
+              <span id="visionSelectedMonthSubtitle" class="text-muted font-normal ml-1.5">· 0 / 0 mục tiêu hoàn thành</span>
+            </div>
+            <div class="flex items-center gap-2.5 sm:w-48">
+              <div class="h-2 flex-1 rounded-full overflow-hidden surface-card">
+                <div id="visionMonthProgressBar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background-color: var(--accent);"></div>
+              </div>
+              <span id="visionMonthProgressPct" class="text-xs font-semibold text-accent min-w-[34px] text-right">0%</span>
+            </div>
+          </div>
+
+          <div id="visionMonthGoalsList" class="space-y-2.5"></div>
+        </div>
       </div>
 
       <!-- 5. Khối Bảng Thành Tựu (Achievements Wall) -->
@@ -4902,14 +4962,151 @@
         if (item.done) showToast(`✅ Xong: ${item.title}${prideMsg}`);
       }
 
+      const VISION_PILLAR_COLORS = {
+        faith:        '#5C7D6B', // Xanh sage
+        career:       '#D98B73', // Hồng đào ấm
+        health:       '#6BA89B', // Bạc hà dịu
+        relationship: '#E5B85B', // Vàng mật ong
+        learning:     '#8E85C4', // Oải hương dịu
+        personal:     '#C992B0'  // Hồng phấn dịu
+      };
+
+      function renderVisionCharts(yearGoalsAll, monthGoalsYearAll, avgPct) {
+        // 1. BIỂU ĐỒ ĐƯỜNG TIẾN ĐỘ 12 THÁNG (SVG Area Line Chart)
+        const trendWrap = document.getElementById('visionTrendChartWrap');
+        if (trendWrap) {
+          const monthPoints = Array.from({ length: 12 }, (_, idx) => {
+            const m = idx + 1;
+            const items = monthGoalsYearAll.filter(g => Number(g.month) === m);
+            let pct = 0;
+            if (items.length) {
+              const sum = items.reduce((acc, c) => {
+                if (c.status === 'done') return acc + 100;
+                if (c.dailyTarget > 0) return acc + Math.min(100, Math.round((parseDaysList(c.completedDays).length / c.dailyTarget) * 100));
+                return acc + (Number(c.progress) || 0);
+              }, 0);
+              pct = Math.round(sum / items.length);
+            }
+            return { m, pct, total: items.length, done: items.filter(x => x.status === 'done').length };
+          });
+
+          const W = 540, H = 165, padL = 34, padR = 16, padT = 16, padB = 26;
+          const plotW = W - padL - padR;
+          const plotH = H - padT - padB;
+          const coords = monthPoints.map((pt, i) => ({
+            ...pt,
+            x: padL + (plotW * i) / 11,
+            y: padT + plotH - (plotH * pt.pct) / 100
+          }));
+
+          const linePath = coords.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+          const areaPath = `${linePath} L${coords[11].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L${coords[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
+
+          const gridLines = [0, 50, 100].map(val => {
+            const gy = padT + plotH - (plotH * val) / 100;
+            return `
+              <line x1="${padL}" y1="${gy.toFixed(1)}" x2="${W - padR}" y2="${gy.toFixed(1)}" stroke="var(--border-soft)" stroke-dasharray="${val === 0 ? '' : '3 3'}" stroke-width="1" />
+              <text x="${padL - 6}" y="${(gy + 3.5).toFixed(1)}" text-anchor="end" font-size="9.5" fill="var(--text-muted)">${val}%</text>
+            `;
+          }).join('');
+
+          const dotsHtml = coords.map(p => {
+            const isSel = p.m === visionSelectedMonth;
+            const fill = isSel ? '#D98B73' : (p.total > 0 ? '#5C7D6B' : '#CFC7BA');
+            return `
+              <g data-select-vision-month="${p.m}" class="vision-trend-dot">
+                <title>Tháng ${p.m}: ${p.done}/${p.total} mục tiêu (${p.pct}%)</title>
+                ${isSel ? `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="8" fill="#D98B73" opacity="0.22" />` : ''}
+                <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isSel ? 5 : 3.8}" fill="${fill}" stroke="#FFFFFF" stroke-width="1.8" />
+                <text x="${p.x.toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="10" font-weight="${isSel ? '700' : '500'}" fill="${isSel ? 'var(--accent)' : 'var(--text-muted)'}">T${p.m}</text>
+              </g>
+            `;
+          }).join('');
+
+          trendWrap.innerHTML = `
+            <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto min-w-[320px] block select-none" role="img" aria-label="Biểu đồ tiến độ 12 tháng">
+              <defs>
+                <linearGradient id="visionTrendFill" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#5C7D6B" stop-opacity="0.28" />
+                  <stop offset="100%" stop-color="#5C7D6B" stop-opacity="0.02" />
+                </linearGradient>
+              </defs>
+              ${gridLines}
+              <path d="${areaPath}" fill="url(#visionTrendFill)" />
+              <path d="${linePath}" fill="none" stroke="#5C7D6B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+              ${dotsHtml}
+            </svg>
+          `;
+        }
+
+        // 2. BIỂU ĐỒ VÒNG TRÒN PHÂN BỔ LĨNH VỰC (SVG Donut Chart)
+        const donutWrap = document.getElementById('visionDonutChartWrap');
+        if (donutWrap) {
+          const allForDonut = yearGoalsAll.length ? yearGoalsAll : monthGoalsYearAll;
+          const totalItems = allForDonut.length;
+          const counts = VISION_PILLARS.map(p => ({
+            ...p,
+            color: VISION_PILLAR_COLORS[p.code] || '#8E85C4',
+            count: allForDonut.filter(g => g.pillar === p.code).length
+          })).filter(p => p.count > 0);
+
+          const R = 52, C = 2 * Math.PI * R;
+          let offset = 0;
+          const segmentsSvg = totalItems
+            ? counts.map(c => {
+                const frac = c.count / totalItems;
+                const segLen = frac * C;
+                const dash = `${segLen.toFixed(2)} ${(C - segLen).toFixed(2)}`;
+                const html = `<circle cx="70" cy="70" r="${R}" fill="none" stroke="${c.color}" stroke-width="18" stroke-dasharray="${dash}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 70 70)" />`;
+                offset += segLen;
+                return html;
+              }).join('')
+            : `<circle cx="70" cy="70" r="${R}" fill="none" stroke="var(--border-soft)" stroke-width="18" />`;
+
+          const legendHtml = counts.length
+            ? counts.map(c => {
+                const pct = Math.round((c.count / totalItems) * 100);
+                return `
+                  <div class="flex items-center justify-between gap-2 text-xs">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                      <span class="h-2.5 w-2.5 rounded-full shrink-0" style="background:${c.color};"></span>
+                      <span class="truncate">${escapeHtml(c.label)}</span>
+                    </div>
+                    <span class="font-semibold text-muted shrink-0">${pct}%</span>
+                  </div>
+                `;
+              }).join('')
+            : `<p class="text-xs text-muted">Thêm mục tiêu để xem tỷ lệ cân bằng các lĩnh vực nhé 🌱</p>`;
+
+          donutWrap.innerHTML = `
+            <div class="relative w-[136px] h-[136px] shrink-0">
+              <svg viewBox="0 0 140 140" class="w-full h-full block">
+                ${segmentsSvg}
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+                <span class="font-serif-soft text-xl font-bold text-accent">${avgPct}%</span>
+                <span class="text-[10px] text-muted">Tiến độ năm</span>
+              </div>
+            </div>
+            <div class="flex-1 w-full space-y-1.5 min-w-0">${legendHtml}</div>
+          `;
+        }
+      }
+
       function renderVisionTab() {
         renderTodayRhythmStrip();
         renderTodoWidget();
         renderVisionMetaHeader();
         renderVisionPillarFilters();
 
-        document.getElementById('visionAnnualBlock').classList.toggle('hidden', visionSectionFilter !== 'all' && visionSectionFilter !== 'annual');
-        document.getElementById('visionMonthlyBlock').classList.toggle('hidden', visionSectionFilter !== 'all' && visionSectionFilter !== 'monthly');
+        const annualEl = document.getElementById('visionAnnualBlock');
+        const monthlyEl = document.getElementById('visionMonthlyBlock');
+        annualEl.classList.toggle('hidden', visionSectionFilter !== 'all' && visionSectionFilter !== 'annual');
+        monthlyEl.classList.toggle('hidden', visionSectionFilter !== 'all' && visionSectionFilter !== 'monthly');
+        annualEl.classList.toggle('xl:col-span-12', visionSectionFilter === 'annual');
+        annualEl.classList.toggle('xl:col-span-6', visionSectionFilter !== 'annual');
+        monthlyEl.classList.toggle('xl:col-span-12', visionSectionFilter === 'monthly');
+        monthlyEl.classList.toggle('xl:col-span-6', visionSectionFilter !== 'monthly');
         document.getElementById('visionAchievementsBlock').classList.toggle('hidden', visionSectionFilter !== 'all' && visionSectionFilter !== 'achievements');
         const secSel = document.getElementById('visionSectionSelect');
         if (secSel) secSel.value = visionSectionFilter;
@@ -4935,6 +5132,7 @@
         document.getElementById('visionStatMonthGoals').textContent = `${monthDone} / ${monthGoalsSelectedAll.length}`;
         document.getElementById('visionStatAvgProgress').textContent = `${avgPct}%`;
         document.getElementById('visionStatAchievements').textContent = String(yearAchievementsAll.length);
+        renderVisionCharts(yearGoalsAll, monthGoalsYearAll, avgPct);
 
         const matchPillar = item => visionPillarFilter === 'all' || item.pillar === visionPillarFilter;
         const filteredYearGoals = yearGoalsAll.filter(matchPillar);
