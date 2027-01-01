@@ -1648,22 +1648,27 @@
         </div>
       </div>
 
-      <!-- Sao kê cảm xúc & hành động -->
-      <div class="surface-card rounded-3xl p-5 sm:p-6 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h3 class="font-serif-soft text-base sm:text-lg font-semibold">📜 Sao kê cảm xúc &amp; hành động</h3>
-            <p id="prideHistorySubtitle" class="text-xs text-muted">Các giao dịch trong kỳ đang chọn</p>
+      <!-- Sao kê cảm xúc & hành động (siêu gọn) -->
+      <div class="surface-card rounded-3xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <h3 class="font-serif-soft text-sm sm:text-base font-semibold">📜 Sao kê cảm xúc &amp; hành động</h3>
+            <span id="prideHistorySubtitle" class="text-[11px] text-muted truncate">0 giao dịch</span>
           </div>
-          <div class="inline-flex p-1 rounded-xl surface-soft self-start sm:self-auto gap-1">
-            <button type="button" data-pride-filter="all" class="pride-filter-btn nav-tab-active px-3 py-1 rounded-lg text-xs transition">Tất cả</button>
-            <button type="button" data-pride-filter="pride" class="pride-filter-btn px-3 py-1 rounded-lg text-xs text-muted transition">+ Tự hào</button>
-            <button type="button" data-pride-filter="missed" class="pride-filter-btn px-3 py-1 rounded-lg text-xs text-muted transition">- Thất hứa</button>
+          <div class="flex items-center gap-1.5">
+            <div class="inline-flex p-0.5 rounded-xl surface-soft gap-0.5">
+              <button type="button" data-pride-filter="all" class="pride-filter-btn nav-tab-active px-2.5 py-1 rounded-lg text-[11px] transition">Tất cả</button>
+              <button type="button" data-pride-filter="pride" class="pride-filter-btn px-2.5 py-1 rounded-lg text-[11px] text-muted transition">+ Vàng</button>
+              <button type="button" data-pride-filter="missed" class="pride-filter-btn px-2.5 py-1 rounded-lg text-[11px] text-muted transition">- Trừ</button>
+            </div>
+            <button type="button" id="togglePrideHistoryBtn" class="btn-soft rounded-xl px-2.5 py-1 text-[11px] font-medium">Thu gọn ▴</button>
           </div>
         </div>
 
-        <input type="text" id="prideSearchInput" placeholder="🔍 Tìm kiếm ghi chú, danh mục, bài học..." class="journal-input w-full rounded-xl px-3.5 py-2 text-xs sm:text-sm" />
-        <div id="prideTxList" class="space-y-2.5"></div>
+        <div id="prideHistoryBody" class="space-y-2.5">
+          <input type="text" id="prideSearchInput" placeholder="🔍 Tìm nhanh ghi chú, danh mục..." class="journal-input w-full rounded-xl px-3 py-1.5 text-xs" />
+          <div id="prideTxList" class="space-y-1.5"></div>
+        </div>
       </div>
     </section>
 
@@ -6527,36 +6532,83 @@
             return (t.note || '').toLowerCase().includes(q) || (t.lesson || '').toLowerCase().includes(q) || cat.label.toLowerCase().includes(q);
           });
         }
-        document.getElementById('prideHistorySubtitle').textContent = `${label} · ${list.length} giao dịch`;
+        document.getElementById('prideHistorySubtitle').textContent = `· ${list.length} giao dịch`;
         const listEl = document.getElementById('prideTxList');
         if (!list.length) {
-          listEl.innerHTML = `<div class="rounded-2xl p-7 text-center surface-soft space-y-1.5"><div class="text-2xl">🪙</div><p class="text-xs font-semibold">Chưa có giao dịch nào trong kỳ này</p><p class="text-[11px] text-muted">Hãy ghi lại điều khiến bạn tự hào hoặc check-in 1 mục tiêu tháng nhé!</p></div>`;
+          listEl.innerHTML = `<div class="rounded-2xl p-4 text-center surface-soft text-xs text-muted">🪙 Chưa có giao dịch nào trong kỳ này.</div>`;
         } else {
-          listEl.innerHTML = list.map(tx => {
+          const isExpanded = Boolean(window._prideTxExpanded);
+          const visibleList = isExpanded ? list : list.slice(0, 5);
+          const hiddenCount = Math.max(0, list.length - visibleList.length);
+          const rowsHtml = visibleList.map(tx => {
             const isPride = tx.amount > 0;
             const cat = getPrideCategoryInfo(tx.category);
-            const timeStr = new Date(tx.timestamp).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
+            const d = new Date(tx.timestamp);
+            const shortDate = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
             return `
-              <div class="rounded-2xl p-3.5 sm:p-4 border flex items-start justify-between gap-3" style="background-color: ${isPride ? 'var(--gold-soft)' : 'var(--danger-soft)'}; border-color: ${isPride ? 'color-mix(in srgb, var(--gold) 32%, transparent)' : 'color-mix(in srgb, var(--danger) 28%, transparent)'};">
-                <div class="flex items-start gap-3 min-w-0 flex-1">
-                  <div class="h-9 w-9 rounded-xl shrink-0 flex items-center justify-center text-base surface-card">${cat.icon}</div>
-                  <div class="min-w-0 flex-1 space-y-1">
-                    <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
-                      <span class="surface-card rounded-md px-2 py-0.5 font-semibold">${escapeHtml(cat.label)}</span>
-                      ${tx.sourceKey ? '<span class="badge-accent rounded-md px-1.5 py-0.5 font-medium">🔗 Tự động</span>' : ''}
-                      <span class="text-muted">${timeStr}</span>
-                    </div>
-                    <p class="text-xs sm:text-sm font-semibold leading-snug break-words">${escapeHtml(tx.note)}</p>
-                    ${tx.lesson ? `<p class="text-[11px] text-muted surface-card rounded-xl px-2.5 py-1.5 leading-relaxed">💡 ${escapeHtml(tx.lesson)}</p>` : ''}
+              <div class="rounded-xl px-3 py-2 border flex items-center justify-between gap-2 transition hover:opacity-95" style="background-color: ${isPride ? 'var(--gold-soft)' : 'var(--danger-soft)'}; border-color: ${isPride ? 'color-mix(in srgb, var(--gold) 28%, transparent)' : 'color-mix(in srgb, var(--danger) 24%, transparent)'};">
+                <button type="button" data-inspect-pride-tx="${tx.id}" class="flex items-center gap-2.5 min-w-0 flex-1 text-left">
+                  <span class="h-7 w-7 rounded-lg shrink-0 flex items-center justify-center text-sm surface-card">${cat.icon}</span>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-xs font-semibold truncate">${escapeHtml(tx.note)}${tx.lesson ? ' <span title="Có bài học">💡</span>' : ''}</div>
+                    <div class="text-[10px] text-muted truncate">${escapeHtml(cat.label)}${tx.sourceKey ? ' · 🔗' : ''} · ${shortDate}</div>
                   </div>
-                </div>
-                <div class="flex flex-col items-end gap-1.5 shrink-0">
-                  <span class="${isPride ? 'badge-gold' : 'btn-danger-soft'} rounded-xl px-2.5 py-1 text-xs font-bold whitespace-nowrap">${isPride ? '+' : ''}${tx.amount} 🪙</span>
-                  <button type="button" data-delete-pride-tx="${tx.id}" class="btn-soft h-7 w-7 rounded-lg text-xs text-muted" title="Xóa giao dịch">🗑️</button>
+                </button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span class="${isPride ? 'badge-gold' : 'btn-danger-soft'} rounded-lg px-2 py-0.5 text-[11px] font-bold whitespace-nowrap">${isPride ? '+' : ''}${tx.amount} 🪙</span>
+                  <button type="button" data-delete-pride-tx="${tx.id}" class="btn-soft h-6 w-6 rounded-lg text-[10px] text-muted" title="Xóa giao dịch">🗑️</button>
                 </div>
               </div>
             `;
           }).join('');
+
+          listEl.innerHTML = `
+            <div class="space-y-1.5 ${isExpanded ? 'max-h-[400px] overflow-y-auto pr-1' : ''}">
+              ${rowsHtml}
+            </div>
+            ${list.length > 5 ? `
+              <div class="pt-1 flex justify-center">
+                <button type="button" id="togglePrideTxExpandBtn" class="btn-soft rounded-xl px-3.5 py-1.5 text-[11px] font-semibold">
+                  ${isExpanded ? 'Thu gọn bớt ▴' : `Xem thêm ${hiddenCount} giao dịch nữa ▾`}
+                </button>
+              </div>
+            ` : ''}
+          `;
+
+          listEl.querySelectorAll('[data-inspect-pride-tx]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const tx = list.find(t => t.id === btn.getAttribute('data-inspect-pride-tx'));
+              if (!tx) return;
+              if (tx.amount > 0) {
+                openVaultInspectModal('coin', tx);
+              } else {
+                openVaultInspectModal('thief', {
+                  isOverdue: false,
+                  amount: tx.amount,
+                  title: tx.note || 'Bỏ lỡ kỷ luật',
+                  lesson: tx.lesson || '',
+                  timeStr: new Date(tx.timestamp).toLocaleDateString('vi-VN')
+                });
+              }
+            });
+          });
+
+          const expBtn = document.getElementById('togglePrideTxExpandBtn');
+          if (expBtn) {
+            expBtn.onclick = () => {
+              window._prideTxExpanded = !window._prideTxExpanded;
+              renderPrideTab();
+            };
+          }
+        }
+
+        const histToggleBtn = document.getElementById('togglePrideHistoryBtn');
+        const histBody = document.getElementById('prideHistoryBody');
+        if (histToggleBtn && histBody) {
+          histToggleBtn.onclick = () => {
+            const hidden = histBody.classList.toggle('hidden');
+            histToggleBtn.textContent = hidden ? 'Mở sao kê ▾' : 'Thu gọn ▴';
+          };
         }
       }
 
