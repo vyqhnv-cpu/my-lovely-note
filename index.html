@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png" />
   <link rel="manifest" href="/manifest.json" />
-  <meta name="theme-color" content="#5C7D6B" />
+  <meta name="theme-color" content="#8268AD" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Nhật Ký" />
@@ -29,21 +29,21 @@
        HỆ THỐNG BIẾN MÀU (DESIGN TOKENS) CHO 3 CHỦ ĐỀ DỊU MẮT
        ========================================================================= */
     :root, [data-theme="warm"] {
-      --bg-page: #FAF7F2;
-      --bg-card: #FFFFFF;
-      --bg-soft: #F3EDE3;
-      --bg-hover: #ECE4D7;
-      --border-soft: #E6DDD0;
-      --text-main: #2F2A25;
-      --text-muted: #786E64;
-      --accent: #5C7D6B;
-      --accent-hover: #4B6A59;
-      --accent-soft: #EAF1EC;
-      --gold: #B98B38;
-      --gold-soft: #FBF4E4;
-      --danger: #B8524B;
-      --danger-soft: #FBECEB;
-      --shadow-card: 0 4px 20px -4px rgba(64, 52, 38, 0.06);
+      --bg-page: #F6F0F7;
+      --bg-card: rgba(255, 251, 250, 0.88);
+      --bg-soft: rgba(245, 237, 246, 0.84);
+      --bg-hover: #ECE0F0;
+      --border-soft: #E7D9EB;
+      --text-main: #3A2E46;
+      --text-muted: #7C6E8A;
+      --accent: #8268AD;
+      --accent-hover: #6D5497;
+      --accent-soft: #EFEAF8;
+      --gold: #C89348;
+      --gold-soft: #FDF4E6;
+      --danger: #C25967;
+      --danger-soft: #FCECEF;
+      --shadow-card: 0 8px 28px -6px rgba(96, 74, 128, 0.10);
     }
 
     [data-theme="mist"] {
@@ -110,9 +110,17 @@
     }
     body {
       background-color: var(--bg-page);
+      background-image: url('/assets/lavender-fairy-bg.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
       color: var(--text-main);
       min-height: 100vh;
       font-family: inherit;
+    }
+    [data-theme="mist"] body,
+    [data-theme="night"] body {
+      background-image: none;
     }
     input, textarea, select, button { font-family: inherit; }
 
@@ -121,9 +129,11 @@
     [data-fontsize="md"] .journal-content-text { font-size: 1rem; line-height: 1.8; }
     [data-fontsize="lg"] .journal-content-text { font-size: 1.1rem; line-height: 1.88; }
 
-    /* Các lớp bề mặt & nút bấm chuẩn hóa */
+    /* Các lớp bề mặt kính mờ (Frosted Glass) & nút bấm chuẩn hóa */
     .surface-card {
       background-color: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border-soft);
       box-shadow: var(--shadow-card);
     }
@@ -5012,7 +5022,7 @@
 
           const dotsHtml = coords.map(p => {
             const isSel = p.m === visionSelectedMonth;
-            const fill = isSel ? '#D98B73' : (p.total > 0 ? '#5C7D6B' : '#CFC7BA');
+            const fill = isSel ? '#E0929E' : (p.total > 0 ? '#8268AD' : '#D5C7DF');
             return `
               <g data-select-vision-month="${p.m}" class="vision-trend-dot">
                 <title>Tháng ${p.m}: ${p.done}/${p.total} mục tiêu (${p.pct}%)</title>
@@ -5027,13 +5037,13 @@
             <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto min-w-[320px] block select-none" role="img" aria-label="Biểu đồ tiến độ 12 tháng">
               <defs>
                 <linearGradient id="visionTrendFill" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stop-color="#5C7D6B" stop-opacity="0.28" />
-                  <stop offset="100%" stop-color="#5C7D6B" stop-opacity="0.02" />
+                  <stop offset="0%" stop-color="#8268AD" stop-opacity="0.28" />
+                  <stop offset="100%" stop-color="#E7B2B8" stop-opacity="0.03" />
                 </linearGradient>
               </defs>
               ${gridLines}
               <path d="${areaPath}" fill="url(#visionTrendFill)" />
-              <path d="${linePath}" fill="none" stroke="#5C7D6B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="${linePath}" fill="none" stroke="#8268AD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
               ${dotsHtml}
             </svg>
           `;
