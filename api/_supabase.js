@@ -226,9 +226,18 @@ function mergeJournalState(remoteRow, clientPayload) {
     return (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0);
   });
 
-  // 8. Cài đặt & PIN & Vision Meta
+  // 8. Phòng Cầu Nguyện Riêng (tách biệt hoàn toàn khỏi Nhật ký)
   const remoteSettings = (remote.settings && typeof remote.settings === 'object') ? remote.settings : {};
   const clientSettings = (data.settings && typeof data.settings === 'object') ? data.settings : {};
+  const privatePrayers = mergeByIdAndUpdatedAt(
+    remoteSettings.privatePrayers,
+    data.privatePrayers,
+    data.deletedPrivatePrayerIds,
+    'content'
+  );
+  privatePrayers.sort((a, b) => (Number(b.createdAt || b.updatedAt) || 0) - (Number(a.createdAt || a.updatedAt) || 0));
+
+  // 9. Cài đặt & PIN & Vision Meta
   const mergedVisionMeta = mergeVisionMeta(
     remote.vision_meta || remoteSettings.visionMeta,
     data.visionMeta || clientSettings.visionMeta
@@ -258,7 +267,8 @@ function mergeJournalState(remoteRow, clientPayload) {
     pinHash: remoteSettings.pinHash || '',
     pinRecoveryHash: remoteSettings.pinRecoveryHash || '',
     pinUpdatedAt: Number(remoteSettings.pinUpdatedAt) || 0,
-    visionMeta: mergedVisionMeta
+    visionMeta: mergedVisionMeta,
+    privatePrayers
   };
 
   const clientPinTs = Number(clientSettings.pinUpdatedAt) || 0;
@@ -300,6 +310,7 @@ function formatJournalApiResponse(row) {
     quietSessions: Array.isArray(row && row.quiet_sessions) ? row.quiet_sessions : [],
     prideTransactions: Array.isArray(row && row.pride_transactions) ? row.pride_transactions : [],
     todos: Array.isArray(row && row.todos) ? row.todos : [],
+    privatePrayers: Array.isArray(settings.privatePrayers) ? settings.privatePrayers : [],
     settings: { ...settings, visionMeta }
   };
 }
