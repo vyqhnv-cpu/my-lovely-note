@@ -976,6 +976,34 @@
           </div>
         </div>
 
+        <!-- Thanh Nhạc Đêm Cầu Nguyện (Tự động phát khi vào Đêm Cầu Nguyện) -->
+        <div id="prayerMusicBar" class="rounded-2xl px-3.5 py-2.5 surface-soft border border-soft flex flex-wrap items-center justify-between gap-2.5">
+          <audio id="prayerNightAudio" preload="none"></audio>
+          <div class="flex items-center gap-2 min-w-0 flex-1">
+            <span id="prayerMusicIcon" class="text-base shrink-0">🎻</span>
+            <select id="prayerTrackSelect" class="journal-input rounded-xl px-2.5 py-1 text-xs font-medium min-w-[140px] max-w-[220px] truncate" title="Chọn bản nhạc Đêm Cầu Nguyện">
+              <option value="0">Nhạc Tĩnh Nguyện 1</option>
+              <option value="1">Nhạc Tĩnh Nguyện 2</option>
+              <option value="2">Nhạc Tĩnh Nguyện 3</option>
+            </select>
+            <span id="prayerMusicTime" class="text-[11px] text-muted tabular-nums shrink-0 hidden sm:inline">0:00 / 0:00</span>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" id="prayerMusicPrevBtn" class="btn-soft flex h-7 w-7 items-center justify-center rounded-lg text-xs" title="Bài trước">⏮</button>
+            <button type="button" id="prayerMusicPlayBtn" class="btn-accent flex h-7 px-2.5 items-center justify-center rounded-lg text-xs font-semibold gap-1" title="Phát / Tạm dừng">▶ Phát</button>
+            <button type="button" id="prayerMusicNextBtn" class="btn-soft flex h-7 w-7 items-center justify-center rounded-lg text-xs" title="Bài tiếp theo">⏭</button>
+            <button type="button" id="prayerMusicShuffleBtn" class="btn-soft flex h-7 w-7 items-center justify-center rounded-lg text-xs" title="Phát ngẫu nhiên (Shuffle)">🔀</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <label class="flex items-center gap-1 text-[11px] text-muted" title="Âm lượng nhạc Đêm Cầu Nguyện">
+              <span>🔊</span>
+              <input id="prayerMusicVolSlider" type="range" min="5" max="100" value="55" class="w-16 accent-[var(--accent)] cursor-pointer" />
+            </label>
+            <button type="button" id="prayerMusicAutoBtn" class="badge-accent rounded-lg px-2 py-1 text-[10.5px] font-semibold transition" title="Tự động phát khi mở Đêm Cầu Nguyện">✨ Tự phát</button>
+            <button type="button" id="prayerMusicKeepBtn" class="btn-soft rounded-lg px-2 py-1 text-[10.5px] font-medium transition" title="Giữ phát nhạc khi chuyển sang tab khác">🎧 Giữ phát</button>
+          </div>
+        </div>
+
         <!-- Thanh thả nhanh 1 Đèn Lồng Cầu Nguyện lên Hananim (tách biệt hoàn toàn khỏi Nhật ký) -->
         <div class="flex flex-wrap items-center gap-2 rounded-2xl p-3 surface-soft border border-soft">
           <input id="quickPrayerInput" type="text" placeholder="Hananim ơi, lúc này lòng con đang... (Enter để thả đèn lồng · không dính Nhật ký)" class="journal-input flex-1 min-w-[200px] rounded-xl px-3 py-2 text-xs sm:text-sm" />
@@ -4233,6 +4261,7 @@
       }
 
       function switchMainTab(tabName) {
+        const prevMainTab = activeMainTab;
         stopVoiceDictation(true);
         activeMainTab = tabName;
         ['journal', 'ebenezer', 'quotes', 'vision', 'todo', 'pride', 'bible', 'rhythm'].forEach(name => {
@@ -4248,7 +4277,12 @@
         if (menuDot) {
           menuDot.classList.toggle('hidden', !['pride', 'quotes', 'ebenezer', 'rhythm'].includes(tabName));
         }
-        if (tabName === 'ebenezer') renderEbenezerTab();
+        if (tabName === 'ebenezer') {
+          renderEbenezerTab();
+          if (typeof window.__prayerMusicOnEnter === 'function') window.__prayerMusicOnEnter();
+        } else if (prevMainTab === 'ebenezer') {
+          if (typeof window.__prayerMusicOnLeave === 'function') window.__prayerMusicOnLeave();
+        }
         if (tabName === 'quotes') renderQuotesTab();
         if (tabName === 'vision') renderVisionTab();
         if (tabName === 'todo') renderTodoWidget();
@@ -9188,24 +9222,240 @@
           });
         }
 
+        window.__stopAmbientSynth = function () {
+          if (ambientPlaying) {
+            ambientPlaying = false;
+            stopAmbientNodes();
+            updateAmbientUI();
+          }
+        };
+
         document.getElementById('ambientMusicBtn').addEventListener('click', function (e) {
           e.stopPropagation();
           document.getElementById('ambientMusicPopover').classList.toggle('hidden');
         });
         document.getElementById('ambientPlayToggleBtn').addEventListener('click', function () {
           ambientPlaying = !ambientPlaying;
-          if (ambientPlaying) startAmbientTrack();
-          else stopAmbientNodes();
+          if (ambientPlaying) {
+            if (typeof window.__pausePrayerMusic === 'function') window.__pausePrayerMusic();
+            startAmbientTrack();
+          } else stopAmbientNodes();
           updateAmbientUI();
         });
         document.querySelectorAll('.ambient-track-btn').forEach(function (btn) {
           btn.addEventListener('click', function () {
             ambientTrack = btn.dataset.ambientTrack;
             if (!ambientPlaying) ambientPlaying = true;
+            if (typeof window.__pausePrayerMusic === 'function') window.__pausePrayerMusic();
             startAmbientTrack();
             updateAmbientUI();
           });
         });
+
+        // -------------------------------------------------------------------
+        // NHẠC ĐÊM CẦU NGUYỆN (PLAYLIST MP3 TỰ ĐỘNG PHÁT TRONG #tab-ebenezer)
+        // -------------------------------------------------------------------
+        (function initPrayerNightMusic() {
+          var TRACKS = [
+            { title: 'Nhạc Tĩnh Nguyện 1', src: '/assets/music/prayer-1.mp3' },
+            { title: 'Nhạc Tĩnh Nguyện 2', src: '/assets/music/prayer-2.mp3' },
+            { title: 'Nhạc Tĩnh Nguyện 3', src: '/assets/music/prayer-3.mp3' }
+          ];
+          var audio = document.getElementById('prayerNightAudio');
+          var selectEl = document.getElementById('prayerTrackSelect');
+          var playBtn = document.getElementById('prayerMusicPlayBtn');
+          var prevBtn = document.getElementById('prayerMusicPrevBtn');
+          var nextBtn = document.getElementById('prayerMusicNextBtn');
+          var shuffleBtn = document.getElementById('prayerMusicShuffleBtn');
+          var volSlider = document.getElementById('prayerMusicVolSlider');
+          var autoBtn = document.getElementById('prayerMusicAutoBtn');
+          var keepBtn = document.getElementById('prayerMusicKeepBtn');
+          var iconEl = document.getElementById('prayerMusicIcon');
+          var timeEl = document.getElementById('prayerMusicTime');
+          if (!audio || !selectEl || !playBtn) return;
+
+          var PREF_KEY = 'faith_prayer_music_prefs_v1';
+          var prefs = { trackIdx: 0, volume: 55, autoPlay: true, keepPlaying: false, shuffle: false };
+          try {
+            var saved = JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
+            if (saved && typeof saved === 'object') {
+              if (typeof saved.trackIdx === 'number' && saved.trackIdx >= 0 && saved.trackIdx < TRACKS.length) prefs.trackIdx = saved.trackIdx;
+              if (typeof saved.volume === 'number') prefs.volume = Math.max(5, Math.min(100, saved.volume));
+              if (typeof saved.autoPlay === 'boolean') prefs.autoPlay = saved.autoPlay;
+              if (typeof saved.keepPlaying === 'boolean') prefs.keepPlaying = saved.keepPlaying;
+              if (typeof saved.shuffle === 'boolean') prefs.shuffle = saved.shuffle;
+            }
+          } catch (_) {}
+
+          var fadeTimer = null;
+          var loadedIdx = -1;
+
+          function savePrefs() {
+            try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (_) {}
+          }
+
+          function fmtTime(sec) {
+            if (!isFinite(sec) || sec < 0) return '0:00';
+            var m = Math.floor(sec / 60);
+            var s = Math.floor(sec % 60);
+            return m + ':' + (s < 10 ? '0' : '') + s;
+          }
+
+          function stopFade() {
+            if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
+          }
+
+          function fadeVolume(targetVol, durationMs, onDone) {
+            stopFade();
+            var startVol = audio.volume;
+            var steps = 14;
+            var stepMs = Math.max(15, Math.floor(durationMs / steps));
+            var cur = 0;
+            fadeTimer = setInterval(function () {
+              cur += 1;
+              var ratio = cur / steps;
+              audio.volume = Math.max(0, Math.min(1, startVol + (targetVol - startVol) * ratio));
+              if (cur >= steps) {
+                stopFade();
+                audio.volume = Math.max(0, Math.min(1, targetVol));
+                if (typeof onDone === 'function') onDone();
+              }
+            }, stepMs);
+          }
+
+          function updateUI() {
+            var isPlaying = !audio.paused && !audio.ended;
+            selectEl.value = String(prefs.trackIdx);
+            volSlider.value = String(prefs.volume);
+            playBtn.textContent = isPlaying ? '⏸ Tạm dừng' : '▶ Phát';
+            if (iconEl) {
+              iconEl.textContent = isPlaying ? '🎶' : '🎻';
+              iconEl.classList.toggle('animate-pulse', isPlaying);
+            }
+            shuffleBtn.classList.toggle('badge-accent', prefs.shuffle);
+            shuffleBtn.classList.toggle('btn-soft', !prefs.shuffle);
+            autoBtn.classList.toggle('badge-accent', prefs.autoPlay);
+            autoBtn.classList.toggle('btn-soft', !prefs.autoPlay);
+            keepBtn.classList.toggle('badge-accent', prefs.keepPlaying);
+            keepBtn.classList.toggle('btn-soft', !prefs.keepPlaying);
+          }
+
+          function loadTrack(idx, autoStart, gentleFade) {
+            prefs.trackIdx = ((idx % TRACKS.length) + TRACKS.length) % TRACKS.length;
+            savePrefs();
+            if (loadedIdx !== prefs.trackIdx || !audio.src) {
+              audio.src = TRACKS[prefs.trackIdx].src;
+              loadedIdx = prefs.trackIdx;
+            }
+            if (autoStart) {
+              if (typeof window.__stopAmbientSynth === 'function') window.__stopAmbientSynth();
+              var targetVol = prefs.volume / 100;
+              stopFade();
+              audio.volume = gentleFade ? 0.02 : targetVol;
+              var p = audio.play();
+              if (p && typeof p.then === 'function') {
+                p.then(function () {
+                  if (gentleFade) fadeVolume(targetVol, 600);
+                  updateUI();
+                }).catch(function () {
+                  audio.volume = targetVol;
+                  updateUI();
+                });
+              } else {
+                if (gentleFade) fadeVolume(targetVol, 600);
+                updateUI();
+              }
+            } else {
+              updateUI();
+            }
+          }
+
+          function pickNextIdx(step) {
+            if (prefs.shuffle && TRACKS.length > 1) {
+              var next = prefs.trackIdx;
+              while (next === prefs.trackIdx) next = Math.floor(Math.random() * TRACKS.length);
+              return next;
+            }
+            return (prefs.trackIdx + step + TRACKS.length) % TRACKS.length;
+          }
+
+          playBtn.addEventListener('click', function () {
+            if (audio.paused) {
+              loadTrack(prefs.trackIdx, true, false);
+            } else {
+              stopFade();
+              audio.pause();
+              updateUI();
+            }
+          });
+          prevBtn.addEventListener('click', function () {
+            loadTrack(pickNextIdx(-1), true, false);
+          });
+          nextBtn.addEventListener('click', function () {
+            loadTrack(pickNextIdx(1), true, false);
+          });
+          selectEl.addEventListener('change', function () {
+            var idx = parseInt(selectEl.value, 10) || 0;
+            loadTrack(idx, true, false);
+          });
+          shuffleBtn.addEventListener('click', function () {
+            prefs.shuffle = !prefs.shuffle;
+            savePrefs();
+            updateUI();
+          });
+          autoBtn.addEventListener('click', function () {
+            prefs.autoPlay = !prefs.autoPlay;
+            savePrefs();
+            updateUI();
+          });
+          keepBtn.addEventListener('click', function () {
+            prefs.keepPlaying = !prefs.keepPlaying;
+            savePrefs();
+            updateUI();
+          });
+          volSlider.addEventListener('input', function () {
+            prefs.volume = Math.max(5, Math.min(100, parseInt(volSlider.value, 10) || 55));
+            stopFade();
+            audio.volume = prefs.volume / 100;
+            savePrefs();
+          });
+
+          audio.addEventListener('timeupdate', function () {
+            if (timeEl) timeEl.textContent = fmtTime(audio.currentTime) + ' / ' + fmtTime(audio.duration);
+          });
+          audio.addEventListener('loadedmetadata', function () {
+            if (timeEl) timeEl.textContent = fmtTime(audio.currentTime) + ' / ' + fmtTime(audio.duration);
+          });
+          audio.addEventListener('play', updateUI);
+          audio.addEventListener('pause', updateUI);
+          audio.addEventListener('ended', function () {
+            loadTrack(pickNextIdx(1), true, false);
+          });
+
+          window.__prayerMusicOnEnter = function () {
+            if (!prefs.autoPlay) return;
+            if (audio.paused) {
+              loadTrack(prefs.trackIdx, true, true);
+            }
+          };
+          window.__prayerMusicOnLeave = function () {
+            if (prefs.keepPlaying || audio.paused) return;
+            fadeVolume(0, 450, function () {
+              audio.pause();
+              audio.volume = prefs.volume / 100;
+              updateUI();
+            });
+          };
+          window.__pausePrayerMusic = function () {
+            if (!audio.paused) {
+              stopFade();
+              audio.pause();
+              updateUI();
+            }
+          };
+
+          updateUI();
+        })();
         document.getElementById('ambientVolSlider').addEventListener('input', function (e) {
           var pct = Number(e.target.value) || 35;
           ambientVolume = pct / 100;
