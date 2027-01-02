@@ -718,6 +718,16 @@
           </div>
         </div>
 
+        <!-- Multi-Section Notebook Bar (Chia nhiều trang sổ theo đoạn trong cùng 1 chương) -->
+        <div id="journalSectionWrap" class="flex flex-col gap-2 -mt-1">
+          <div id="journalSectionBar" class="flex flex-wrap items-center gap-1.5"></div>
+          <div id="journalNewSectionForm" class="hidden flex items-center gap-1.5 p-2 rounded-xl surface-subtle border border-theme">
+            <input id="journalNewSectionInput" type="text" placeholder="Tên đoạn (VD: Câu 1–16, Phần 1)..." class="flex-1 min-w-0 bg-transparent text-xs px-1.5 py-1 focus:outline-none" />
+            <button id="journalSaveNewSectionBtn" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold shrink-0">Lưu</button>
+            <button id="journalCancelNewSectionBtn" type="button" class="px-2 py-1 rounded-lg surface-card border border-theme text-[11px] shrink-0">Hủy</button>
+          </div>
+        </div>
+
         <!-- Part 1: Objective Summary -->
         <div class="flex flex-col gap-1.5">
           <label for="noteObjective" class="text-xs font-semibold uppercase tracking-wide text-indigo-600 flex items-center justify-between">
@@ -3812,8 +3822,183 @@
       }
     }
 
+    const activeNoteSectionByChapter = {};
+    let editingSectionMode = null; // null | "create" | "rename"
+
+    function parseNoteKey(key) {
+      const str = String(key || "");
+      const sepIdx = str.indexOf("::");
+      const base = sepIdx >= 0 ? str.slice(0, sepIdx) : str;
+      const sectionId = sepIdx >= 0 ? str.slice(sepIdx + 2) : "";
+      const [bId, ch] = base.split(":").map(Number);
+      return { bookId: bId || 1, chapter: ch || 1, baseKey: base, sectionId };
+    }
+
+    function getActiveNoteKey(bookId = state.bookId, chapter = state.chapter) {
+      const chKey = getChapterKey(bookId, chapter);
+      const savedKey = activeNoteSectionByChapter[chKey];
+      if (savedKey && (savedKey === chKey || state.notes?.[savedKey])) {
+        return savedKey;
+      }
+      return chKey;
+    }
+
+    function getSectionNoteKeysForChapter(bookId = state.bookId, chapter = state.chapter) {
+      const chKey = getChapterKey(bookId, chapter);
+      const prefix = `${chKey}::`;
+      const extraKeys = Object.keys(state.notes || {})
+        .filter(k => k.startsWith(prefix))
+        .sort((a, b) => {
+          const ta = new Date(state.notes[a]?.createdAt || state.notes[a]?.updatedAt || 0).getTime();
+          const tb = new Date(state.notes[b]?.createdAt || state.notes[b]?.updatedAt || 0).getTime();
+          return ta - tb;
+        });
+      return [chKey, ...extraKeys];
+    }
+
+    function formatNoteDisplayTitle(key, noteObj) {
+      const parsed = parseNoteKey(key);
+      const book = getBookById(parsed.bookId);
+      const note = noteObj || state.notes?.[key];
+      const baseTitle = `${book.vi} ${parsed.chapter}`;
+      if (parsed.sectionId && note?.sectionLabel) {
+        return `${baseTitle} · ${note.sectionLabel}`;
+      }
+      return baseTitle;
+    }
+
+    function renderJournalSectionBar() {
+      const bar = document.getElementById("journalSectionBar");
+      const form = document.getElementById("journalNewSectionForm");
+      const inp = document.getElementById("journalNewSectionInput");
+      if (!bar) return;
+
+      const chKey = getChapterKey(state.bookId, state.chapter);
+      const activeKey = getActiveNoteKey(state.bookId, state.chapter);
+      const keys = getSectionNoteKeysForChapter(state.bookId, state.chapter);
+      const isExtraActive = activeKey !== chKey;
+
+      const pillsHtml = keys.map(k => {
+        const isMain = k === chKey;
+        const isAct = k === activeKey;
+        const n = state.notes?.[k] || {};
+        const label = isMain ? "📖 Cả chương" : `📑 ${n.sectionLabel || "Đoạn"}`;
+        const doneMark = n.completed ? " ✓" : "";
+        return `
+          <button type="button" data-note-section-key="${escapeHtml(k)}" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold border transition max-w-[165px] truncate ${isAct ? "bg-indigo-600 text-white border-indigo-600 shadow-sm" : "surface-subtle border-theme hover:border-indigo-400"}">
+            ${escapeHtml(label)}${doneMark}
+          </button>
+        `;
+      }).join("");
+
+      bar.innerHTML = `
+        ${pillsHtml}
+        <button type="button" id="addNoteSectionBtn" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold border border-dashed border-indigo-400/70 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-500/10 transition">+ Đoạn mới</button>
+        ${isExtraActive ? `
+          <button type="button" id="renameNoteSectionBtn" title="Đổi tên đoạn này" class="px-2 py-1 rounded-lg surface-subtle border border-theme text-[11px] hover:opacity-80">✏️</button>
+          <button type="button" id="deleteNoteSectionBtn" title="Xóa trang đoạn này" class="px-2 py-1 rounded-lg surface-subtle border border-theme text-[11px] text-rose-600 hover:opacity-80">🗑️</button>
+        ` : ""}
+      `;
+
+      bar.querySelectorAll("[data-note-section-key]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const targetKey = btn.getAttribute("data-note-section-key");
+          if (!targetKey || targetKey === getActiveNoteKey()) return;
+          clearTimeout(noteSaveTimer);
+          saveJournalForCurrentChapter();
+          activeNoteSectionByChapter[chKey] = targetKey;
+          editingSectionMode = null;
+          form?.classList.add("hidden");
+          loadJournalForCurrentChapter();
+        });
+      });
+
+      document.getElementById("addNoteSectionBtn")?.addEventListener("click", () => {
+        editingSectionMode = "create";
+        if (form && inp) {
+          inp.value = "";
+          inp.placeholder = "Tên đoạn (VD: Câu 1–16, Phần 1)...";
+          form.classList.remove("hidden");
+          inp.focus();
+        }
+      });
+
+      document.getElementById("renameNoteSectionBtn")?.addEventListener("click", () => {
+        const curKey = getActiveNoteKey();
+        if (curKey === chKey) return;
+        editingSectionMode = "rename";
+        if (form && inp) {
+          inp.value = state.notes?.[curKey]?.sectionLabel || "";
+          inp.placeholder = "Nhập tên đoạn mới...";
+          form.classList.remove("hidden");
+          inp.focus();
+          inp.select();
+        }
+      });
+
+      document.getElementById("deleteNoteSectionBtn")?.addEventListener("click", () => {
+        const curKey = getActiveNoteKey();
+        if (curKey === chKey) return;
+        const n = state.notes?.[curKey] || {};
+        const hasContent = Boolean((n.obj || "").trim() || (n.ref || "").trim() || (n.act || "").trim());
+        if (hasContent && !confirm(`Bạn chắc chắn muốn xóa trang cảm nhận "${n.sectionLabel || "Đoạn này"}" chứ?`)) {
+          return;
+        }
+        delete state.notes[curKey];
+        activeNoteSectionByChapter[chKey] = chKey;
+        saveState();
+        loadJournalForCurrentChapter();
+        showToast("Đã xóa trang đoạn cảm nhận.");
+      });
+    }
+
+    function commitJournalSectionForm() {
+      const form = document.getElementById("journalNewSectionForm");
+      const inp = document.getElementById("journalNewSectionInput");
+      if (!inp) return;
+      const label = inp.value.trim();
+      if (!label) {
+        showToast("Bạn hãy nhập tên đoạn (ví dụ: Câu 1–16) nhé!");
+        inp.focus();
+        return;
+      }
+      const chKey = getChapterKey(state.bookId, state.chapter);
+      clearTimeout(noteSaveTimer);
+      saveJournalForCurrentChapter();
+
+      if (editingSectionMode === "rename") {
+        const curKey = getActiveNoteKey();
+        if (curKey !== chKey && state.notes[curKey]) {
+          state.notes[curKey].sectionLabel = label;
+          state.notes[curKey].updatedAt = new Date().toISOString();
+          saveState();
+          showToast(`✏️ Đã đổi tên thành "${label}"`);
+        }
+      } else {
+        const secId = `sec_${Date.now().toString(36)}`;
+        const newKey = `${chKey}::${secId}`;
+        const nowIso = new Date().toISOString();
+        state.notes[newKey] = {
+          sectionLabel: label,
+          obj: "",
+          ref: "",
+          act: "",
+          createdAt: nowIso,
+          updatedAt: nowIso
+        };
+        activeNoteSectionByChapter[chKey] = newKey;
+        saveState();
+        showToast(`📑 Đã mở trang sổ tay mới: ${label}`);
+      }
+
+      editingSectionMode = null;
+      form?.classList.add("hidden");
+      loadJournalForCurrentChapter();
+      document.getElementById("noteObjective")?.focus();
+    }
+
     function updateCompleteReflectionUI() {
-      const key = getChapterKey(state.bookId, state.chapter);
+      const key = getActiveNoteKey(state.bookId, state.chapter);
       const note = state.notes[key] || {};
       const isDone = Boolean(note.completed);
       const btn = document.getElementById("completeReflectionBtn");
@@ -3841,13 +4026,14 @@
     function completeCurrentReflection() {
       clearTimeout(noteSaveTimer);
       const book = getBookById(state.bookId);
-      const key = getChapterKey(state.bookId, state.chapter);
+      const chKey = getChapterKey(state.bookId, state.chapter);
+      const noteKey = getActiveNoteKey(state.bookId, state.chapter);
       const obj = document.getElementById("noteObjective")?.value || "";
       const ref = document.getElementById("noteReflection")?.value || "";
       const act = document.getElementById("noteAction")?.value || "";
 
-      state.notes[key] = {
-        ...(state.notes[key] || {}),
+      state.notes[noteKey] = {
+        ...(state.notes[noteKey] || {}),
         obj,
         ref,
         act,
@@ -3857,15 +4043,16 @@
       };
 
       // Tự động đánh dấu đã đọc chương & cộng điểm Pride Bank / Vision Board (nếu chưa đánh dấu)
-      if (!state.readChapters.includes(key)) {
-        state.readChapters.push(key);
-        state.readCounts[key] = (state.readCounts[key] || 0) + 1;
-        state.readLogs.unshift({ key, date: getLocalDateKey(), ts: Date.now() });
-        notifyParentJournal({ type: "bible:chapter-read", bookVi: book.vi, chapter: state.chapter, chKey: key, added: true });
+      if (!state.readChapters.includes(chKey)) {
+        state.readChapters.push(chKey);
+        state.readCounts[chKey] = (state.readCounts[chKey] || 0) + 1;
+        state.readLogs.unshift({ key: chKey, date: getLocalDateKey(), ts: Date.now() });
+        notifyParentJournal({ type: "bible:chapter-read", bookVi: book.vi, chapter: state.chapter, chKey, added: true });
       }
 
       saveState(false);
       updateMarkReadUI();
+      renderJournalSectionBar();
       updateJournalReviewBadges();
       updateCompleteReflectionUI();
       renderRelatedLinksBar(state.bookId, state.chapter);
@@ -3877,17 +4064,18 @@
         syncWithCloud(false, false);
       }
 
+      const displayTitle = formatNoteDisplayTitle(noteKey, state.notes[noteKey]);
       triggerBlessingBurst();
-      showToast(`✅ Đã hoàn thành cảm nhận ${book.vi} ${state.chapter} — Lòng bạn vừa được nuôi dưỡng bởi Lời Chúa ✨`);
+      showToast(`✅ Đã hoàn thành cảm nhận ${displayTitle} — Lòng bạn vừa được nuôi dưỡng bởi Lời Chúa ✨`);
       if (window.innerWidth < 1024) {
         toggleJournalPanel(false);
       }
     }
 
     function loadJournalForCurrentChapter() {
-      const book = getBookById(state.bookId);
-      const key = getChapterKey(state.bookId, state.chapter);
-      const note = state.notes[key] || { obj: "", ref: "", act: "" };
+      const noteKey = getActiveNoteKey(state.bookId, state.chapter);
+      const note = state.notes[noteKey] || { obj: "", ref: "", act: "" };
+      const displayTitle = formatNoteDisplayTitle(noteKey, note);
 
       const refLabel = document.getElementById("journalRefLabel");
       const objEl = document.getElementById("noteObjective");
@@ -3895,11 +4083,12 @@
       const actEl = document.getElementById("noteAction");
       const statusEl = document.getElementById("saveStatusText");
 
-      if (refLabel) refLabel.textContent = `${book.vi} ${state.chapter} • Tự động lưu`;
+      if (refLabel) refLabel.textContent = `${displayTitle} • Tự động lưu`;
       if (objEl) objEl.value = note.obj || "";
       if (refEl) refEl.value = note.ref || "";
       if (actEl) actEl.value = note.act || "";
       if (statusEl) statusEl.textContent = note.completed ? "Đã hoàn thành ✓" : (note.updatedAt ? "Đã lưu tự động" : "Sẵn sàng ghi chép");
+      renderJournalSectionBar();
       updateJournalReviewBadges();
       updateCompleteReflectionUI();
     }
@@ -3912,14 +4101,16 @@
     }
 
     function saveJournalForCurrentChapter() {
-      const key = getChapterKey(state.bookId, state.chapter);
+      const chKey = getChapterKey(state.bookId, state.chapter);
+      const key = getActiveNoteKey(state.bookId, state.chapter);
+      const isExtraSection = key !== chKey;
       const obj = document.getElementById("noteObjective")?.value || "";
       const ref = document.getElementById("noteReflection")?.value || "";
       const act = document.getElementById("noteAction")?.value || "";
       const existingRev = state.notes[key]?.revision;
       const hasRev = hasRevisionContent(existingRev);
 
-      if (!obj.trim() && !ref.trim() && !act.trim() && !hasRev) {
+      if (!isExtraSection && !obj.trim() && !ref.trim() && !act.trim() && !hasRev) {
         delete state.notes[key];
       } else {
         state.notes[key] = {
@@ -3938,11 +4129,12 @@
     }
 
     function copyCurrentNote() {
-      const book = getBookById(state.bookId);
+      const noteKey = getActiveNoteKey(state.bookId, state.chapter);
+      const displayTitle = formatNoteDisplayTitle(noteKey, state.notes[noteKey]);
       const obj = document.getElementById("noteObjective")?.value.trim() || "(Trống)";
       const ref = document.getElementById("noteReflection")?.value.trim() || "(Trống)";
       const act = document.getElementById("noteAction")?.value.trim() || "(Trống)";
-      const text = `📖 SUY NGẪM KINH THÁNH — ${book.vi} ${state.chapter}\n\n1. TÓM TẮT KHÁCH QUAN (Ý tác giả):\n${obj}\n\n2. CẢM NHẬN CÁ NHÂN:\n${ref}\n\n3. HÀNH ĐỘNG NHỎ CỤ THỂ:\n${act}`;
+      const text = `📖 SUY NGẪM KINH THÁNH — ${displayTitle}\n\n1. TÓM TẮT KHÁCH QUAN (Ý tác giả):\n${obj}\n\n2. CẢM NHẬN CÁ NHÂN:\n${ref}\n\n3. HÀNH ĐỘNG NHỎ CỤ THỂ:\n${act}`;
       copyTextSafely(text);
       showToast("Đã sao chép ghi chép Sổ tay ✓");
     }
@@ -3956,13 +4148,12 @@
       const lines = entries
         .sort((a, b) => new Date(b[1].updatedAt || 0) - new Date(a[1].updatedAt || 0))
         .map(([key, n]) => {
-          const [bId, ch] = key.split(":");
-          const book = getBookById(Number(bId));
+          const displayTitle = formatNoteDisplayTitle(key, n);
           const rev = n.revision || {};
           const revBlock = hasRevisionContent(rev)
             ? `\n--- GỢI Ý CHỈNH SỬA & VERSION MẪU ---\n[Version mẫu]\n${rev.sample || "-"}\n\n[Nhận định cá nhân]\n${rev.critique || "-"}\n${Array.isArray(rev.tags) && rev.tags.length ? `[Điểm lưu ý] ${rev.tags.join(", ")}\n` : ""}`
             : "";
-          return `========================================\n📖 ${book.vi} ${ch} (${n.updatedAt ? new Date(n.updatedAt).toLocaleDateString("vi-VN") : ""})\n----------------------------------------\n1. Tóm tắt khách quan:\n${n.obj || "-"}\n\n2. Cảm nhận cá nhân:\n${n.ref || "-"}\n\n3. Hành động nhỏ:\n${n.act || "-"}\n${revBlock}`;
+          return `========================================\n📖 ${displayTitle} (${n.updatedAt ? new Date(n.updatedAt).toLocaleDateString("vi-VN") : ""})\n----------------------------------------\n1. Tóm tắt khách quan:\n${n.obj || "-"}\n\n2. Cảm nhận cá nhân:\n${n.ref || "-"}\n\n3. Hành động nhỏ:\n${n.act || "-"}\n${revBlock}`;
         });
       const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
       const url = URL.createObjectURL(blob);
@@ -3986,13 +4177,13 @@
         container.innerHTML = `<p class="text-sm text-muted-theme text-center py-8">Bạn chưa có ghi chép suy ngẫm nào.</p>`;
       } else {
         container.innerHTML = entries.map(([key, n]) => {
-          const [bId, ch] = key.split(":");
-          const book = getBookById(Number(bId));
+          const parsed = parseNoteKey(key);
+          const displayTitle = formatNoteDisplayTitle(key, n);
           const preview = (n.ref || n.obj || n.act || "").slice(0, 140);
           return `
-            <button data-hist-book="${bId}" data-hist-ch="${ch}" class="hist-item-btn text-left p-3.5 rounded-2xl surface-subtle border border-theme hover:border-indigo-400 transition flex flex-col gap-1">
+            <button data-hist-book="${parsed.bookId}" data-hist-ch="${parsed.chapter}" data-hist-key="${escapeHtml(key)}" class="hist-item-btn text-left p-3.5 rounded-2xl surface-subtle border border-theme hover:border-indigo-400 transition flex flex-col gap-1">
               <div class="flex items-center justify-between gap-2 w-full">
-                <span class="font-semibold text-sm text-indigo-600">${escapeHtml(book.vi)} ${ch}</span>
+                <span class="font-semibold text-sm text-indigo-600">${escapeHtml(displayTitle)}</span>
                 <span class="text-[11px] text-muted-theme">${n.updatedAt ? new Date(n.updatedAt).toLocaleDateString("vi-VN") : ""}</span>
               </div>
               <p class="text-xs text-muted-theme line-clamp-2">${escapeHtml(preview)}</p>
@@ -4001,9 +4192,13 @@
         }).join("");
         container.querySelectorAll(".hist-item-btn").forEach(btn => {
           btn.addEventListener("click", () => {
+            const bId = Number(btn.getAttribute("data-hist-book"));
+            const ch = Number(btn.getAttribute("data-hist-ch"));
+            const noteKey = btn.getAttribute("data-hist-key");
+            if (noteKey) activeNoteSectionByChapter[getChapterKey(bId, ch)] = noteKey;
             closeModal("historyModal");
             switchMainTab("read");
-            loadChapter(Number(btn.getAttribute("data-hist-book")), Number(btn.getAttribute("data-hist-ch")));
+            loadChapter(bId, ch);
           });
         });
       }
@@ -4434,15 +4629,16 @@
         const hasRev = hasRevisionContent(n.revision);
         const hasText = Boolean((n.obj || "").trim() || (n.ref || "").trim() || (n.act || "").trim() || hasRev);
         if (!hasText) continue;
-        const [bId, ch] = key.split(":");
-        const book = getBookById(Number(bId));
+        const parsed = parseNoteKey(key);
+        const book = getBookById(parsed.bookId);
+        const secSuffix = (parsed.sectionId && n.sectionLabel) ? ` · ${n.sectionLabel}` : "";
         items.push({
           type: "bible",
           id: key,
-          bookId: Number(bId),
-          chapter: Number(ch),
-          title: `${book.vi} ${ch}`,
-          subtitle: `${book.en} ${ch}`,
+          bookId: parsed.bookId,
+          chapter: parsed.chapter,
+          title: `${book.vi} ${parsed.chapter}${secSuffix}`,
+          subtitle: `${book.en} ${parsed.chapter}${secSuffix}`,
           obj: (n.obj || "").trim(),
           ref: (n.ref || "").trim(),
           act: (n.act || "").trim(),
@@ -4487,6 +4683,9 @@
     function openReflectionItemForEdit(item) {
       if (!item) return;
       if (item.type === "bible") {
+        if (item.id) {
+          activeNoteSectionByChapter[getChapterKey(item.bookId, item.chapter)] = item.id;
+        }
         switchMainTab("read");
         loadChapter(item.bookId, item.chapter);
         const panel = document.getElementById("journalPanel");
@@ -5944,7 +6143,7 @@
     }
 
     function updateJournalReviewBadges() {
-      const bibleKey = getChapterKey(state.bookId, state.chapter);
+      const bibleKey = getActiveNoteKey(state.bookId, state.chapter);
       const bibleRev = state.notes?.[bibleKey]?.revision;
       const bibleBadge = document.getElementById("bibleReviewBadge");
       if (bibleBadge) {
@@ -5976,11 +6175,14 @@
 
       const key = (reviewTargetId && reviewTargetId.includes(":"))
         ? reviewTargetId
-        : getChapterKey(state.bookId, state.chapter);
+        : getActiveNoteKey(state.bookId, state.chapter);
       reviewTargetId = key;
-      const [bId, ch] = key.split(":").map(Number);
+      const parsed = parseNoteKey(key);
+      const bId = parsed.bookId;
+      const ch = parsed.chapter;
       const book = getBookById(bId);
       const note = state.notes?.[key] || { obj: "", ref: "", act: "" };
+      const secSuffix = (parsed.sectionId && note.sectionLabel) ? ` · ${note.sectionLabel}` : "";
 
       let sourceText = "";
       if (bId === state.bookId && ch === state.chapter && currentVerses.length > 0) {
@@ -5997,7 +6199,7 @@
         id: key,
         bookId: bId,
         chapter: ch,
-        title: `${book.vi} ${ch} (${book.en} ${ch})`,
+        title: `${book.vi} ${ch}${secSuffix} (${book.en} ${ch})`,
         draft: { obj: note.obj || "", ref: note.ref || "", act: note.act || "" },
         sourceText,
         revision: { sample: "", critique: "", tags: [], aiFeedback: "", ...(note.revision || {}) }
@@ -6008,7 +6210,7 @@
       reviewTargetType = type === "mana" ? "mana" : "bible";
       reviewTargetId = reviewTargetType === "mana"
         ? getCurrentManaEntry().id
-        : getChapterKey(state.bookId, state.chapter);
+        : getActiveNoteKey(state.bookId, state.chapter);
       switchMainTab("review");
     }
 
@@ -6017,14 +6219,13 @@
       if (!select) return;
 
       if (reviewTargetType === "bible") {
-        const curKey = getChapterKey(state.bookId, state.chapter);
+        const curKey = getActiveNoteKey(state.bookId, state.chapter);
         const keysSet = new Set([curKey, ...Object.keys(state.notes || {})]);
         const options = Array.from(keysSet).map(key => {
-          const [bId, ch] = key.split(":").map(Number);
-          const book = getBookById(bId);
+          const displayTitle = formatNoteDisplayTitle(key, state.notes?.[key]);
           const hasRev = hasRevisionContent(state.notes?.[key]?.revision);
           const isCur = key === curKey;
-          const label = `${book.vi} ${ch}${isCur ? " (Đang đọc)" : ""}${hasRev ? " 🪄" : ""}`;
+          const label = `${displayTitle}${isCur ? " (Đang mở)" : ""}${hasRev ? " 🪄" : ""}`;
           return `<option value="${escapeHtml(key)}">${escapeHtml(label)}</option>`;
         });
         select.innerHTML = options.join("");
@@ -6253,7 +6454,7 @@
             act,
             updatedAt: new Date().toISOString()
           };
-          if (target.id === getChapterKey(state.bookId, state.chapter)) {
+          if (target.id === getActiveNoteKey(state.bookId, state.chapter)) {
             const bo = document.getElementById("noteObjective");
             const br = document.getElementById("noteReflection");
             const ba = document.getElementById("noteAction");
@@ -7006,6 +7207,20 @@
       document.getElementById("closeJournalBtn")?.addEventListener("click", () => toggleJournalPanel(false));
       document.getElementById("journalBackdrop")?.addEventListener("click", () => toggleJournalPanel(false));
       document.getElementById("completeReflectionBtn")?.addEventListener("click", completeCurrentReflection);
+      document.getElementById("journalSaveNewSectionBtn")?.addEventListener("click", commitJournalSectionForm);
+      document.getElementById("journalCancelNewSectionBtn")?.addEventListener("click", () => {
+        editingSectionMode = null;
+        document.getElementById("journalNewSectionForm")?.classList.add("hidden");
+      });
+      document.getElementById("journalNewSectionInput")?.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          commitJournalSectionForm();
+        } else if (e.key === "Escape") {
+          editingSectionMode = null;
+          document.getElementById("journalNewSectionForm")?.classList.add("hidden");
+        }
+      });
       document.getElementById("mobilePrevBtn")?.addEventListener("click", goPrevChapter);
       document.getElementById("mobileNextBtn")?.addEventListener("click", goNextChapter);
       document.getElementById("mobileOpenJournalBtn")?.addEventListener("click", () => toggleJournalPanel(true));
