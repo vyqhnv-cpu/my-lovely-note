@@ -637,19 +637,22 @@
         </div>
       </div>
 
-      <!-- 4 Tab dùng hằng ngày lộ thiên (gọn 1 hàng trên mọi thiết bị) -->
-      <nav class="order-3 w-full md:order-2 md:w-auto grid grid-cols-4 md:inline-flex items-center gap-1 rounded-2xl p-1 surface-soft">
-        <button type="button" data-main-tab="vision" class="main-tab-btn nav-tab-active rounded-xl px-2 sm:px-3 py-1.5 text-xs transition whitespace-nowrap text-center">
+      <!-- 5 Tab dùng hằng ngày lộ thiên (thêm Cầu nguyện 1 chạm ngay trên thanh chính) -->
+      <nav class="order-3 w-full md:order-2 md:w-auto grid grid-cols-5 md:inline-flex items-center gap-1 rounded-2xl p-1 surface-soft">
+        <button type="button" data-main-tab="vision" class="main-tab-btn nav-tab-active rounded-xl px-1.5 sm:px-3 py-1.5 text-[11px] sm:text-xs transition whitespace-nowrap text-center">
           🎯 Vision
         </button>
-        <button type="button" data-main-tab="todo" class="main-tab-btn rounded-xl px-2 sm:px-3 py-1.5 text-xs text-muted transition whitespace-nowrap text-center">
+        <button type="button" data-main-tab="todo" class="main-tab-btn rounded-xl px-1.5 sm:px-3 py-1.5 text-[11px] sm:text-xs text-muted transition whitespace-nowrap text-center">
           ✅ To-Do
         </button>
-        <button type="button" data-main-tab="journal" class="main-tab-btn rounded-xl px-2 sm:px-3 py-1.5 text-xs text-muted transition whitespace-nowrap text-center">
+        <button type="button" data-main-tab="prayer" class="main-tab-btn rounded-xl px-1.5 sm:px-3 py-1.5 text-[11px] sm:text-xs text-muted transition whitespace-nowrap text-center">
+          🙏 Cầu nguyện
+        </button>
+        <button type="button" data-main-tab="journal" class="main-tab-btn rounded-xl px-1.5 sm:px-3 py-1.5 text-[11px] sm:text-xs text-muted transition whitespace-nowrap text-center">
           ✍️ Nhật ký
         </button>
-        <button type="button" data-main-tab="bible" class="main-tab-btn rounded-xl px-2 sm:px-3 py-1.5 text-xs text-muted transition whitespace-nowrap text-center">
-          📖 Kinh Thánh
+        <button type="button" data-main-tab="bible" class="main-tab-btn rounded-xl px-1.5 sm:px-3 py-1.5 text-[11px] sm:text-xs text-muted transition whitespace-nowrap text-center">
+          📖 KT
         </button>
       </nav>
 
@@ -1683,6 +1686,72 @@
       <iframe id="bibleAppFrame" title="Đọc Kinh Thánh Mỗi Ngày & Mana" class="hidden w-full rounded-2xl sm:rounded-3xl border border-soft surface-card shadow-sm" style="height: calc(100dvh - 118px); min-height: 540px;" allow="clipboard-read; clipboard-write"></iframe>
     </section>
 
+    <!-- ==================== TAB 9: PHÒNG CẦU NGUYỆN RIÊNG VỚI HANANIM ==================== -->
+    <section id="tab-prayer" class="hidden space-y-5 animate-fade-up max-w-3xl mx-auto">
+      <!-- Thẻ Lời Chúa An Ủi & Hít thở tĩnh tâm -->
+      <div class="surface-card rounded-3xl p-5 sm:p-6 space-y-3 border border-soft relative overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="flex h-9 w-9 items-center justify-center rounded-2xl badge-accent text-lg">🕊️</span>
+            <div>
+              <h2 class="font-serif-soft text-base sm:text-lg font-semibold leading-tight">Phòng Cầu Nguyện với Hananim</h2>
+              <p class="text-[11px] text-muted">Không gian riêng tư · Hoàn toàn tách biệt khỏi sổ Nhật ký</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="prayerOpenBreathBtn" class="btn-soft rounded-xl px-2.5 py-1.5 text-[11px] font-medium" title="Hít thở 3 nhịp cho dịu lòng">🫁 Hít thở</button>
+            <button type="button" id="prayerNextVerseBtn" class="btn-soft rounded-xl px-2.5 py-1.5 text-[11px] font-medium" title="Đổi câu Lời Chúa an ủi khác">🔄 Lời an ủi</button>
+          </div>
+        </div>
+        <div class="rounded-2xl p-4 surface-soft border border-soft space-y-1.5">
+          <p id="prayerComfortVerseText" class="font-serif-soft text-sm sm:text-base italic leading-relaxed">“Chớ lo phiền chi hết, nhưng trong mọi sự hãy dùng lời cầu nguyện, nài xin, và sự tạ ơn mà trình các sự cầu xin của mình cho Đức Chúa Trời.”</p>
+          <p id="prayerComfortVerseRef" class="text-[11px] font-semibold text-accent">— Phi-líp 4:6–7</p>
+        </div>
+      </div>
+
+      <!-- Khung Thưa chuyện / Dâng lời cầu nguyện ngay lập tức -->
+      <div class="surface-card rounded-3xl p-5 sm:p-6 space-y-4 border border-soft">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-muted">Lòng bạn lúc này đang thế nào?</span>
+            <button type="button" data-voice-target="privatePrayerInput" data-voice-label="Lời cầu nguyện lên Hananim" class="voice-btn btn-soft inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-medium" title="Nói để cầu nguyện">🎙️ Nói lời cầu nguyện</button>
+          </div>
+          <div id="privatePrayerMoodBar" class="flex flex-wrap gap-1.5">
+            <button type="button" data-prayer-mood="anxious" class="prayer-mood-btn nav-tab-active rounded-xl px-3 py-1.5 text-xs font-medium transition">🌧️ Đang bất an</button>
+            <button type="button" data-prayer-mood="weary" class="prayer-mood-btn btn-soft rounded-xl px-3 py-1.5 text-xs font-medium transition">💔 Mệt mỏi / Yếu đuối</button>
+            <button type="button" data-prayer-mood="guidance" class="prayer-mood-btn btn-soft rounded-xl px-3 py-1.5 text-xs font-medium transition">🧭 Xin dẫn dắt</button>
+            <button type="button" data-prayer-mood="thanks" class="prayer-mood-btn btn-soft rounded-xl px-3 py-1.5 text-xs font-medium transition">💖 Tạ ơn Hananim</button>
+            <button type="button" data-prayer-mood="intercede" class="prayer-mood-btn btn-soft rounded-xl px-3 py-1.5 text-xs font-medium transition">🕊️ Cầu thay</button>
+          </div>
+        </div>
+
+        <textarea id="privatePrayerInput" rows="5" placeholder="Hananim ơi, lúc này lòng con đang..." class="journal-input w-full rounded-2xl p-4 text-sm leading-relaxed resize-y"></textarea>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-[11px] text-muted">✨ Chỉ lưu trong Phòng Cầu Nguyện (không xuất hiện trong Nhật ký)</span>
+          <button type="button" id="submitPrivatePrayerBtn" class="btn-accent rounded-2xl px-5 py-2.5 text-xs sm:text-sm font-semibold shadow-sm transition hover:opacity-95 active:scale-[0.98]">
+            🕊️ Dâng lên Hananim
+          </button>
+        </div>
+      </div>
+
+      <!-- Sổ Cầu Nguyện Riêng -->
+      <div class="surface-card rounded-3xl p-5 sm:p-6 space-y-3.5 border border-soft">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-serif-soft text-base font-semibold">🕯️ Những lời đã dâng lên Hananim</h3>
+            <p id="privatePrayerCountLabel" class="text-[11px] text-muted">0 lời cầu nguyện</p>
+          </div>
+          <div class="inline-flex p-0.5 rounded-xl surface-soft gap-0.5 text-xs">
+            <button type="button" data-private-prayer-filter="all" class="private-prayer-filter-btn nav-tab-active rounded-lg px-2.5 py-1 text-[11px] transition">Tất cả</button>
+            <button type="button" data-private-prayer-filter="waiting" class="private-prayer-filter-btn rounded-lg px-2.5 py-1 text-[11px] text-muted transition">🏮 Đang chờ</button>
+            <button type="button" data-private-prayer-filter="answered" class="private-prayer-filter-btn rounded-lg px-2.5 py-1 text-[11px] text-muted transition">✨ Đã nhậm</button>
+          </div>
+        </div>
+        <div id="privatePrayerList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
     <!-- ==================== TAB 8: TO-DO LIST (VIỆC CẦN LÀM) ==================== -->
     <section id="tab-todo" class="hidden space-y-5 animate-fade-up max-w-4xl mx-auto">
       <div id="todoWidgetCard" class="surface-card rounded-3xl p-5 sm:p-6 space-y-4">
@@ -2320,6 +2389,7 @@
         achievements: [],
         prideTransactions: [],
         todos: [],
+        privatePrayers: [],
         deletedEntryIds: [],
         deletedSessionIds: [],
         deletedQuoteIds: [],
@@ -2327,6 +2397,7 @@
         deletedAchievementIds: [],
         deletedPrideTxIds: [],
         deletedTodoIds: [],
+        deletedPrivatePrayerIds: [],
         activeEntryId: null,
         settings: {
           theme: 'warm',
@@ -2864,6 +2935,8 @@
             state.deletedPrideTxIds = Array.isArray(parsed.deletedPrideTxIds) ? parsed.deletedPrideTxIds : [];
             state.todos = Array.isArray(parsed.todos) ? parsed.todos.map(normalizeTodo).filter(t => t.title) : [];
             state.deletedTodoIds = Array.isArray(parsed.deletedTodoIds) ? parsed.deletedTodoIds : [];
+            state.privatePrayers = Array.isArray(parsed.privatePrayers) ? parsed.privatePrayers.map(normalizePrivatePrayer).filter(p => p.content) : [];
+            state.deletedPrivatePrayerIds = Array.isArray(parsed.deletedPrivatePrayerIds) ? parsed.deletedPrivatePrayerIds : [];
             state.settings = Object.assign({}, state.settings, parsed.settings || {});
             state.activeEntryId = parsed.activeEntryId || null;
           } catch (err) {
@@ -4164,7 +4237,7 @@
       function switchMainTab(tabName) {
         stopVoiceDictation(true);
         activeMainTab = tabName;
-        ['journal', 'ebenezer', 'quotes', 'vision', 'todo', 'pride', 'bible', 'rhythm'].forEach(name => {
+        ['journal', 'ebenezer', 'quotes', 'vision', 'todo', 'prayer', 'pride', 'bible', 'rhythm'].forEach(name => {
           const el = document.getElementById('tab-' + name);
           if (el) el.classList.toggle('hidden', name !== tabName);
         });
@@ -4181,12 +4254,147 @@
         if (tabName === 'quotes') renderQuotesTab();
         if (tabName === 'vision') renderVisionTab();
         if (tabName === 'todo') renderTodoWidget();
+        if (tabName === 'prayer') renderPrivatePrayerTab();
         if (tabName === 'pride') renderPrideTab();
         if (tabName === 'bible') {
           ensureBibleFrameLoaded();
           syncThemeToBibleFrame();
         }
         if (tabName === 'rhythm') renderRhythmTab();
+      }
+
+      /* ---------------------------------------------------------------------
+         8B. PHÒNG CẦU NGUYỆN RIÊNG VỚI HANANIM (TÁCH BIỆT KHỎI NHẬT KÝ)
+         --------------------------------------------------------------------- */
+      const PRAYER_COMFORT_VERSES = [
+        { ref: 'Phi-líp 4:6–7', text: 'Chớ lo phiền chi hết, nhưng trong mọi sự hãy dùng lời cầu nguyện, nài xin, và sự tạ ơn mà trình các sự cầu xin của mình cho Đức Chúa Trời. Sự bình an của Đức Chúa Trời vượt quá mọi sự hiểu biết, sẽ giữ gìn lòng và ý tưởng anh em.' },
+        { ref: 'Ê-sai 41:10', text: 'Đừng sợ, vì Ta ở với ngươi; chớ kinh khiếp, vì Ta là Đức Chúa Trời ngươi! Ta sẽ bổ sức cho ngươi; phải, Ta sẽ giúp đỡ ngươi.' },
+        { ref: 'Thi Thiên 46:1', text: 'Đức Chúa Trời là nơi nương náu và sức lực của chúng tôi, Ngài sẵn giúp đỡ trong cơn gian truân.' },
+        { ref: '1 Phi-e-rơ 5:7', text: 'Hãy trao mọi điều lo lắng mình cho Ngài, vì Ngài hay săn sóc anh em.' },
+        { ref: 'Thi Thiên 34:18', text: 'Đức Giê-hô-va ở gần những người có lòng đau thương, và cứu kẻ nào có tâm hồn thống hối.' },
+        { ref: 'Ma-thi-ơ 11:28', text: 'Hỡi những kẻ mệt mỏi và gánh nặng, hãy đến cùng Ta, Ta sẽ cho các ngươi được yên nghỉ.' },
+        { ref: 'Giăng 14:27', text: 'Ta để sự bình an lại cho các ngươi; Ta ban sự bình an Ta cho các ngươi... Lòng các ngươi chớ bối rối và đừng sợ hãi.' },
+        { ref: 'Thi Thiên 55:22', text: 'Hãy trao gánh nặng ngươi cho Đức Giê-hô-va, Ngài sẽ nâng đỡ ngươi; Ngài sẽ chẳng hề cho người công bình bị rúng động.' },
+        { ref: 'Thi Thiên 121:1–2', text: 'Tôi ngước mắt lên trên núi: Sự tiếp trợ tôi đến từ đâu? Sự tiếp trợ tôi đến từ Đức Giê-hô-va, là Đấng đã dựng nên trời và đất.' }
+      ];
+      const PRIVATE_PRAYER_MOODS = {
+        anxious:  { label: 'Đang bất an', icon: '🌧️' },
+        weary:    { label: 'Mệt mỏi / Yếu đuối', icon: '💔' },
+        guidance: { label: 'Xin dẫn dắt', icon: '🧭' },
+        thanks:   { label: 'Tạ ơn Hananim', icon: '💖' },
+        intercede:{ label: 'Cầu thay', icon: '🕊️' }
+      };
+      let privatePrayerComfortIdx = Math.floor(Math.random() * PRAYER_COMFORT_VERSES.length);
+      let privatePrayerSelectedMood = 'anxious';
+      let privatePrayerFilter = 'all';
+
+      function normalizePrivatePrayer(raw) {
+        const p = raw && typeof raw === 'object' ? raw : {};
+        const now = Date.now();
+        return {
+          id: String(p.id || generateId('pray')),
+          mood: PRIVATE_PRAYER_MOODS[p.mood] ? p.mood : 'anxious',
+          content: String(p.content || '').trim(),
+          answered: Boolean(p.answered),
+          answeredNote: String(p.answeredNote || '').trim(),
+          answeredAt: p.answeredAt ? Number(p.answeredAt) : 0,
+          createdAt: Number(p.createdAt) || Number(p.updatedAt) || now,
+          updatedAt: Number(p.updatedAt) || Number(p.createdAt) || now
+        };
+      }
+
+      function renderPrivatePrayerComfortVerse() {
+        const v = PRAYER_COMFORT_VERSES[privatePrayerComfortIdx % PRAYER_COMFORT_VERSES.length];
+        const tEl = document.getElementById('prayerComfortVerseText');
+        const rEl = document.getElementById('prayerComfortVerseRef');
+        if (tEl) tEl.textContent = `“${v.text}”`;
+        if (rEl) rEl.textContent = `— ${v.ref}`;
+      }
+
+      function renderPrivatePrayerTab() {
+        renderPrivatePrayerComfortVerse();
+        document.querySelectorAll('.prayer-mood-btn').forEach(btn => {
+          const act = btn.dataset.prayerMood === privatePrayerSelectedMood;
+          btn.classList.toggle('nav-tab-active', act);
+          btn.classList.toggle('btn-soft', !act);
+        });
+        document.querySelectorAll('.private-prayer-filter-btn').forEach(btn => {
+          const act = btn.dataset.privatePrayerFilter === privatePrayerFilter;
+          btn.classList.toggle('nav-tab-active', act);
+          btn.classList.toggle('text-muted', !act);
+        });
+
+        const all = Array.isArray(state.privatePrayers) ? state.privatePrayers.slice() : [];
+        all.sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+        const answeredCount = all.filter(p => p.answered).length;
+        const countLabel = document.getElementById('privatePrayerCountLabel');
+        if (countLabel) {
+          countLabel.textContent = `${all.length} lời đã dâng · ${answeredCount} lời đã được Hananim nhậm`;
+        }
+
+        let filtered = all;
+        if (privatePrayerFilter === 'waiting') filtered = all.filter(p => !p.answered);
+        if (privatePrayerFilter === 'answered') filtered = all.filter(p => p.answered);
+
+        const listEl = document.getElementById('privatePrayerList');
+        if (!listEl) return;
+        if (!filtered.length) {
+          listEl.innerHTML = `<div class="rounded-2xl p-6 text-center surface-soft text-xs text-muted space-y-1">
+            <div class="text-2xl">🕊️</div>
+            <p>${privatePrayerFilter === 'answered' ? 'Chưa có lời cầu nguyện nào được đánh dấu đã nhậm.' : 'Bất cứ khi nào lòng bất an, bạn cứ viết lời thưa với Hananim ở khung trên nhé.'}</p>
+          </div>`;
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(p => {
+          const moodInfo = PRIVATE_PRAYER_MOODS[p.mood] || PRIVATE_PRAYER_MOODS.anxious;
+          const timeStr = new Date(p.createdAt).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
+          return `
+            <div class="rounded-2xl p-4 border space-y-2.5 transition ${p.answered ? 'border-amber-400/50' : 'border-soft surface-soft'}" style="${p.answered ? 'background-color: var(--gold-soft);' : ''}">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <span class="surface-card rounded-lg px-2 py-0.5 font-semibold">${moodInfo.icon} ${moodInfo.label}</span>
+                  ${p.answered ? '<span class="badge-gold rounded-lg px-2 py-0.5 font-semibold">✨ Đã được nhậm</span>' : '<span class="badge-accent rounded-lg px-2 py-0.5 font-medium">🏮 Đang dâng lên</span>'}
+                  <span class="text-muted">${timeStr}</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button type="button" data-toggle-private-prayer-answered="${p.id}" class="btn-soft rounded-lg px-2.5 py-1 text-[11px] font-medium" title="${p.answered ? 'Trả về đang chờ' : 'Đánh dấu Hananim đã nhậm lời'}">
+                    ${p.answered ? '↩️ Chưa nhậm' : '✨ Đã nhậm'}
+                  </button>
+                  <button type="button" data-delete-private-prayer="${p.id}" class="btn-danger-soft h-7 w-7 rounded-lg text-xs" title="Xóa lời cầu nguyện">🗑️</button>
+                </div>
+              </div>
+              <p class="text-xs sm:text-sm leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(p.content)}</p>
+              ${p.answered && p.answeredNote ? `<div class="rounded-xl px-3 py-2 surface-card text-xs text-muted border border-soft">💎 <strong>Chứng cớ ân điển:</strong> ${escapeHtml(p.answeredNote)}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      function submitPrivatePrayer() {
+        const inp = document.getElementById('privatePrayerInput');
+        const content = inp ? inp.value.trim() : '';
+        if (!content) {
+          showToast('🕊️ Bạn hãy viết đôi dòng thưa với Hananim nhé.');
+          inp?.focus();
+          return;
+        }
+        const now = Date.now();
+        const item = normalizePrivatePrayer({
+          id: generateId('pray'),
+          mood: privatePrayerSelectedMood,
+          content,
+          answered: false,
+          createdAt: now,
+          updatedAt: now
+        });
+        if (!Array.isArray(state.privatePrayers)) state.privatePrayers = [];
+        state.privatePrayers.unshift(item);
+        if (inp) inp.value = '';
+        saveState();
+        renderPrivatePrayerTab();
+        scheduleCloudSync();
+        showToast('🕊️ Lời cầu nguyện đã được dâng lên Hananim. Nguyện sự bình an phủ lấp lòng bạn ✨');
       }
 
       /* ---------------------------------------------------------------------
@@ -6233,7 +6441,7 @@
         document.getElementById('vaultInspectOkBtn')?.addEventListener('click', () => modal.classList.add('hidden'));
         document.getElementById('vaultGoTodoBtn')?.addEventListener('click', () => {
           modal.classList.add('hidden');
-          switchTab('todo');
+          switchMainTab('todo');
         });
       }
 
@@ -7169,6 +7377,19 @@
           state.todos = Array.from(tMap.values());
         }
 
+        const remotePrivatePrayers = Array.isArray(data.privatePrayers)
+          ? data.privatePrayers
+          : (Array.isArray(data.settings?.privatePrayers) ? data.settings.privatePrayers : null);
+        if (Array.isArray(remotePrivatePrayers)) {
+          const ppMap = new Map();
+          (state.privatePrayers || []).forEach(p => ppMap.set(p.id, p));
+          remotePrivatePrayers.map(normalizePrivatePrayer).filter(p => p.content).forEach(p => {
+            const ex = ppMap.get(p.id);
+            if (!ex || (Number(p.updatedAt) || 0) >= (Number(ex.updatedAt) || 0)) ppMap.set(p.id, p);
+          });
+          state.privatePrayers = Array.from(ppMap.values()).sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+        }
+
         if (data.settings && typeof data.settings === 'object') {
           if (['warm', 'mist', 'night'].includes(data.settings.theme)) state.settings.theme = data.settings.theme;
           if (['sm', 'md', 'lg'].includes(data.settings.fontSize)) state.settings.fontSize = data.settings.fontSize;
@@ -7195,6 +7416,7 @@
         state.deletedSessionIds = [];
         state.deletedPrideTxIds = [];
         state.deletedTodoIds = [];
+        state.deletedPrivatePrayerIds = [];
         state.settings.gsheetName = data.sheetName || state.settings.gsheetName || 'Log';
         state.settings.gsheetLastSync = data.syncedAt || new Date().toISOString();
 
@@ -7215,6 +7437,7 @@
           if (activeMainTab === 'quotes') renderQuotesTab();
           if (activeMainTab === 'vision' && !typingNow) renderVisionTab();
           if (activeMainTab === 'todo' && !typingNow) renderTodoWidget();
+          if (activeMainTab === 'prayer' && !typingNow) renderPrivatePrayerTab();
           if (activeMainTab === 'pride' && !typingNow) renderPrideTab();
           if (activeMainTab === 'rhythm') renderRhythmTab();
         }
@@ -7237,6 +7460,7 @@
           quietSessions: state.quietSessions,
           prideTransactions: state.prideTransactions || [],
           todos: state.todos || [],
+          privatePrayers: state.privatePrayers || [],
           deletedEntryIds: state.deletedEntryIds,
           deletedQuoteIds: state.deletedQuoteIds,
           deletedVisionGoalIds: state.deletedVisionGoalIds,
@@ -7244,6 +7468,7 @@
           deletedSessionIds: state.deletedSessionIds,
           deletedPrideTxIds: state.deletedPrideTxIds || [],
           deletedTodoIds: state.deletedTodoIds || [],
+          deletedPrivatePrayerIds: state.deletedPrivatePrayerIds || [],
           settings: {
             theme: state.settings.theme,
             fontSize: state.settings.fontSize,
@@ -9006,6 +9231,66 @@
         document.getElementById('todayStripPrideBtn').addEventListener('click', function () { switchMainTab('pride'); });
         document.getElementById('todayStripBibleBtn').addEventListener('click', function () { switchMainTab('bible'); });
         document.getElementById('todayStripJournalBtn').addEventListener('click', function () { switchMainTab('journal'); });
+
+        // Sự kiện Phòng Cầu Nguyện riêng với Hananim
+        document.getElementById('submitPrivatePrayerBtn')?.addEventListener('click', submitPrivatePrayer);
+        document.getElementById('prayerNextVerseBtn')?.addEventListener('click', function () {
+          privatePrayerComfortIdx = (privatePrayerComfortIdx + 1) % PRAYER_COMFORT_VERSES.length;
+          renderPrivatePrayerComfortVerse();
+        });
+        document.getElementById('prayerOpenBreathBtn')?.addEventListener('click', function () {
+          document.getElementById('openQuietBtn')?.click();
+        });
+        document.getElementById('privatePrayerMoodBar')?.addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-prayer-mood]');
+          if (!btn) return;
+          privatePrayerSelectedMood = btn.dataset.prayerMood;
+          renderPrivatePrayerTab();
+        });
+        document.getElementById('tab-prayer')?.addEventListener('click', function (e) {
+          var filterBtn = e.target.closest('[data-private-prayer-filter]');
+          if (filterBtn) {
+            privatePrayerFilter = filterBtn.dataset.privatePrayerFilter;
+            renderPrivatePrayerTab();
+            return;
+          }
+          var ansBtn = e.target.closest('[data-toggle-private-prayer-answered]');
+          if (ansBtn) {
+            var pid = ansBtn.getAttribute('data-toggle-private-prayer-answered');
+            var target = (state.privatePrayers || []).find(function (x) { return x.id === pid; });
+            if (!target) return;
+            if (!target.answered) {
+              var note = prompt('Chứng cớ ân điển / Điều Hananim đã nhậm lời (có thể để trống):', target.answeredNote || '');
+              if (note === null) return;
+              target.answered = true;
+              target.answeredNote = note.trim();
+              target.answeredAt = Date.now();
+              target.updatedAt = Date.now();
+              showToast('✨ Cảm tạ Hananim đã nhậm lời cầu nguyện!');
+            } else {
+              target.answered = false;
+              target.answeredAt = 0;
+              target.updatedAt = Date.now();
+              showToast('↩️ Đã chuyển lời cầu nguyện về trạng thái đang chờ nhậm.');
+            }
+            saveState();
+            renderPrivatePrayerTab();
+            scheduleCloudSync();
+            return;
+          }
+          var delBtn = e.target.closest('[data-delete-private-prayer]');
+          if (delBtn) {
+            var delId = delBtn.getAttribute('data-delete-private-prayer');
+            if (!confirm('Bạn chắc chắn muốn xóa lời cầu nguyện này khỏi Phòng Cầu Nguyện chứ?')) return;
+            state.privatePrayers = (state.privatePrayers || []).filter(function (x) { return x.id !== delId; });
+            if (!Array.isArray(state.deletedPrivatePrayerIds)) state.deletedPrivatePrayerIds = [];
+            state.deletedPrivatePrayerIds.push(delId);
+            saveState();
+            renderPrivatePrayerTab();
+            scheduleCloudSync();
+            showToast('Đã xóa lời cầu nguyện.');
+          }
+        });
 
         // Bảo vệ dữ liệu chưa kịp đồng bộ khi chuyển app (mobile) hoặc đóng tab
         document.addEventListener('visibilitychange', function () {
