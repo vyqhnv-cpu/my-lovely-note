@@ -692,8 +692,12 @@
           <span class="flex-1 font-medium">Quotes &amp; Bài học</span>
         </button>
         <button type="button" data-main-tab="ebenezer" class="main-tab-btn drawer-nav-item w-full flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm text-muted hover:opacity-90 transition text-left">
-          <span class="text-base">✨</span>
-          <span class="flex-1 font-medium">Lời đáp &amp; Biết ơn</span>
+          <span class="text-base">🏮</span>
+          <span class="flex-1 font-medium">Đêm Cầu Nguyện &amp; Lời đáp</span>
+        </button>
+        <button type="button" data-main-tab="gratitude" class="main-tab-btn drawer-nav-item w-full flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm text-muted hover:opacity-90 transition text-left">
+          <span class="text-base">🌸</span>
+          <span class="flex-1 font-medium">Vườn Biết Ơn</span>
         </button>
         <button type="button" data-main-tab="rhythm" class="main-tab-btn drawer-nav-item w-full flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm text-muted hover:opacity-90 transition text-left">
           <span class="text-base">🌿</span>
@@ -958,9 +962,16 @@
             <span id="waitingCountBadge" class="badge-accent rounded-full px-2.5 py-0.5 text-xs font-semibold">0 đang cầu nguyện</span>
             <span id="answeredCountBadge" class="badge-gold rounded-full px-2.5 py-0.5 text-xs font-semibold">0 lời đáp</span>
           </div>
-          <div class="inline-flex rounded-xl p-0.5 surface-soft text-[11px] gap-0.5">
-            <button type="button" data-prayer-view="scene" class="prayer-view-btn nav-tab-active rounded-lg px-2.5 py-1 font-medium transition">🏮 Dạng Tranh</button>
-            <button type="button" data-prayer-view="list" class="prayer-view-btn rounded-lg px-2.5 py-1 text-muted transition">📋 Danh sách</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="goToGratitudeFromPrayerBtn" class="btn-soft rounded-xl px-3 py-1.5 text-[11px] font-semibold inline-flex items-center gap-1.5 hover:opacity-90 transition" title="Chuyển sang khu Vườn Biết Ơn">
+              <span>🌸 Vườn Biết Ơn</span>
+              <span id="ebenezerToGratitudeCount" class="badge-accent rounded-full px-1.5 py-0.5 text-[10px]">0</span>
+              <span>→</span>
+            </button>
+            <div class="inline-flex rounded-xl p-0.5 surface-soft text-[11px] gap-0.5">
+              <button type="button" data-prayer-view="scene" class="prayer-view-btn nav-tab-active rounded-lg px-2.5 py-1 font-medium transition">🏮 Dạng Tranh</button>
+              <button type="button" data-prayer-view="list" class="prayer-view-btn rounded-lg px-2.5 py-1 text-muted transition">📋 Danh sách</button>
+            </div>
           </div>
         </div>
 
@@ -1075,15 +1086,26 @@
           </div>
         </div>
       </div>
+    </section>
+
+    <!-- ==================== TAB 2B: VƯỜN BIẾT ƠN (TÁCH RIÊNG, LIÊN KẾT ĐÊM CẦU NGUYỆN) ==================== -->
+    <section id="tab-gratitude" class="hidden space-y-6 animate-fade-up">
       <div class="surface-card rounded-3xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2.5">
-          <div class="flex items-center gap-2">
-            <h3 class="font-serif-soft text-base sm:text-lg font-semibold">🌳 Vườn Biết Ơn</h3>
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 class="font-serif-soft text-base sm:text-lg font-semibold">🌸 Vườn Biết Ơn</h3>
             <span id="gratitudeTotalBadge" class="badge-accent rounded-full px-2.5 py-0.5 text-xs font-semibold">0 điều</span>
           </div>
-          <div class="inline-flex rounded-xl p-0.5 surface-soft text-[11px] gap-0.5">
-            <button type="button" data-gratitude-view="tree" class="gratitude-view-btn nav-tab-active rounded-lg px-2.5 py-1 font-medium transition">🌳 Dạng Cây</button>
-            <button type="button" data-gratitude-view="grid" class="gratitude-view-btn rounded-lg px-2.5 py-1 text-muted transition">📋 Dạng Thẻ</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="goToPrayerFromGratitudeBtn" class="btn-soft rounded-xl px-3 py-1.5 text-[11px] font-semibold inline-flex items-center gap-1.5 hover:opacity-90 transition" title="Chuyển sang Đêm Cầu Nguyện & Đài Đá Ê-bên-ê-xe">
+              <span>🏮 Đêm Cầu Nguyện</span>
+              <span id="gratitudeToPrayerCount" class="badge-gold rounded-full px-1.5 py-0.5 text-[10px]">0</span>
+              <span>→</span>
+            </button>
+            <div class="inline-flex rounded-xl p-0.5 surface-soft text-[11px] gap-0.5">
+              <button type="button" data-gratitude-view="tree" class="gratitude-view-btn nav-tab-active rounded-lg px-2.5 py-1 font-medium transition">🌳 Dạng Cây</button>
+              <button type="button" data-gratitude-view="grid" class="gratitude-view-btn rounded-lg px-2.5 py-1 text-muted transition">📋 Dạng Thẻ</button>
+            </div>
           </div>
         </div>
         <!-- Ghi nhanh lời biết ơn ngay tại Vườn Biết Ơn -->
@@ -3586,6 +3608,10 @@
         document.getElementById('answeredCountBadge').textContent = `${answered.length} lời đáp`;
         document.getElementById('waitingCountBadge').textContent = `${waiting.length} đang cầu nguyện`;
         document.getElementById('gratitudeTotalBadge').textContent = `${gratitudes.length} điều`;
+        const e2g = document.getElementById('ebenezerToGratitudeCount');
+        if (e2g) e2g.textContent = String(gratitudes.length);
+        const g2p = document.getElementById('gratitudeToPrayerCount');
+        if (g2p) g2p.textContent = String(waiting.length + answered.length);
 
         // Cập nhật chế độ xem Tranh Đêm Cầu Nguyện / Danh sách
         const pSceneSec = document.getElementById('prayerSceneSection');
@@ -4264,7 +4290,7 @@
         const prevMainTab = activeMainTab;
         stopVoiceDictation(true);
         activeMainTab = tabName;
-        ['journal', 'ebenezer', 'quotes', 'vision', 'todo', 'pride', 'bible', 'rhythm'].forEach(name => {
+        ['journal', 'ebenezer', 'gratitude', 'quotes', 'vision', 'todo', 'pride', 'bible', 'rhythm'].forEach(name => {
           const el = document.getElementById('tab-' + name);
           if (el) el.classList.toggle('hidden', name !== tabName);
         });
@@ -4275,7 +4301,7 @@
         });
         const menuDot = document.getElementById('appMenuActiveDot');
         if (menuDot) {
-          menuDot.classList.toggle('hidden', !['pride', 'quotes', 'ebenezer', 'rhythm'].includes(tabName));
+          menuDot.classList.toggle('hidden', !['pride', 'quotes', 'ebenezer', 'gratitude', 'rhythm'].includes(tabName));
         }
         if (tabName === 'ebenezer') {
           renderEbenezerTab();
@@ -4283,6 +4309,7 @@
         } else if (prevMainTab === 'ebenezer') {
           if (typeof window.__prayerMusicOnLeave === 'function') window.__prayerMusicOnLeave();
         }
+        if (tabName === 'gratitude') renderEbenezerTab();
         if (tabName === 'quotes') renderQuotesTab();
         if (tabName === 'vision') renderVisionTab();
         if (tabName === 'todo') renderTodoWidget();
@@ -7467,11 +7494,11 @@
           renderEntryList();
           if (!voiceActive && !typingNow) renderEditor();
           renderQuietSessionsList();
-          if (activeMainTab === 'ebenezer') renderEbenezerTab();
+          if (activeMainTab === 'ebenezer' || activeMainTab === 'gratitude') renderEbenezerTab();
           if (activeMainTab === 'quotes') renderQuotesTab();
           if (activeMainTab === 'vision' && !typingNow) renderVisionTab();
           if (activeMainTab === 'todo' && !typingNow) renderTodoWidget();
-          if (activeMainTab === 'ebenezer' && !typingNow) renderEbenezerTab();
+          if ((activeMainTab === 'ebenezer' || activeMainTab === 'gratitude') && !typingNow) renderEbenezerTab();
           if (activeMainTab === 'pride' && !typingNow) renderPrideTab();
           if (activeMainTab === 'rhythm') renderRhythmTab();
         }
@@ -7759,7 +7786,7 @@
             renderEntryList();
             renderEditor();
             renderQuietSessionsList();
-            if (activeMainTab === 'ebenezer') renderEbenezerTab();
+            if (activeMainTab === 'ebenezer' || activeMainTab === 'gratitude') renderEbenezerTab();
             if (activeMainTab === 'quotes') renderQuotesTab();
             if (activeMainTab === 'vision') renderVisionTab();
             if (activeMainTab === 'pride') renderPrideTab();
@@ -9456,6 +9483,12 @@
 
           updateUI();
         })();
+
+        // Liên kết chuyển nhanh giữa Đêm Cầu Nguyện <-> Vườn Biết Ơn
+        var goToGratBtn = document.getElementById('goToGratitudeFromPrayerBtn');
+        if (goToGratBtn) goToGratBtn.addEventListener('click', function () { switchMainTab('gratitude'); });
+        var goToPrayBtn = document.getElementById('goToPrayerFromGratitudeBtn');
+        if (goToPrayBtn) goToPrayBtn.addEventListener('click', function () { switchMainTab('ebenezer'); });
         document.getElementById('ambientVolSlider').addEventListener('input', function (e) {
           var pct = Number(e.target.value) || 35;
           ambientVolume = pct / 100;
